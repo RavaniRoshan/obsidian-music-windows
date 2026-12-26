@@ -12,3 +12,7 @@ Thumbs.db
 # Downloaded at build time by `npm run fetch:ytdlp`
 tools/yt-dlp.exe
 tools/yt-dlp
+
+# Python
+__pycache__/
+*.pyc
