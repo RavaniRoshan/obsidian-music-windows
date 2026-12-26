@@ -16,6 +16,6 @@
 
 ## Phase 3: Documentation, verification, publishing
 - [x] Task 11: Update docs (feature map, verification, README, CHANGELOG, architecture)
-- [ ] Task 12: Full verification (typecheck, lint, unit, live, E2E incl. packaged) + final packaging
-- [ ] Task 13: GitHub release v3.5.4 with installer + portable exe + latest.yml (public)
-- [ ] Task 14: Push final commits, verify remote state
+- [x] Task 12: Full verification (typecheck, lint, unit, live, E2E incl. packaged) + final packaging
+- [x] Task 13: GitHub release v3.5.4 with installer + portable exe + latest.yml (public)
+- [x] Task 14: Push final commits, verify remote state
