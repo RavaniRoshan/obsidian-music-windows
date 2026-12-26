@@ -120,6 +120,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
         set({ youtubeAccount: acc })
         get().pushToast(`Signed in as ${acc.name}`, 'success')
         await get().syncYouTubeLibrary(true)
+      } else {
+        get().pushToast('Sign-in was closed or the YouTube sign-in page could not be loaded')
       }
     } catch (e) {
       get().pushToast(errorMessage(e), 'error')

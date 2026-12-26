@@ -1,5 +1,5 @@
-import crypto from 'node:crypto'
 import { log } from '../../logging/logger'
+import { desEcbDecrypt } from './des'
 
 /**
  * Port of Android core/sources/jiosaavn/JioSaavnService.kt.
@@ -100,14 +100,12 @@ async function fetchSaavnJson(url: string, actionLabel: string): Promise<Record<
 export function decryptSaavnUrl(encryptedUrl: string): string {
   if (!encryptedUrl || !encryptedUrl.trim()) return ''
   try {
-    const key = Buffer.from('38346591', 'utf8')
-    // OpenSSL 3 in Node 24 no longer ships the legacy single-DES provider, so use 3DES-EDE
-    // with K1 = K2 = K3, which is mathematically identical to single DES.
-    const decipher = crypto.createDecipheriv('des-ede3-ecb', Buffer.concat([key, key, key]), null)
-    decipher.setAutoPadding(true)
-    const decoded = Buffer.from(encryptedUrl.trim(), 'base64')
-    const decrypted = Buffer.concat([decipher.update(decoded), decipher.final()])
-    return decrypted.toString('utf8').trim()
+    const decoded = new Uint8Array(Buffer.from(encryptedUrl.trim(), 'base64'))
+    const key = new Uint8Array(Buffer.from('38346591', 'utf8'))
+    // Pure-JS DES: Node's OpenSSL 3 lacks single DES and Electron's BoringSSL lacks 3DES,
+    // so the JS implementation is the only one that works in both runtimes.
+    const decrypted = desEcbDecrypt(decoded, key)
+    return Buffer.from(decrypted).toString('utf8').trim()
   } catch (error) {
     log.error(TAG, `URL decryption failed: ${error instanceof Error ? error.message : String(error)}`)
     return ''

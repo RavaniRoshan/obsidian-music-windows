@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obsidian Music for Windows — desktop music player for YouTube Music, local files, lossless sources &amp; synced lyrics</title>
+    <meta
+      name="description"
+      content="Obsidian Music for Windows is a free, open-source desktop music player: local library, YouTube Music (signed in or anonymous), lossless Addon / Monochrome / JioSaavn sources, Dolby Atmos, HLS/DASH, 16 synced-lyrics providers, downloads with tags, 15-band EQ + 16-band PEQ, AutoMix, Windows tray and media keys."
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Obsidian Music for Windows" />
+    <meta
+      property="og:description"
+      content="Your YouTube Music library, local lossless files, synced lyrics and a full DSP chain — in a native Windows app. Free, open source (GPL-3.0)."
+    />
+    <meta property="og:image" content="assets/screenshots/player.png" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a class="brand" href="#top">
+          <img src="assets/logo.png" alt="Obsidian Music logo" width="34" height="34" />
+          <span>Obsidian Music <em>for Windows</em></span>
+        </a>
+        <nav class="nav-links" id="nav-links">
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#download">Download</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+        <a class="btn btn-small btn-primary" href="#download">Download</a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">☰</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow hero-glow-a"></div>
+        <div class="hero-glow hero-glow-b"></div>
+        <div class="hero-copy">
+          <div class="badges">
+            <span class="badge badge-accent">v3.6.0</span>
+            <span class="badge">Windows 10 / 11 · x64</span>
+            <span class="badge">GPL-3.0 · open source</span>
+            <span class="badge">Sign-in optional</span>
+          </div>
+          <h1>
+            Obsidian Music
+            <span>for Windows</span>
+          </h1>
+          <p class="hero-sub">
+            A desktop music player that combines your local library with YouTube Music, lossless Addon / Monochrome / JioSaavn
+            sources, Dolby Atmos, HLS &amp; DASH, 16 synced-lyrics providers, downloads with tags and a full DSP chain — wrapped
+            in a native Windows shell with tray, media keys and taskbar controls.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.6.0/ObsidianMusic-3.6.0-x64.exe">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1Zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1Z"/></svg>
+              Download for Windows
+            </a>
+            <a class="btn btn-secondary btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.6.0/ObsidianMusic-3.6.0-portable.exe">
+              Portable version
+            </a>
+            <a class="btn btn-ghost btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">View on GitHub</a>
+          </div>
+          <p class="hero-note">Free &amp; open source · No account required · No telemetry · Installer 181.9 MB · Portable 166.4 MB</p>
+        </div>
+        <div class="hero-shot">
+          <div class="shot-frame">
+            <img src="assets/screenshots/player.png" alt="Obsidian Music full-screen player with synced lyrics" width="1280" height="820" />
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Highlights">
+        <div class="stat"><strong>4</strong><span>stream sources</span></div>
+        <div class="stat"><strong>16</strong><span>lyrics providers</span></div>
+        <div class="stat"><strong>15 + 16</strong><span>EQ + PEQ bands</span></div>
+        <div class="stat"><strong>4</strong><span>lyrics styles</span></div>
+        <div class="stat"><strong>29</strong><span>Electron E2E tests</span></div>
+        <div class="stat"><strong>0</strong><span>telemetry</span></div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="section-head">
+          <div class="eyebrow">Features</div>
+          <h2>Everything the Android app does, rebuilt for the desktop</h2>
+          <p>
+            Obsidian Music for Windows is a port of the open-source Android app <a href="https://github.com/Varun7009/Obsidian-Music" target="_blank" rel="noreferrer">Varun7009/Obsidian-Music</a>
+            v3.5.4, with Windows-native integration and additional features.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v11a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 17.5v-11Zm3-.5a.5.5 0 0 0-.5.5V15l4.5-2.5L15.5 15V6.5A.5.5 0 0 0 15 6H7Z"/></svg>
+            </div>
+            <h3>YouTube Music, signed in or anonymous</h3>
+            <p>Search songs, videos, albums, artists and playlists; browse Home shelves, artist pages, albums and playlists; view YouTube Music lyrics. Works without an account, or sign in with Google once to get your personal Home, Liked Songs and all your playlists.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>
+            </div>
+            <h3>Four source types, quality-ranked</h3>
+            <p>Addon servers (REST manifest, OpenSubsonic, Jellyfin) → Native Lossless (Monochrome) → JioSaavn → YouTube Music. Lossless / Hi-Res FLAC when available, automatic fallback and track matching.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 10h11a4 4 0 1 1 0 8H7a1 1 0 1 1 0-2h7a2 2 0 1 0 0-4H3a1 1 0 1 1 0-2Zm14-5h4v2h-4V5Zm0 3h4v2h-4V8Z"/></svg>
+            </div>
+            <h3>Dolby Atmos audio</h3>
+            <p>E-AC-3 / AC-3 / AC-4 "Dolby Atmos" streams from sources that offer them are decoded through a local ffmpeg transcode path, so they actually play on Windows.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5Zm3 3v2h2V8H7Zm0 4v2h2v-2H7Zm0 4v2h2v-2H7Zm8-8-5 5 5 5V8Z"/></svg>
+            </div>
+            <h3>HLS &amp; DASH playback</h3>
+            <p>Addon sources that return HLS (.m3u8) or DASH (.mpd) manifests are decoded through the same ffmpeg transcode proxy instead of being skipped.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 4v2h10V8H7Zm0 4v2h10v-2H7Zm0 4v2h6v-2H7Z"/></svg>
+            </div>
+            <h3>Synced lyrics, word by word</h3>
+            <p>16 providers (lrc.red, BiniLyrics, BetterLyrics, PaxSenix, LyricsPlus, Unison, YouTube captions, YouTube Music, KuGou, LRCLIB, Musixmatch, Genius and more) with LRC / enhanced LRC / TTML / karaoke parsing, ISRC matching, 133-language translation and sidecar <code>.lrc</code> support. Four visual styles.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 14a8 8 0 0 1 16 0h-2a6 6 0 0 0-12 0H4Zm-1 3h18v2H3v-2Z"/></svg>
+            </div>
+            <h3>DSP: 15-band EQ + 16-band PEQ</h3>
+            <p>15-band equalizer with 8 presets and custom presets, 16-band parametric EQ, Pultec-style bass boost/cut, DBFB, device/earbud profiles, 8D audio, 6 stereo reverbs, spatial audio, crossfeed, Surround+, tube warmth, harmonic exciter, HDR dynamics, loudness contour, Hi-Res mode, Bluetooth SBC conditioning and bit-perfect bypass.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
+            </div>
+            <h3>Local library + downloads</h3>
+            <p>Scan folders of mp3, m4a, flac, ogg, opus, wav, aac and webm with artwork and tags. Download tracks or whole playlists with embedded title/artist/album/cover (FLAC, MP3, M4A, Opus) and play them offline from disk.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 7a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z"/></svg>
+            </div>
+            <h3>Playlists, Liked Songs, favorite artists</h3>
+            <p>Create, rename and sort playlists, pick custom covers, keep Liked Songs, download folders and a favorite artists collection. Import from YouTube links, Spotify links (multiple at once), local folders, drag &amp; drop, or an Android-compatible JSON backup.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 12a7 7 0 0 1 14 0 7 7 0 0 1-14 0Zm7-5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+            </div>
+            <h3>AutoMix, crossfade, sleep timer</h3>
+            <p>Deterministic no-repeat shuffle cycles, repeat modes, queue management, crossfade (1–12 s), AutoMix equal-power transitions with cue and tempo matching, sleep timer (duration / end of track) and 0.5×–2× playback speed.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+            </div>
+            <h3>Discover &amp; Reel</h3>
+            <p>A recommendation page driven by YouTube Music's up-next list, with a vertical Reel view, best-part detection (YouTube "Most replayed" heatmap → lyric chorus → fallback), 3-line lyric previews, best-part playback and 1080×1920 story-card PNG export.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm2 2h8v2H8V8Zm0 4h8v2H8v-2Z"/></svg>
+            </div>
+            <h3>Spotify Canvas &amp; artist shows</h3>
+            <p>Connect a Spotify account to fetch looping Canvas video artwork for the full player (needs Spotify's <code>sp_dc</code> cookie), and see upcoming concerts for artists from Songkick on the artist page.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 5h18v12H3V5Zm2 2v8h14V7H5Zm3 1h8v2H8V8Zm0 4h5v2H8v-2Zm-3 7h14v2H5v-2Z"/></svg>
+            </div>
+            <h3>Native Windows shell</h3>
+            <p>System tray with now-playing tooltip and controls, global media keys, taskbar thumbnail buttons, Windows notifications, close-to-tray, launch at login, custom title bar, <code>obsidian://</code> deep links, audio file associations, Jump List tasks and Media Session API support.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Zm0 2.2 6 3V12c0 3.8-2.5 6.7-6 7.9-3.5-1.2-6-4.1-6-7.9V7.2l6-3Z"/></svg>
+            </div>
+            <h3>Self-reliant &amp; private</h3>
+            <p>First run creates the data folders, Liked Songs, Downloads folder, detects your Music folder, warms the Home cache and auto-syncs your YouTube library when signed in. Everything is stored locally in SQLite; no telemetry. Uninstall offers to remove all app data and downloads.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 4V2l5 4-5 4V8a6 6 0 1 0 6 6h2a8 8 0 1 1-8-10Z"/></svg>
+            </div>
+            <h3>Auto-update</h3>
+            <p>Built-in updates via GitHub Releases (electron-updater): checks after startup, downloads in the background and shows a “Restart &amp; install” banner. The portable build works without installation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section section-alt">
+        <div class="section-head">
+          <div class="eyebrow">Screenshots</div>
+          <h2>See it in action</h2>
+          <p>Real screenshots of the Windows app. Click any image to enlarge.</p>
+        </div>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="assets/screenshots/home.png" alt="Home page with YouTube Music shelves" loading="lazy" />
+            <figcaption>Home — YouTube Music shelves, library stats and recently played</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/search.png" alt="YouTube Music search results" loading="lazy" />
+            <figcaption>Search — top match, songs and browse results</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/library.png" alt="Library page" loading="lazy" />
+            <figcaption>Library — playlists, downloads, local folders and tracks</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/player.png" alt="Full player with synced lyrics" loading="lazy" />
+            <figcaption>Full player — artwork, transport, quality chip and word-synced lyrics</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/discover.png" alt="Discover page" loading="lazy" />
+            <figcaption>Discover — recommendations from YouTube Music up-next</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/reel.png" alt="Discovery reel" loading="lazy" />
+            <figcaption>Reel — best-part chip, lyric preview and story-card export</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/equalizer.png" alt="Equalizer page" loading="lazy" />
+            <figcaption>Equalizer — 15-band EQ, presets, effects, device profile and 16-band PEQ</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/sources.png" alt="Sources page" loading="lazy" />
+            <figcaption>Sources — Addon, Native Lossless (Monochrome), JioSaavn and YouTube Music</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/account.png" alt="Account dialog" loading="lazy" />
+            <figcaption>Account dialog — optional Google sign-in</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/profile.png" alt="Data and storage manager" loading="lazy" />
+            <figcaption>Profile &amp; Settings — data &amp; storage manager</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="download" class="section">
+        <div class="section-head">
+          <div class="eyebrow">Download</div>
+          <h2>Get Obsidian Music for Windows</h2>
+          <p>Latest release: <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.6.0" target="_blank" rel="noreferrer">v3.6.0</a> · Windows 10 / 11 (x64) · GPL-3.0</p>
+        </div>
+        <div class="download-grid">
+          <article class="download-card download-card-primary">
+            <div class="download-tag">Recommended</div>
+            <h3>Windows installer</h3>
+            <p class="download-file">ObsidianMusic-3.6.0-x64.exe · 181.9 MB</p>
+            <p>
+              NSIS installer (per-user, no admin needed). Choose the install folder, creates desktop and Start menu shortcuts,
+              registers <code>obsidian://</code> links and audio file associations, and supports automatic updates.
+            </p>
+            <a class="btn btn-primary btn-large btn-block" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.6.0/ObsidianMusic-3.6.0-x64.exe">Download installer</a>
+            <div class="hash">
+              <span>SHA-256</span>
+              <code>a7f8f0d5ba306968814706e36e861488087aad69c94ba951b5b1ce3d83f42bd9</code>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-tag download-tag-muted">No installation</div>
+            <h3>Portable executable</h3>
+            <p class="download-file">ObsidianMusic-3.6.0-portable.exe · 166.4 MB</p>
+            <p>
+              A single executable — no installation, no registry changes. Data is still stored in your user profile
+              (<code>%APPDATA%\Obsidian Music</code>) unless you remove it in Profile → Data &amp; storage.
+            </p>
+            <a class="btn btn-secondary btn-large btn-block" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.6.0/ObsidianMusic-3.6.0-portable.exe">Download portable</a>
+            <div class="hash">
+              <span>SHA-256</span>
+              <code>a9458b6497b632b980c3bae6856507657eb4bda386dc2d5ada0e2e01aee42afd</code>
+            </div>
+          </article>
+        </div>
+
+        <div class="install-steps">
+          <h3>How to install</h3>
+          <ol>
+            <li>Download <strong>ObsidianMusic-3.6.0-x64.exe</strong> (or the portable exe).</li>
+            <li>Windows SmartScreen may show “Windows protected your PC” because the build is unsigned — click <em>More info</em> → <em>Run anyway</em>.</li>
+            <li>Follow the installer (per-user install, choose any folder). Launch <strong>Obsidian Music</strong> from the Start menu or desktop.</li>
+            <li>On first launch the app creates its data, Liked Songs, Downloads folder, adds your <code>Music</code> folder if it has audio, warms the YouTube Music Home cache and starts playing right away.</li>
+          </ol>
+        </div>
+        <div class="download-links">
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases" target="_blank" rel="noreferrer">All releases &amp; changelog</a>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.6.0/latest.yml" target="_blank" rel="noreferrer">latest.yml (auto-update manifest)</a>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">Source code on GitHub</a>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows/issues" target="_blank" rel="noreferrer">Report an issue</a>
+        </div>
+      </section>
+
+      <section id="faq" class="section section-alt">
+        <div class="section-head">
+          <div class="eyebrow">FAQ</div>
+          <h2>Questions &amp; answers</h2>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>Do I have to sign in with Google?</summary>
+            <p>
+              No. Signing in is optional: YouTube Music works anonymously. If you do sign in once (Profile &amp; Settings → Account → Sign in with
+              YouTube, or the sidebar account chip), the app uses your YouTube Music profile for a personal Home, Liked Songs and playlists.
+            </p>
+          </details>
+          <details>
+            <summary>Is the library static, or does it refresh by itself?</summary>
+            <p>
+              It is dynamic, like YouTube Music/Spotify rather than a static notes app. Search, artist, album and playlist pages are fetched live every
+              time; the Home feed is fetched live and cached for offline use; your Liked Songs and playlists auto-sync when signed in (after sign-in and
+              once per day at startup); local folders are incrementally rescanned on startup; Discover/recommendations refresh on each load; artist shows
+              are fetched when you open an artist.
+            </p>
+          </details>
+          <details>
+            <summary>Where is my data stored?</summary>
+            <p>
+              Everything local is in <code>%APPDATA%\Obsidian Music\</code>: SQLite database (<code>obsidian.db</code>), settings (<code>settings.json</code>),
+              YouTube session (<code>youtube-session.json</code>), artwork and covers caches, logs. Downloads go to <code>%USERPROFILE%\Music\Obsidian\</code>
+              by default (changeable in Profile).
+            </p>
+          </details>
+          <details>
+            <summary>How do I remove all my data?</summary>
+            <p>
+              Two ways: in the app, <strong>Profile &amp; Settings → Data &amp; storage → Remove all app data</strong> (optionally including downloaded music) —
+              the app clears the database, settings, sign-in sessions, caches, logs and Electron storage and restarts fresh. When uninstalling, the
+              uninstaller asks whether to remove app data (<code>%APPDATA%\Obsidian Music</code>) and downloaded music (<code>%USERPROFILE%\Music\Obsidian</code>).
+            </p>
+          </details>
+          <details>
+            <summary>Where does the music come from?</summary>
+            <p>
+              YouTube Music is always available (the catalogue and anonymous stream extraction via a bundled yt-dlp sidecar). You can also add your own
+              Addon servers (REST manifest, OpenSubsonic, Jellyfin), enable Native Lossless (Monochrome) or JioSaavn, and scan local files. The app
+              does not host any media.
+            </p>
+          </details>
+          <details>
+            <summary>Is it really lossless? What about Dolby Atmos?</summary>
+            <p>
+              Lossless/Hi-Res FLAC is used whenever a configured source has it (Addon, Native Lossless/Monochrome). Dolby Atmos (E-AC-3) is decoded
+              through ffmpeg in the local stream proxy; HLS/DASH manifests are handled the same way. YouTube's own streams are Opus/AAC as offered by YouTube.
+            </p>
+          </details>
+          <details>
+            <summary>Does it work offline?</summary>
+            <p>
+              Local files and downloaded tracks play offline (downloads play from disk first). The last YouTube Music Home feed and all lyrics are cached.
+              Live streaming obviously needs a connection.
+            </p>
+          </details>
+          <details>
+            <summary>Is there telemetry or advertising?</summary>
+            <p>No. There is no analytics, no ads and no account requirement. The only network calls are to the services you configure (YouTube Music, sources, lyrics providers, GitHub for updates).</p>
+          </details>
+          <details>
+            <summary>Is this affiliated with YouTube, Google or Spotify?</summary>
+            <p>
+              No. It is an independent third-party player, not affiliated with or endorsed by YouTube, Google, Spotify or any streaming service. Use it for
+              personal use and respect the terms and laws in your region.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="assets/logo.png" alt="" width="28" height="28" />
+          <span>Obsidian Music for Windows</span>
+        </div>
+        <p>
+          A Windows desktop port of <a href="https://github.com/Varun7009/Obsidian-Music" target="_blank" rel="noreferrer">Obsidian Music</a> by Varun7009 (GPL-3.0).
+          Built with Electron, React, TypeScript and Radix UI. Not affiliated with YouTube, Google or Spotify.
+        </p>
+        <p class="footer-links">
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">GitHub repository</a>
+          <span>·</span>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/LICENSE" target="_blank" rel="noreferrer">GPL-3.0 License</a>
+          <span>·</span>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/NOTICE.md" target="_blank" rel="noreferrer">Notices</a>
+          <span>·</span>
+          <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases" target="_blank" rel="noreferrer">Releases</a>
+        </p>
+      </div>
+    </footer>
+
+    <dialog id="lightbox" class="lightbox">
+      <img id="lightbox-img" alt="" />
+      <button id="lightbox-close" aria-label="Close">✕</button>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
