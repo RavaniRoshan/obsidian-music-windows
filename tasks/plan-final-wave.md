@@ -24,24 +24,24 @@ From `docs/FEATURE_MAP_FULL.md` §K and a fresh code audit:
 ## Tasks
 
 ### Phase A: Self-reliance & data lifecycle
-- [ ] A1: first-run bootstrap module + IPC + tests (creates Liked Songs, Downloads folder, dirs, enables JioSaavn by default, scans local folders, warms home cache, auto-renews Monochrome, auto-syncs YouTube library when stale)
-- [ ] A2: data management IPCs (`app:storageInfo`, `app:clearCache`, `app:removeAllData`, `app:openDataFolder`) + Profile UI (Danger zone) + tests
-- [ ] A3: NSIS uninstall prompts (`build/installer.nsh`, `nsis.include`), `deleteAppDataOnUninstall: false`; docs + unit check of the script
+- [x] A1: first-run bootstrap module + IPC + tests (creates Liked Songs, Downloads folder, dirs, enables JioSaavn by default, scans local folders, warms home cache, auto-renews Monochrome, auto-syncs YouTube library when stale)
+- [x] A2: data management IPCs (`app:storageInfo`, `app:clearCache`, `app:removeAllData`, `app:openDataFolder`) + Profile UI (Danger zone) + tests
+- [x] A3: NSIS uninstall prompts (`build/installer.nsh`, `nsis.include`), `deleteAppDataOnUninstall: false`; docs + unit check of the script
 
 ### Phase B: Account & sign-in UI
-- [ ] B1: Account dialog (AccountModal) with optional Google sign-in ("Sign in with Google" + G mark), signed-in card, sync/sign-out, expired state; sidebar chip + Profile open it; E2E
+- [x] B1: Account dialog (AccountModal) with optional Google sign-in ("Sign in with Google" + G mark), signed-in card, sync/sign-out, expired state; sidebar chip + Profile open it; E2E
 
 ### Phase C: Remaining features
-- [ ] C1: ObsidianDns (IPv4-first, DoH fallback, caches) + undici fetch override + tests
-- [ ] C2: DSP SBC + Hi-Res air scaling + PCM output mode UI + tests + E2E
-- [ ] C3: Wi-Fi-only downloads (WinRT network cost, cached) + tests
-- [ ] C4: Monochrome startup auto-renew + "paste session token" fallback? (keep auto-renew + retry)
+- [x] C1: ObsidianDns (IPv4-first, DoH fallback, caches) + undici fetch override + tests
+- [x] C2: DSP SBC + Hi-Res air scaling + PCM output mode UI + tests + E2E
+- [x] C3: Wi-Fi-only downloads (WinRT network cost, cached) + tests
+- [x] C4: Monochrome startup auto-renew + "paste session token" fallback? (keep auto-renew + retry)
 
 ### Phase D: Design system & UI polish
-- [ ] D1: `design.md` (Obsidian Glass design system; Spotify + YouTube Music research citations)
-- [ ] D2: CSS tokens/motion/focus/skeleton/artwork fade + component polish + animation checks
+- [x] D1: `design.md` (Obsidian Glass design system; Spotify + YouTube Music research citations)
+- [x] D2: CSS tokens/motion/focus/skeleton/artwork fade + component polish + animation checks
 
 ### Phase E: Testing & release
-- [ ] E1: New E2E specs + run full suites (typecheck, lint, unit, live, E2E incl. packaged)
-- [ ] E2: Docs (FEATURE_MAP_FULL, VERIFICATION, README, CHANGELOG, release notes) + version 3.6.0
-- [ ] E3: Package, verify packaged exe, publish GitHub release v3.6.0, push commits
+- [x] E1: New E2E specs + run full suites (typecheck, lint, unit, live, E2E incl. packaged)
+- [x] E2: Docs (FEATURE_MAP_FULL, VERIFICATION, README, CHANGELOG, release notes) + version 3.6.0
+- [x] E3: Package, verify packaged exe, publish GitHub release v3.6.0, push commits

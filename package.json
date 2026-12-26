@@ -22,7 +22,8 @@
     "dist": "npm run build && electron-builder --win --x64 --publish never",
     "fetch:ytdlp": "node scripts/fetch-ytdlp.mjs",
     "icons": "node scripts/build-icon.mjs && node scripts/build-ui-icons.mjs",
-    "test:all": "npm run test && npm run test:e2e"
+    "test:all": "npm run test && npm run test:e2e",
+    "verify:installer": "node scripts/verify-installer.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

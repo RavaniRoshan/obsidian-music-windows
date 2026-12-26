@@ -112,6 +112,29 @@ Outputs:
 
 Note: `electronDist: node_modules/electron/dist` is set in `electron-builder.yml` so packaging uses the already-installed Electron distribution instead of re-downloading it.
 
+## Installer / uninstaller verification
+
+Command: `npm run verify:installer` (`scripts/verify-installer.mjs`)
+
+Result: **INSTALLER VERIFICATION PASSED**
+
+```
+Installer: C:\Users\shiva\Obsidian-Music-Desktop\dist\ObsidianMusic-3.6.0-x64.exe
+installer exit code: 0
+installed app exe: OK (251171328 bytes)
+installed app.asar: OK (45836952 bytes)
+installed yt-dlp.exe: OK (23676803 bytes)
+installed ffmpeg.exe: OK (82797568 bytes)
+installed app info: {"name":"Obsidian Music","version":"3.6.0","userDataPath":"…"}
+uninstaller exit code: 0
+after waiting 4s: install dir exists = true , exe exists = false
+INSTALLER VERIFICATION PASSED
+```
+
+The script silently installs `dist/ObsidianMusic-3.6.0-x64.exe` to a temporary directory (`/S /D=<temp>`), verifies the installed
+files (exe, app.asar, bundled yt-dlp.exe, asar-unpacked ffmpeg.exe), launches the installed app with Playwright and checks
+`app:info` (name/version/userData path), then runs the uninstaller silently (`/S`) and waits until the installed exe is removed.
+
 ## Step-by-step live acceptance checklist
 
 | # | Check | Evidence |

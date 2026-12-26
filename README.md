@@ -1,5 +1,7 @@
 # Obsidian Music for Windows
 
+**Latest release:** [v3.6.0](https://github.com/RavaniRoshan/obsidian-music-windows/releases/latest) — download `ObsidianMusic-3.6.0-x64.exe` (installer) or `ObsidianMusic-3.6.0-portable.exe` (portable).
+
 A Windows desktop port of **[Obsidian Music](https://github.com/Varun7009/Obsidian-Music)** (Android, Kotlin / Jetpack Compose, GPL-3.0) — for personal use.
 
 It keeps the Obsidian Music feature set: a local music library, YouTube Music search and browsing, quality-ranked streaming through four source types (Addon servers, Native Lossless / Monochrome, JioSaavn, YouTube), Dolby Atmos (E-AC-3) playback via ffmpeg transcoding, radio continuation, synced lyrics from 16 providers with translation, playlists, liked songs, downloads with embedded tags and cover art (plus offline-first playback), history, imports/exports, a 15-band equalizer with presets, 8D audio, reverb, spatial audio, crossfade, sleep timer, and Windows shell integration (tray, media keys, taskbar buttons, notifications).
@@ -34,7 +36,7 @@ Production build and packaging:
 
 ```bash
 npm run build               # builds main / preload / renderer into out/
-npm run package             # build + dist/ObsidianMusic-3.5.4-x64.exe (installer) + dist/ObsidianMusic-3.5.4-portable.exe
+npm run package             # build + dist/ObsidianMusic-3.6.0-x64.exe (installer) + dist/ObsidianMusic-3.6.0-portable.exe
 ```
 
 The built app lives in `dist/win-unpacked/Obsidian Music.exe` after packaging.
