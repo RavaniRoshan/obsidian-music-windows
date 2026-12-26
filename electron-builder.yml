@@ -1,5 +1,10 @@
 appId: com.varun.obsidian.windows
 electronDist: node_modules/electron/dist
+publish:
+  provider: github
+  owner: RavaniRoshan
+  repo: obsidian-music-windows
+  releaseType: release
 productName: Obsidian Music
 copyright: GPL-3.0-only · personal port of Varun7009/Obsidian-Music
 directories:
@@ -10,7 +15,9 @@ files:
   - '!src/*'
   - '!scratch/*'
   - '!tests/*'
+  - '!tasks/*'
   - '!docs/*'
+  - '!.github/*'
   - '!scripts/*'
   - '!tools/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
@@ -27,6 +34,35 @@ asarUnpack:
 extraResources:
   - from: tools/yt-dlp.exe
     to: bin/yt-dlp.exe
+protocols:
+  - name: Obsidian Music
+    schemes:
+      - obsidian
+fileAssociations:
+  - ext: mp3
+    name: MP3 audio
+    role: Viewer
+  - ext: m4a
+    name: MPEG-4 audio
+    role: Viewer
+  - ext: flac
+    name: FLAC audio
+    role: Viewer
+  - ext: ogg
+    name: Ogg audio
+    role: Viewer
+  - ext: opus
+    name: Opus audio
+    role: Viewer
+  - ext: wav
+    name: WAV audio
+    role: Viewer
+  - ext: aac
+    name: AAC audio
+    role: Viewer
+  - ext: webm
+    name: WebM audio
+    role: Viewer
 win:
   icon: build/icon.ico
   target:

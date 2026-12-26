@@ -21,6 +21,11 @@ export const IPC = {
   // Player -> shell integration (tray, title bar, notifications)
   playerNowPlaying: 'player:nowPlaying',
   appCheckUpdate: 'app:checkUpdate',
+  appUpdateStatus: 'app:updateStatus',
+  appUpdateCheck: 'app:updateCheck',
+  appInstallUpdate: 'app:installUpdate',
+  appConsumeOpenRequests: 'app:consumeOpenRequests',
+  appSetLaunchAtLogin: 'app:setLaunchAtLogin',
 
   // Local library
   libraryPickFolder: 'library:pickFolder',
@@ -116,5 +121,7 @@ export const EVENTS = {
   settingsChanged: 'event:settingsChanged',
   trackChanged: 'event:trackChanged',
   trayCommand: 'event:trayCommand',
-  youtubeAccountChanged: 'event:youtubeAccountChanged'
+  youtubeAccountChanged: 'event:youtubeAccountChanged',
+  updateStatus: 'event:updateStatus',
+  openRequest: 'event:openRequest'
 } as const

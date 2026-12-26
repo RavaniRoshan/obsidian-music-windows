@@ -26,6 +26,8 @@ import {
 } from '../db/repositories/playlists'
 import { log } from '../logging/logger'
 import { setBroadcast } from '../events'
+import { requireString, requireStringArray, requireObject, optionalString } from './validate'
+import { DEFAULT_SETTINGS } from '../settings/defaults'
 import { getDbPath, getDownloadsDir, getUserDataDir } from '../paths'
 import {
   activeForPlayback,
@@ -42,8 +44,10 @@ import { getMonochromeSessionStatus, verifyMonochromeSession } from '../sources/
 import { scanAllFolders, type ScanProgress } from '../library/LocalScanner'
 import { resolveStream } from '../playback/StreamResolver'
 import { getDiscoverTracks } from '../sources/youtube/YouTubeDiscover'
+import { checkForUpdates, getUpdateStatus, installUpdate } from '../updater/autoUpdater'
 import { showsForArtist } from '../shows/ArtistShowsRepository'
 import { refreshTrayMenu, updateTrayNowPlaying } from '../windows/tray'
+import { consumePendingOpenRequests } from '../windows/deepLinks'
 import { fetchLyrics } from '../lyrics/repository'
 import { translateLyrics } from '../lyrics/translation'
 import { DownloadManager, type DownloadRequest } from '../downloads/DownloadManager'
@@ -152,6 +156,20 @@ export function registerIpc(deps: IpcDeps): void {
       return true
     }
   )
+  handle(IPC.appUpdateStatus, () => getUpdateStatus())
+  handle(IPC.appConsumeOpenRequests, () => consumePendingOpenRequests())
+  handle(IPC.appSetLaunchAtLogin, ({ enabled }: { enabled: boolean }) => {
+    const on = enabled === true
+    try {
+      app.setLoginItemSettings({ openAtLogin: on })
+    } catch (error) {
+      log.warn('IPC', `setLoginItemSettings failed: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    settings.set('launch_at_login', on)
+    return on
+  })
+  handle(IPC.appUpdateCheck, () => checkForUpdates())
+  handle(IPC.appInstallUpdate, () => installUpdate())
   handle(IPC.appCheckUpdate, async () => {
     const res = await fetch('https://api.github.com/repos/Varun7009/Obsidian-Music/releases/latest', {
       headers: { 'User-Agent': 'ObsidianMusic-Windows', Accept: 'application/vnd.github+json' },
@@ -171,6 +189,7 @@ export function registerIpc(deps: IpcDeps): void {
   // ── Settings ────────────────────────────────────────────────────────────
   handle(IPC.settingsGetAll, () => settings.getAll())
   handle(IPC.settingsSet, ({ key, value }: { key: string; value: unknown }) => {
+    if (typeof key !== 'string' || !(key in DEFAULT_SETTINGS)) throw new Error(`Unknown setting: ${String(key)}`)
     const next = settings.set(key as never, value as never)
     broadcast(EVENTS.settingsChanged, { key, value })
     return next
@@ -202,6 +221,7 @@ export function registerIpc(deps: IpcDeps): void {
   }
 
   handle(IPC.libraryAddFolder, ({ folderPath }: { folderPath: string }) => {
+    requireString(folderPath, 'folderPath', 1000)
     if (!folderPath || !fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
       throw new Error(`Not a folder: ${folderPath}`)
     }
@@ -209,6 +229,7 @@ export function registerIpc(deps: IpcDeps): void {
     return syncFoldersSetting()
   })
   handle(IPC.libraryRemoveFolder, ({ folderPath }: { folderPath: string }) => {
+    requireString(folderPath, 'folderPath', 1000)
     removeLocalFolder(folderPath)
     const folders = syncFoldersSetting()
     deleteLocalTracksNotUnder(folders.map((f) => f.path))
@@ -229,6 +250,7 @@ export function registerIpc(deps: IpcDeps): void {
   })
   handle(IPC.libraryListTracks, () => listLocalTracks())
   handle(IPC.libraryImportDropped, async ({ paths: droppedPaths }: { paths: string[] }) => {
+    requireStringArray(droppedPaths, 'paths', 1000)
     const folders = listLocalFolders().map((f) => f.path)
     const addedFolders: string[] = []
     for (const raw of droppedPaths ?? []) {
@@ -282,11 +304,13 @@ export function registerIpc(deps: IpcDeps): void {
   }))
   handle(IPC.playlistsListTracks, ({ playlistId }: { playlistId: number }) => listTracks(playlistId))
   handle(IPC.playlistsCreate, ({ name }: { name: string }) => {
+    requireString(name, 'name', 300)
     const clean = (name ?? '').trim()
     if (!clean) throw new Error('Playlist name cannot be empty')
     return createPlaylist(clean)
   })
   handle(IPC.playlistsRename, ({ id, name }: { id: number; name: string }) => {
+    requireString(name, 'name', 300)
     const clean = (name ?? '').trim()
     if (!clean) throw new Error('Playlist name cannot be empty')
     renamePlaylist(id, clean)
@@ -427,10 +451,13 @@ export function registerIpc(deps: IpcDeps): void {
     activePlaybackKinds: activeForPlayback(settings).map((s) => s.kind)
   }))
   handle(IPC.sourcesIdentify, async ({ url }: { url: string }) => {
+    requireString(url, 'url', 2000)
     const identified = await identifySource(url)
     return identified
   })
   handle(IPC.sourcesAdd, ({ url, label }: { url: string; label?: string }) => {
+    requireString(url, 'url', 2000)
+    optionalString(label, 'label', 200)
     const identified = identifySource(url)
     return identified.then(({ config }) => {
       const toSave = { ...config, label: (label ?? '').trim() || config.label }
@@ -554,6 +581,9 @@ export function registerIpc(deps: IpcDeps): void {
     }
   )
   handle(IPC.lyricsTranslate, async ({ lines, language }: { lines: import('../../shared/types').LyricsLine[]; language: string }) => {
+    requireString(language, 'language', 20)
+    if (!Array.isArray(lines)) throw new Error('lines must be an array')
+    if (lines.length > 5000) throw new Error('Too many lyric lines')
     const result = await translateLyrics(lines, language)
     if (!result) return { lines, error: 'Translation unavailable' }
     return { lines: result.lines, sourceLanguage: result.sourceLanguage }
@@ -561,6 +591,10 @@ export function registerIpc(deps: IpcDeps): void {
 
   // ── Streams ────────────────────────────────────────────────────────────
   handle(IPC.streamResolve, async ({ track }: { track: Track }): Promise<ResolvedStream> => {
+    const obj = requireObject(track, 'track')
+    requireString(obj.videoId, 'track.videoId', 300)
+    optionalString(obj.title, 'track.title', 1000)
+    optionalString(obj.artist, 'track.artist', 1000)
     return resolveStream(settings, track)
   })
   handle(IPC.streamRelease, ({ token }: { token: string }) => {

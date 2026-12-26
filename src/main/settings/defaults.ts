@@ -96,6 +96,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
 
   close_to_tray: true,
   show_os_notifications: true,
+  launch_at_login: false,
   onboarding_complete: false,
   local_folders: [],
   window_bounds: null,

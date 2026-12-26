@@ -6,6 +6,7 @@ import { Toasts } from './components/Toasts'
 import { NowPlayingBar } from './components/NowPlayingBar'
 import { FullPlayer } from './components/FullPlayer'
 import { QueuePanel } from './components/QueuePanel'
+import { UpdateBanner } from './components/UpdateBanner'
 import { HomePage } from './pages/HomePage'
 import { LibraryPage } from './pages/LibraryPage'
 import { PlaylistPage } from './pages/PlaylistPage'
@@ -24,6 +25,7 @@ import { useLibraryStore } from './stores/libraryStore'
 import { getEngine, usePlayerStore } from './stores/playerStore'
 import { installDsp } from './audio/dspSetup'
 import { installMediaBridge } from './mediaBridge'
+import { installOpenRequests } from './openRequests'
 import { Spinner, TooltipProvider } from './components/ui'
 import { motion } from 'motion/react'
 
@@ -80,6 +82,7 @@ export function App() {
         await useLibraryStore.getState().refreshAll()
         await usePlayerStore.getState().restore()
         installMediaBridge()
+        installOpenRequests()
         void getEngine()
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
@@ -203,6 +206,7 @@ export function App() {
                 </motion.div>
               </main>
             </div>
+            <UpdateBanner />
             <NowPlayingBar />
           </>
         )}

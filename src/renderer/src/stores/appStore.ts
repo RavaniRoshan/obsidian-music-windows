@@ -4,6 +4,7 @@ import type { SettingsMap } from '@shared/settings'
 import { api } from '../api/obsidian'
 import { EVENTS } from '@shared/ipc'
 import type { YouTubeAccountPublic, YouTubeSyncResult } from '@shared/account'
+import type { UpdateStatus } from '@shared/updater'
 import { useLibraryStore } from './libraryStore'
 
 function errorMessage(error: unknown): string {
@@ -46,6 +47,9 @@ interface AppStore {
   youtubeAccount: YouTubeAccountPublic | null
   youtubeSyncing: boolean
   youtubeSyncResult: YouTubeSyncResult | null
+  updateStatus: UpdateStatus | null
+  checkForUpdates: () => Promise<void>
+  installUpdate: () => Promise<void>
   refreshYouTubeAccount: () => Promise<void>
   signInYouTube: () => Promise<void>
   signOutYouTube: () => Promise<void>
@@ -72,6 +76,25 @@ export const useAppStore = create<AppStore>((set, get) => ({
   youtubeAccount: null,
   youtubeSyncing: false,
   youtubeSyncResult: null,
+  updateStatus: null,
+
+  checkForUpdates: async (): Promise<void> => {
+    try {
+      const status = await api.update.check()
+      set({ updateStatus: status })
+    } catch (e) {
+      get().pushToast(errorMessage(e), 'error')
+    }
+  },
+
+  installUpdate: async (): Promise<void> => {
+    try {
+      const started = await api.update.install()
+      if (!started) get().pushToast('The update is not ready to install yet')
+    } catch (e) {
+      get().pushToast(errorMessage(e), 'error')
+    }
+  },
 
   refreshYouTubeAccount: async (): Promise<void> => {
     try {
@@ -128,6 +151,13 @@ export const useAppStore = create<AppStore>((set, get) => ({
     void get().refreshYouTubeAccount()
     api.events.on(EVENTS.youtubeAccountChanged, (payload) => {
       set({ youtubeAccount: payload as YouTubeAccountPublic })
+    })
+    void api.update
+      .status()
+      .then((updateStatus) => set({ updateStatus }))
+      .catch(() => undefined)
+    api.events.on(EVENTS.updateStatus, (payload) => {
+      set({ updateStatus: payload as UpdateStatus })
     })
     api.events.on(EVENTS.settingsChanged, () => {
       void api.settings.getAll().then((next) => {

@@ -15,6 +15,7 @@ import type {
 import type { SettingsMap } from '@shared/settings'
 import type { LyricsLine, SourceConfig } from '@shared/types'
 import type { YouTubeAccountPublic, YouTubeSyncResult } from '@shared/account'
+import type { ReleaseInfo, UpdateStatus } from '@shared/updater'
 import type { LyricsFetchResponse } from '@shared/lyrics'
 import type { IdentifiedAddon, MonochromeSessionStatus, SourceHealthResult, SourcesSnapshot } from '@shared/sources'
 import type {
@@ -59,8 +60,14 @@ export const api = {
     reportNowPlaying: (payload: { title: string | null; artist: string | null; isPlaying: boolean; artworkPath: string | null; notify: boolean }) =>
       invoke<boolean>(IPC.playerNowPlaying, payload)
   },
-  checkUpdate: () =>
-    invoke<{ tagName: string; name: string; htmlUrl: string; publishedAt: string; body: string }>(IPC.appCheckUpdate),
+  checkUpdate: () => invoke<ReleaseInfo>(IPC.appCheckUpdate),
+  consumeOpenRequests: () => invoke<import('@shared/openRequests').OpenRequest[]>(IPC.appConsumeOpenRequests),
+  setLaunchAtLogin: (enabled: boolean) => invoke<boolean>(IPC.appSetLaunchAtLogin, { enabled }),
+  update: {
+    status: () => invoke<UpdateStatus>(IPC.appUpdateStatus),
+    check: () => invoke<UpdateStatus>(IPC.appUpdateCheck),
+    install: () => invoke<boolean>(IPC.appInstallUpdate)
+  },
   library: {
     pickFolder: () => invoke<string | null>(IPC.libraryPickFolder),
     addFolder: (folderPath: string) => invoke<LocalFolder[]>(IPC.libraryAddFolder, { folderPath }),

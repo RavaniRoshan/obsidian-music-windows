@@ -68,6 +68,9 @@ export function ProfilePage() {
   const youtubeAccount = useAppStore((s) => s.youtubeAccount);
   const youtubeSyncing = useAppStore((s) => s.youtubeSyncing);
   const youtubeSyncResult = useAppStore((s) => s.youtubeSyncResult);
+  const updateStatus = useAppStore((s) => s.updateStatus);
+  const checkForUpdates = useAppStore((s) => s.checkForUpdates);
+  const installUpdate = useAppStore((s) => s.installUpdate);
   const signInYouTube = useAppStore((s) => s.signInYouTube);
   const signOutYouTube = useAppStore((s) => s.signOutYouTube);
   const syncYouTubeLibrary = useAppStore((s) => s.syncYouTubeLibrary);
@@ -129,6 +132,7 @@ export function ProfilePage() {
     setUpdateError(null);
     setUpdateResult(null);
     try {
+      await checkForUpdates();
       const res = await api.checkUpdate();
       setUpdateResult(res);
     } catch (error) {
@@ -459,6 +463,17 @@ export function ProfilePage() {
         <SettingsRow title="Now playing notifications" subtitle="Shows a Windows notification when the track changes while the window is in the background.">
           <ToggleButton checked={settings.show_os_notifications} onChange={() => void setSetting('show_os_notifications', !settings.show_os_notifications)} />
         </SettingsRow>
+        <SettingsRow title="Launch at login" subtitle="Starts Obsidian Music automatically when you sign in to Windows.">
+          <ToggleButton
+            checked={settings.launch_at_login}
+            onChange={() => {
+              void api
+                .setLaunchAtLogin(!settings.launch_at_login)
+                .then(() => setSetting('launch_at_login', !settings.launch_at_login))
+                .catch((e) => pushToast(e instanceof Error ? e.message : String(e), 'error'))
+            }}
+          />
+        </SettingsRow>
         <SettingsRow title="Check for updates" subtitle="Looks up the latest release of the upstream Obsidian Music repository on GitHub.">
           <button
             type="button"
@@ -470,6 +485,23 @@ export function ProfilePage() {
           </button>
         </SettingsRow>
         {updateError ? <div className="px-4 pb-3 text-[12px] text-[#ff8a8c]">{updateError}</div> : null}
+        {updateStatus && updateStatus.state !== 'idle' ? (
+          <div className="border-t border-[var(--border)] px-4 py-3 text-[12px] text-[var(--text-secondary)]">
+            <span className="font-medium text-[var(--text-primary)]">Auto-update:</span> {updateStatus.state}
+            {updateStatus.version ? ` · v${updateStatus.version}` : ''}
+            {updateStatus.percent != null ? ` · ${updateStatus.percent}%` : ''}
+            {updateStatus.message ? ` · ${updateStatus.message}` : ''}
+            {updateStatus.state === 'downloaded' ? (
+              <button
+                type="button"
+                onClick={() => void installUpdate()}
+                className="ml-3 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-[12px] font-semibold text-black hover:opacity-90"
+              >
+                Restart &amp; install
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {updateResult ? (
           <div className="border-t border-[var(--border)] px-4 py-3 text-[12.5px]">
             <div className="font-semibold text-[var(--text-primary)]">{updateResult.name || updateResult.tagName}</div>

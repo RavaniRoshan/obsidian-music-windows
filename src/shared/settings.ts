@@ -107,6 +107,7 @@ export interface SettingsMap {
   // App state
   close_to_tray: boolean
   show_os_notifications: boolean
+  launch_at_login: boolean
   onboarding_complete: boolean
   local_folders: string[]
   window_bounds: { x?: number; y?: number; width: number; height: number; maximized: boolean } | null
