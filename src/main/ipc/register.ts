@@ -89,7 +89,7 @@ function appVersion(): string {
   try {
     return app.getVersion()
   } catch {
-    return '3.6.0'
+    return '3.6.1'
   }
 }
 

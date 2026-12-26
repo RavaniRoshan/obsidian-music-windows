@@ -1,7 +1,7 @@
 {
   "name": "obsidian-music",
   "productName": "Obsidian Music",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "description": "Obsidian Music for Windows — a desktop port of the open-source Android music player Obsidian Music.",
   "main": "./out/main/index.js",
   "author": "Obsidian Music for Windows (personal port of Varun7009/Obsidian-Music)",

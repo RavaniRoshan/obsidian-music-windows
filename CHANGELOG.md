@@ -2,6 +2,18 @@
 
 All notable changes to Obsidian Music for Windows.
 
+## [3.6.1] — 2026-12-26
+
+### Fixed
+- **JioSaavn inside Electron**: `des-ede3-ecb` is not available in Electron's BoringSSL while `des-ecb` is not available in Node 24's OpenSSL. Replaced the crypto call with a dependency-free pure-JavaScript DES-ECB implementation (`src/main/sources/jiosaavn/des.ts`), verified against the classic FIPS DES test vector and live in the Electron app (320 kbps AAC substitution works).
+- The account dialog shows a toast when the sign-in window is closed or Google's sign-in page cannot be loaded.
+- YouTube Music search retries an empty or failed filtered search once (live flakiness).
+
+### Added
+- **GitHub Pages website** (`website/`): feature showcase, real app screenshots, direct downloads with SHA-256 hashes, install steps and FAQ, deployed by `.github/workflows/pages.yml` to https://ravaniroshan.github.io/obsidian-music-windows/
+- `scripts/capture-screenshots.mjs` regenerates the website screenshots from the running app.
+- `tests/unit/des.test.ts` (pure DES test vector + round trips).
+
 ## [3.6.0] — 2026-12-26
 
 Final wave: every remaining gap that can exist on Windows, self-reliant first-run data, data lifecycle, optional Google sign-in UI, custom DNS, SBC/PCM DSP, HLS/DASH, AutoMix, Spotify Canvas, Discovery reel, artist shows, playlist extras, auto-update, deep links and a design system.

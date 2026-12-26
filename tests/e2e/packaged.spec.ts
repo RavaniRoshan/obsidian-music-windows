@@ -69,7 +69,7 @@ test.describe('Packaged application', () => {
       await window.waitForLoadState('domcontentloaded')
       await expect(window.getByText('What would you like to listen to?')).toBeVisible({ timeout: 30_000 })
       const info = (await window.evaluate(() => window.obsidian.invoke('app:info', undefined))) as { version: string; userDataPath: string }
-      expect(info.version).toBe('3.6.0')
+      expect(info.version).toBe('3.6.1')
       expect(info.userDataPath).toBe(userData)
 
       // Local scan + play inside the packaged app
