@@ -183,7 +183,7 @@ export function DiscoverPage() {
                     className={
                       active
                         ? 'group rounded-2xl border border-[var(--accent)]/50 bg-[var(--bg-surface-2)] p-3'
-                        : 'group rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 transition-all hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]'
+                        : 'group rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 transition-colors hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]'
                     }
                   >
                     <button

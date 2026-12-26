@@ -263,6 +263,6 @@ export function getAppVersion(): string {
   try {
     return app.getVersion()
   } catch {
-    return '3.7.0'
+    return '3.7.1'
   }
 }

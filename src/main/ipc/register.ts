@@ -89,7 +89,7 @@ function appVersion(): string {
   try {
     return app.getVersion()
   } catch {
-    return '3.7.0'
+    return '3.7.1'
   }
 }
 
@@ -474,7 +474,7 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IPC.ytSearch, ({ query, filter }: { query: string; filter?: MusicSearchType }) =>
     searchYouTubeMusic(query, filter ?? 'all')
   )
-  handle(IPC.ytSuggestions, ({ query }: { query: string }) => getSuggestions(query))
+  handle(IPC.ytSuggestions, ({ query }: { query: string }) => withTimeout(getSuggestions(query), { queries: [], songs: [] }, 10_000))
   handle(IPC.ytHome, async () => {
     try {
       const feed = await getHomeFeed()
@@ -720,4 +720,31 @@ export function registerIpc(deps: IpcDeps): void {
   })
   handle('app:listDownloads', () => listDownloads())
   handle('app:playlistTracks', ({ playlistId }: { playlistId: number }): PlaylistTrack[] => listTracks(playlistId))
+}
+
+/** Resolves with the promise result, or with `fallback` after `ms` milliseconds. */
+function withTimeout<T>(promise: Promise<T>, fallback: T, ms: number): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      settled = true
+      log.warn('IPC', `Request timed out after ${ms} ms; using fallback`)
+      resolve(fallback)
+    }, ms)
+    promise.then(
+      (value) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        resolve(value)
+      },
+      () => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        resolve(fallback)
+      }
+    )
+  })
 }

@@ -9,6 +9,8 @@ on 2026-12-26. Commands are run from the project root.
 |---|---|---|
 | TypeScript (main + preload + shared + renderer) | `npm run typecheck` | pass |
 | ESLint | `npm run lint` | pass (0 problems) |
+| Website UI (Python Playwright, desktop 1440×1000 + mobile 390×844) | `npm run test:site` | **ALL WEBSITE CHECKS PASSED** (title, hero, nav links, 14 feature cards, 10 screenshot figures, all images loaded with width/height, v3.7.1 installer/portable/latest.yml links, 9 FAQ items + toggle, lightbox open/close, no horizontal overflow, no console errors, mobile nav toggle, single-column mobile grid) |
+| Installer / uninstaller | `npm run verify:installer` | **INSTALLER VERIFICATION PASSED** (silent install → files present → installed app reports the expected version → silent uninstall removes the exe) |
 
 ## Unit / integration tests (offline, no network)
 
@@ -144,6 +146,13 @@ files (exe, app.asar, bundled yt-dlp.exe, asar-unpacked ffmpeg.exe), launches th
 - URL: https://ravaniroshan.github.io/obsidian-music-windows/
 - Verified: `curl -4 -sIL` → `HTTP/1.1 200 OK`, `Content-Length: 26783`, `Content-Type: text/html; charset=utf-8`; screenshot asset `assets/screenshots/home.png` → `HTTP/1.1 200 OK`, `Content-Length: 467232`.
 - GitHub Pages settings: `build_type: workflow`, `public: true`, `https_enforced: true`, source `main:/`.
+
+## UI guidance applied
+
+UI work in the final wave used the installed skills `winui-app` (openai/skills), `webapp-testing` (anthropics/skills)
+and the `web-design-guidelines` skill (Vercel Web Interface Guidelines); details are in `design.md` §12.
+The requested `winui-design` skill from `microsoft/win-dev-skills` no longer exists in that repository
+(it now only ships WinDbg skills).
 
 ## Step-by-step live acceptance checklist
 

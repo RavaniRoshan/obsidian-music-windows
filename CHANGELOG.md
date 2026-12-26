@@ -2,6 +2,17 @@
 
 All notable changes to Obsidian Music for Windows.
 
+## [3.7.1] — 2026-12-26
+
+### Fixed
+- The YouTube Music search-suggestions IPC now times out after 10 seconds and returns an empty suggestion list instead of hanging when YouTube's suggestion endpoint stalls.
+- Playwright live E2E tests retry once (`retries: 1` when `OBSIDIAN_SKIP_LIVE_E2E` is not set); CI still uses zero retries and skips live-network specs.
+
+### Verified
+- Full E2E suite: **30 tests passed** (including the packaged exe, the collapsible sidebar, animations, first-run bootstrap, data management, HLS, Dolby Atmos, AutoMix, Discover and Discovery reel).
+- Unit tests: 395 passed (33 files); live network tests: 23 passed (4 files).
+- CI and Release GitHub Actions workflows passed on the v3.7.0 push.
+
 ## [3.7.0] — 2026-12-26
 
 ### Added

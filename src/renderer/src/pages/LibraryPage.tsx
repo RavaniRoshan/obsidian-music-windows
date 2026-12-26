@@ -213,7 +213,7 @@ export function LibraryPage() {
           <button
             type="button"
             onClick={() => navigate({ name: 'liked' })}
-            className="card group flex items-center gap-4 p-4 text-left transition-all hover:border-[#ff5c7a]/40 hover:bg-[var(--bg-surface-2)]"
+            className="card group flex items-center gap-4 p-4 text-left transition-colors hover:border-[#ff5c7a]/40 hover:bg-[var(--bg-surface-2)]"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff5c7a] to-[#7a3cff] text-white shadow-lg">
               <Heart size={24} className="fill-white" />
@@ -231,7 +231,7 @@ export function LibraryPage() {
                 key={p.id}
                 type="button"
                 onClick={() => navigate({ name: 'playlist', playlistId: p.id })}
-                className="card group flex items-center gap-4 p-4 text-left transition-all hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
+                className="card group flex items-center gap-4 p-4 text-left transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
               >
                 <Artwork track={{ thumbnailUrl: p.coverArtUrl }} className="h-14 w-14 rounded-2xl" iconSize={22} />
                 <span className="min-w-0">
@@ -250,7 +250,7 @@ export function LibraryPage() {
               <div
                 key={f.path}
                 className={classNames(
-                  'card group flex items-center gap-3 p-4 transition-all',
+                  'card group flex items-center gap-3 p-4 transition-colors',
                   active ? 'border-[var(--accent)]/50 bg-[var(--bg-surface-2)]' : 'hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]'
                 )}
               >
@@ -290,7 +290,7 @@ export function LibraryPage() {
               key={`dl-${p.id}`}
               type="button"
               onClick={() => navigate({ name: 'playlist', playlistId: p.id })}
-              className="card group flex items-center gap-4 p-4 text-left transition-all hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
+              className="card group flex items-center gap-4 p-4 text-left transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/6 text-[var(--accent)]">
                 <Disc3 size={24} />
@@ -315,7 +315,7 @@ export function LibraryPage() {
                 type="button"
                 title={`Open ${favoriteArtistTitle(artist)}`}
                 onClick={() => void onOpenFavoriteArtist(favoriteArtistTitle(artist))}
-                className="flex w-[150px] flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-center transition-all hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
+                className="flex w-[150px] flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-center transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
               >
                 <Artwork
                   track={{ artworkPath: artist.customCoverUri ?? null, thumbnailUrl: artist.coverArtUrl }}

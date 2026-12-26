@@ -1,0 +1,151 @@
+"""Playwright (Python) UI test for the static website in website/.
+
+Run through the with_server helper from the webapp-testing skill:
+  python <skill>/scripts/with_server.py --server "python -m http.server 8765 --directory website" --port 8765 -- python tests/site/test_site.py
+"""
+import os
+import sys
+from playwright.sync_api import sync_playwright
+
+BASE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8765/")
+SHOT_DIR = os.environ.get("SITE_SHOT_DIR", "")
+
+
+def check(condition, message, failures):
+    if condition:
+        print(f"PASS: {message}")
+    else:
+        print(f"FAIL: {message}")
+        failures.append(message)
+
+
+def take_shot(page, name):
+    if not SHOT_DIR:
+        return
+    os.makedirs(SHOT_DIR, exist_ok=True)
+    page.screenshot(path=os.path.join(SHOT_DIR, name), full_page=False)
+
+
+def run_desktop(browser, failures):
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    console_errors = []
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: console_errors.append(str(err)))
+    page.goto(BASE_URL)
+    page.wait_for_load_state("networkidle")
+
+    check("Obsidian Music" in page.title(), "desktop: title mentions Obsidian Music", failures)
+    h1 = page.locator("h1").first.inner_text()
+    check("Obsidian Music" in h1, f"desktop: hero h1 is '{h1.strip()}'", failures)
+    check(page.locator("nav.nav-links a").count() >= 4, "desktop: nav links exist", failures)
+    feature_count = page.locator(".feature").count()
+    check(feature_count >= 12, f"desktop: {feature_count} feature cards", failures)
+    screenshot_count = page.locator(".shot img").count()
+    check(screenshot_count == 10, f"desktop: {screenshot_count} screenshot figures", failures)
+
+    # every image with a src loads (scrolling to the bottom triggers loading="lazy" images)
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.wait_for_timeout(800)
+    page.wait_for_load_state("networkidle")
+    page.evaluate("window.scrollTo(0, 0)")
+    broken = page.evaluate(
+        """() => Array.from(document.querySelectorAll('img')).filter((i) => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map((i) => i.getAttribute('src'))"""
+    )
+    check(len(broken) == 0, f"desktop: all images loaded (broken: {broken})", failures)
+    # every gallery image has explicit dimensions (prevents layout shift)
+    missing_dims = page.evaluate(
+        """() => Array.from(document.querySelectorAll('img')).filter((i) => !i.getAttribute('width') || !i.getAttribute('height')).map((i) => i.getAttribute('src'))"""
+    )
+    check(len(missing_dims) == 0, f"desktop: all images have width/height (missing: {missing_dims})", failures)
+
+    # download links point to the release assets (3.7.1)
+    hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href') || '')""")
+    installer_links = [h for h in hrefs if h.endswith("-x64.exe")]
+    portable_links = [h for h in hrefs if h.endswith("-portable.exe")]
+    latest_yml = [h for h in hrefs if h.endswith("latest.yml")]
+    check(len(installer_links) >= 2 and all("/v3.7.1/" in h for h in installer_links), f"desktop: installer links use v3.7.1 ({len(installer_links)})", failures)
+    check(len(portable_links) >= 2 and all("/v3.7.1/" in h for h in portable_links), f"desktop: portable links use v3.7.1 ({len(portable_links)})", failures)
+    check(len(latest_yml) == 1, "desktop: latest.yml link present", failures)
+
+    # FAQ details toggle
+    faq_items = page.locator(".faq details")
+    check(faq_items.count() >= 8, f"desktop: {faq_items.count()} FAQ items", failures)
+    second = faq_items.nth(1)
+    check(not second.evaluate("(el) => el.open"), "desktop: second FAQ is closed initially", failures)
+    second.locator("summary").click()
+    check(second.evaluate("(el) => el.open"), "desktop: FAQ opens on click", failures)
+
+    # Lightbox opens when a screenshot is clicked and closes
+    page.locator(".shot img").first.scroll_into_view_if_needed()
+    page.locator(".shot img").first.click()
+    page.wait_for_timeout(300)
+    check(page.locator("#lightbox[open]").count() == 1, "desktop: lightbox dialog opens", failures)
+    page.locator("#lightbox-close").click()
+    page.wait_for_timeout(200)
+    check(page.locator("#lightbox[open]").count() == 0, "desktop: lightbox closes", failures)
+
+    # No horizontal overflow
+    overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+    check(overflow <= 1, f"desktop: no horizontal overflow ({overflow}px)", failures)
+
+    print(f"desktop: console errors = {console_errors}")
+    check(len(console_errors) == 0, f"desktop: no console errors ({console_errors[:2]})", failures)
+    take_shot(page, "site-desktop-hero.png")
+    page.evaluate("document.getElementById('features').scrollIntoView()")
+    page.wait_for_timeout(900)
+    take_shot(page, "site-desktop-features.png")
+    page.evaluate("document.getElementById('screenshots').scrollIntoView()")
+    page.wait_for_timeout(900)
+    take_shot(page, "site-desktop-screenshots.png")
+    page.evaluate("document.getElementById('download').scrollIntoView()")
+    page.wait_for_timeout(900)
+    take_shot(page, "site-desktop-download.png")
+    context.close()
+
+
+def run_mobile(browser, failures):
+    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    console_errors = []
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: console_errors.append(str(err)))
+    page.goto(BASE_URL)
+    page.wait_for_load_state("networkidle")
+
+    nav = page.locator("#nav-links")
+    check(not nav.is_visible(), "mobile: nav links hidden by default", failures)
+    page.locator("#nav-toggle").click()
+    page.wait_for_timeout(200)
+    check(nav.is_visible(), "mobile: nav toggles open", failures)
+    page.locator("#nav-links a[href='#features']").click()
+    page.wait_for_timeout(300)
+    check(not nav.is_visible(), "mobile: nav closes after clicking a link", failures)
+
+    overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+    check(overflow <= 1, f"mobile: no horizontal overflow ({overflow}px)", failures)
+
+    # screenshot gallery collapses to one column
+    cols = page.evaluate("() => getComputedStyle(document.querySelector('.shot-grid')).gridTemplateColumns.split(' ').length")
+    check(cols == 1, f"mobile: screenshot grid is single column ({cols})", failures)
+
+    check(len(console_errors) == 0, f"mobile: no console errors ({console_errors[:2]})", failures)
+    take_shot(page, "site-mobile-hero.png")
+    context.close()
+
+
+def main():
+    failures = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        run_desktop(browser, failures)
+        run_mobile(browser, failures)
+        browser.close()
+    if failures:
+        print(f"\n{len(failures)} website checks FAILED")
+        sys.exit(1)
+    print("\nALL WEBSITE CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()

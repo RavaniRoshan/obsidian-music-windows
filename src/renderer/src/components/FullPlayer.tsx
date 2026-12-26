@@ -280,7 +280,7 @@ export function FullPlayer() {
                     type="button"
                     aria-label="Playback speed"
                     className={classNames(
-                      'inline-flex h-9 min-w-[40px] items-center justify-center rounded-full px-2 text-[11.5px] font-semibold transition-all no-drag',
+                      'inline-flex h-9 min-w-[40px] items-center justify-center rounded-full px-2 text-[11.5px] font-semibold transition-colors no-drag',
                       playbackSpeed === 1 ? 'text-[var(--text-secondary)] hover:bg-white/8 hover:text-[var(--text-primary)]' : 'bg-[var(--accent)]/20 text-[var(--accent-light)]'
                     )}
                   >
@@ -302,7 +302,7 @@ export function FullPlayer() {
                     type="button"
                     aria-label="Sleep timer"
                     className={classNames(
-                      'inline-flex h-9 w-9 items-center justify-center rounded-full transition-all no-drag',
+                      'inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors no-drag',
                       sleepTimerActive ? 'bg-[var(--accent)] text-black' : 'text-[var(--text-secondary)] hover:bg-white/8 hover:text-[var(--text-primary)]'
                     )}
                   >

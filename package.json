@@ -1,7 +1,7 @@
 {
   "name": "obsidian-music",
   "productName": "Obsidian Music",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "description": "Obsidian Music for Windows — a desktop port of the open-source Android music player Obsidian Music.",
   "main": "./out/main/index.js",
   "author": "Obsidian Music for Windows (personal port of Varun7009/Obsidian-Music)",
@@ -23,7 +23,8 @@
     "fetch:ytdlp": "node scripts/fetch-ytdlp.mjs",
     "icons": "node scripts/build-icon.mjs && node scripts/build-ui-icons.mjs",
     "test:all": "npm run test && npm run test:e2e",
-    "verify:installer": "node scripts/verify-installer.mjs"
+    "verify:installer": "node scripts/verify-installer.mjs",
+    "test:site": "python tests/site/run_site_test.py"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

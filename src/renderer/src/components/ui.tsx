@@ -76,7 +76,7 @@ export function IconButton({
         disabled={disabled}
         onClick={onClick}
         className={cn(
-          'inline-flex items-center justify-center rounded-full transition-all duration-150 no-drag',
+          'inline-flex items-center justify-center rounded-full transition-colors duration-150 no-drag',
           sizes[size],
           active
             ? 'bg-[var(--accent)] text-black shadow-[0_0_18px_-4px_var(--accent)]'
@@ -110,7 +110,7 @@ export function Pill({
       title={title}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all no-drag',
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors no-drag',
         active
           ? 'bg-[var(--accent)] text-black'
           : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/10 hover:text-[var(--text-primary)]',

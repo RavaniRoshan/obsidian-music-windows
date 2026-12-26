@@ -232,7 +232,7 @@ export function LyricsPanel() {
                   data-active={active ? 'true' : 'false'}
                   data-lyrics-style={lyricsStyle}
                   className={classNames(
-                    'relative transition-all duration-300 will-change-transform',
+                    'relative transition-[transform,opacity] duration-300 will-change-transform',
                     isTimeline && 'pl-5',
                     !active && !isClassic && 'scale-[0.97]',
                     active && 'origin-left scale-100 py-1',
@@ -243,7 +243,7 @@ export function LyricsPanel() {
                     <span
                       aria-hidden
                       className={classNames(
-                        'absolute left-0 top-[10px] h-2 w-2 rounded-full transition-all duration-300',
+                        'absolute left-0 top-[10px] h-2 w-2 rounded-full transition-[transform,opacity,background-color] duration-300',
                         active ? 'scale-125 bg-[var(--accent)] shadow-[0_0_12px_var(--accent)]' : 'bg-white/20'
                       )}
                     />

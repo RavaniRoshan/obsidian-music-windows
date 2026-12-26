@@ -7,7 +7,13 @@ export function Toasts() {
   const dismiss = useAppStore((s) => s.dismissToast)
   if (toasts.length === 0) return null
   return (
-    <div className="pointer-events-none fixed right-4 top-[50px] z-[200] flex w-[360px] flex-col gap-2">
+    <div
+      aria-live="polite"
+      aria-atomic="false"
+      role="status"
+      data-testid="toasts"
+      className="pointer-events-none fixed right-4 top-[50px] z-[200] flex w-[360px] flex-col gap-2"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}

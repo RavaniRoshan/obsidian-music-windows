@@ -159,7 +159,7 @@ export function Sidebar() {
               title={undefined}
               onClick={() => navigate(item.page)}
               className={classNames(
-                'relative flex w-full items-center rounded-xl text-left text-[13.5px] font-medium transition-all duration-150',
+                'relative flex w-full items-center rounded-xl text-left text-[13.5px] font-medium transition-colors duration-150',
                 collapsed ? 'h-11 justify-center px-0' : 'gap-3 px-3 py-2.5',
                 active
                   ? 'bg-gradient-to-r from-[var(--accent)]/25 to-transparent text-[var(--text-primary)] shadow-inner ring-1 ring-[var(--accent)]/30'

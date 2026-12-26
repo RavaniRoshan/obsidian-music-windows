@@ -102,7 +102,7 @@ function HomeShelf({ section }: { section: YTSection }) {
               data-track-type={track.type ?? 'song'}
               data-video-id={track.videoId}
               className={classNames(
-                'group w-[168px] shrink-0 rounded-2xl border p-3 text-left transition-all',
+                'group w-[168px] shrink-0 rounded-2xl border p-3 text-left transition-colors',
                 active ? 'border-[var(--accent)]/50 bg-[var(--bg-surface-2)]' : 'border-[var(--border)] bg-[var(--bg-surface-1)] hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]'
               )}
             >
@@ -282,7 +282,7 @@ export function HomePage() {
               key={s.label}
               type="button"
               onClick={() => navigate(s.page)}
-              className="card flex items-center gap-3.5 p-4 text-left transition-all hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]"
+              className="card flex items-center gap-3.5 p-4 text-left transition-colors hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]"
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent)]/12 text-[var(--accent)]">
                 <Icon size={20} />
@@ -376,7 +376,7 @@ export function HomePage() {
                 key={p.id}
                 type="button"
                 onClick={() => navigate({ name: 'playlist', playlistId: p.id })}
-                className="w-[168px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-left transition-all hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]"
+                className="w-[168px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-left transition-colors hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]"
               >
                 <Artwork track={{ thumbnailUrl: p.coverArtUrl }} className="aspect-square w-full rounded-xl" iconSize={28} />
                 <div className="mt-2.5 truncate text-[13px] font-semibold">{p.name}</div>
@@ -412,7 +412,7 @@ export function HomePage() {
                 type="button"
                 onClick={() => void playHistory(i)}
                 title={`Play ${item.title}`}
-                className="group w-[168px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-left transition-all hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]"
+                className="group w-[168px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-left transition-colors hover:border-[var(--accent)]/30 hover:bg-[var(--bg-surface-2)]"
               >
                 <div className="relative aspect-square w-full">
                   <Artwork track={{ thumbnailUrl: item.thumbnailUrl }} className="h-full w-full rounded-xl" iconSize={28} />

@@ -115,6 +115,12 @@ body,
   height: 100%;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 body {
   margin: 0;
   overflow: hidden;
@@ -184,6 +190,7 @@ img.artwork-img {
 }
 
 .glass {
+  overscroll-behavior: contain;
   background: var(--glass-bg);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);

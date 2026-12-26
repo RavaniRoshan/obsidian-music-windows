@@ -215,3 +215,26 @@ Animations implemented:
 | Discover / reel | `src/renderer/src/pages/DiscoverPage.tsx`, `components/DiscoveryReel.tsx` |
 | Account dialog | `src/renderer/src/components/AccountDialog.tsx` |
 | Storage manager | `src/renderer/src/components/StorageManager.tsx` |
+
+## 12. External guidance applied
+
+UI work in the final wave followed three installed agent skills plus the Web Interface Guidelines:
+
+- **`winui-app` (openai/skills)** — Windows app design principles adopted: support light and dark mode by default
+  (theme-aware CSS variables), explicit focus/keyboard behaviour, responsive shell + page, no "double-card" nesting,
+  explicit scroll ownership, avoid custom replacements for standard controls where native semantics exist.
+  Note: the app is Electron/Chromium, not WinUI 3, so only the design/UX principles apply.
+- **`webapp-testing` (anthropics/skills)** — the static website is tested with a native Python Playwright script
+  (`tests/site/test_site.py`, run via `npm run test:site` or the skill's `with_server.py` helper).
+- **`web-design-guidelines` (Vercel Web Interface Guidelines)** — applied to the renderer and website:
+  - icon-only buttons keep `aria-label` (Radix-based `IconButton`), form controls have labels / `aria-label`
+  - semantic `<button>` for actions (no clickable `div`/`span`), `aria-live="polite"` + `role="status"` on the toast container
+  - `:focus-visible` outline in the accent color, inputs have focus border replacement
+  - `prefers-reduced-motion` + in-app `reduced_effects` disable animation
+  - animations use transform/opacity; `transition-all` replaced by `transition-colors` /
+    `transition-[transform,opacity]`; keyframes in `src/renderer/src/index.css`
+  - images on the website have explicit `width`/`height`, `loading="lazy"` below the fold and `decoding="async"`
+  - `text-wrap: balance` on headings, `font-variant-numeric: tabular-nums` for timers, `overscroll-behavior: contain` on glass overlays
+  - destructive actions (delete playlist, remove all data) require confirmation; destructive buttons use the danger color
+- **`winui-design`** was requested from `microsoft/win-dev-skills`, but that repository no longer contains it
+  (it now only ships WinDbg skills), so it could not be installed.
