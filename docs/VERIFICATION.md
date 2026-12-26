@@ -9,7 +9,7 @@ on 2026-12-26. Commands are run from the project root.
 |---|---|---|
 | TypeScript (main + preload + shared + renderer) | `npm run typecheck` | pass |
 | ESLint | `npm run lint` | pass (0 problems) |
-| Website UI (Python Playwright, desktop 1440×1000 + mobile 390×844) | `npm run test:site` | **ALL WEBSITE CHECKS PASSED** (title, hero, nav links, 14 feature cards, 10 screenshot figures, all images loaded with width/height, v3.7.1 installer/portable/latest.yml links, 9 FAQ items + toggle, lightbox open/close, no horizontal overflow, no console errors, mobile nav toggle, single-column mobile grid) |
+| Website UI (Python Playwright, desktop 1440×1000 + mobile 390×844) | `npm run test:site` | **ALL WEBSITE CHECKS PASSED** (34 checks: title, hero, nav links, plus-mark grid, 14 feature cards, 10 screenshot figures, all images loaded with width/height, v3.7.1 installer/portable/latest.yml links, installer + portable SHA-256 shown, 6 changelog entries, 6 releases, 4 release asset rows, release facts, changelog + releases sections, 9 FAQ items + toggle, lightbox open/close, no horizontal overflow, no console errors, mobile nav toggle, single-column mobile grids) |
 | Installer / uninstaller | `npm run verify:installer` | **INSTALLER VERIFICATION PASSED** (silent install → files present → installed app reports the expected version → silent uninstall removes the exe) |
 
 ## Unit / integration tests (offline, no network)
@@ -141,6 +141,8 @@ files (exe, app.asar, bundled yt-dlp.exe, asar-unpacked ffmpeg.exe), launches th
 
 ## Website (GitHub Pages)
 
+- Design: "Obsidian Glass × Deezer Light Pulse" — deep violet surface (`#0f0d13`), vivid purple accent (`#a238ff`), oversized editorial typography, plus-mark grid background, numbered sections ("01 Capabilities" … "06 FAQ") and hairline-ruled tables inspired by https://www.f13.com/. A YAML-front-matter design spec plus prose is in `design.md`.
+- Sections: hero with installers, 14 feature cards, 10 real app screenshots (lightbox), download cards with sizes and SHA-256, release information (asset table, release facts, all releases), changelog (6 versions), 9-item FAQ.
 - Source: `website/` (`index.html`, `styles.css`, `script.js`, `assets/` with 10 screenshots captured from the running app by `scripts/capture-screenshots.mjs`, bundled fonts, logo).
 - Deployment: `.github/workflows/pages.yml` (Deploy website to GitHub Pages — success, 20 s).
 - URL: https://ravaniroshan.github.io/obsidian-music-windows/

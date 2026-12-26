@@ -1,6 +1,7 @@
 """Playwright (Python) UI test for the static website in website/.
 
-Run through the with_server helper from the webapp-testing skill:
+Run through the with_server helper from the webapp-testing skill or via npm run test:site:
+  python tests/site/run_site_test.py
   python <skill>/scripts/with_server.py --server "python -m http.server 8765 --directory website" --port 8765 -- python tests/site/test_site.py
 """
 import os
@@ -9,6 +10,9 @@ from playwright.sync_api import sync_playwright
 
 BASE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8765/")
 SHOT_DIR = os.environ.get("SITE_SHOT_DIR", "")
+
+INSTALLER_HASH = "8cf83d574d570d4ccd6bee00b6c83bb11acf0fdd9a97b357b6578272be29e15c"
+PORTABLE_HASH = "3ebdf55d7cae19eea8e33093d0c78a22ab228c71c26006bd20e3917e11067ad8"
 
 
 def check(condition, message, failures):
@@ -37,8 +41,10 @@ def run_desktop(browser, failures):
 
     check("Obsidian Music" in page.title(), "desktop: title mentions Obsidian Music", failures)
     h1 = page.locator("h1").first.inner_text()
-    check("Obsidian Music" in h1, f"desktop: hero h1 is '{h1.strip()}'", failures)
-    check(page.locator("nav.nav-links a").count() >= 4, "desktop: nav links exist", failures)
+    check("Obsidian Music" in h1, f"desktop: hero h1 is '{h1.strip()[:40]}'", failures)
+    check(page.locator("nav.nav-links a").count() >= 6, "desktop: nav links exist", failures)
+    check(page.locator(".plus-grid").count() == 1, "desktop: plus-mark background present", failures)
+
     feature_count = page.locator(".feature").count()
     check(feature_count >= 12, f"desktop: {feature_count} feature cards", failures)
     screenshot_count = page.locator(".shot img").count()
@@ -53,7 +59,6 @@ def run_desktop(browser, failures):
         """() => Array.from(document.querySelectorAll('img')).filter((i) => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map((i) => i.getAttribute('src'))"""
     )
     check(len(broken) == 0, f"desktop: all images loaded (broken: {broken})", failures)
-    # every gallery image has explicit dimensions (prevents layout shift)
     missing_dims = page.evaluate(
         """() => Array.from(document.querySelectorAll('img')).filter((i) => !i.getAttribute('width') || !i.getAttribute('height')).map((i) => i.getAttribute('src'))"""
     )
@@ -66,7 +71,18 @@ def run_desktop(browser, failures):
     latest_yml = [h for h in hrefs if h.endswith("latest.yml")]
     check(len(installer_links) >= 2 and all("/v3.7.1/" in h for h in installer_links), f"desktop: installer links use v3.7.1 ({len(installer_links)})", failures)
     check(len(portable_links) >= 2 and all("/v3.7.1/" in h for h in portable_links), f"desktop: portable links use v3.7.1 ({len(portable_links)})", failures)
-    check(len(latest_yml) == 1, "desktop: latest.yml link present", failures)
+    check(len(latest_yml) >= 1, "desktop: latest.yml link present", failures)
+
+    content = page.content()
+    check(INSTALLER_HASH in content, "desktop: installer SHA-256 shown", failures)
+    check(PORTABLE_HASH in content, "desktop: portable SHA-256 shown", failures)
+
+    # changelog and release information
+    check(page.locator(".changelog-entry").count() >= 6, f"desktop: {page.locator('.changelog-entry').count()} changelog entries", failures)
+    check(page.locator(".release-list li").count() >= 6, f"desktop: {page.locator('.release-list li').count()} releases listed", failures)
+    check(page.locator(".release-table tbody tr").count() >= 4, "desktop: release asset table has 4 rows", failures)
+    check(page.locator("#releases .fact").count() >= 6, "desktop: release facts listed", failures)
+    check(page.locator("#changelog").count() == 1 and page.locator("#releases").count() == 1, "desktop: changelog + releases sections present", failures)
 
     # FAQ details toggle
     faq_items = page.locator(".faq details")
@@ -101,6 +117,12 @@ def run_desktop(browser, failures):
     page.evaluate("document.getElementById('download').scrollIntoView()")
     page.wait_for_timeout(900)
     take_shot(page, "site-desktop-download.png")
+    page.evaluate("document.getElementById('releases').scrollIntoView()")
+    page.wait_for_timeout(900)
+    take_shot(page, "site-desktop-releases.png")
+    page.evaluate("document.getElementById('changelog').scrollIntoView()")
+    page.wait_for_timeout(900)
+    take_shot(page, "site-desktop-changelog.png")
     context.close()
 
 
@@ -125,9 +147,10 @@ def run_mobile(browser, failures):
     overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
     check(overflow <= 1, f"mobile: no horizontal overflow ({overflow}px)", failures)
 
-    # screenshot gallery collapses to one column
     cols = page.evaluate("() => getComputedStyle(document.querySelector('.shot-grid')).gridTemplateColumns.split(' ').length")
     check(cols == 1, f"mobile: screenshot grid is single column ({cols})", failures)
+    fcols = page.evaluate("() => getComputedStyle(document.querySelector('.feature-grid')).gridTemplateColumns.split(' ').length")
+    check(fcols == 1, f"mobile: feature grid is single column ({fcols})", failures)
 
     check(len(console_errors) == 0, f"mobile: no console errors ({console_errors[:2]})", failures)
     take_shot(page, "site-mobile-hero.png")

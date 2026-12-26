@@ -8,9 +8,15 @@ All notable changes to Obsidian Music for Windows.
 - The YouTube Music search-suggestions IPC now times out after 10 seconds and returns an empty suggestion list instead of hanging when YouTube's suggestion endpoint stalls.
 - Playwright live E2E tests retry once (`retries: 1` when `OBSIDIAN_SKIP_LIVE_E2E` is not set); CI still uses zero retries and skips live-network specs.
 
+### Added (website & documentation)
+- **Marketing website redesign** (`website/`): inspired by the "Deezer Light Pulse" design spec (deep violet surface `#0f0d13`, vivid purple `#a238ff`, oversized editorial typography) and the editorial layout of https://www.f13.com/ (centered hairline nav, plus-mark grid, numbered sections, generous whitespace). Includes a changelog section, release information (asset table, release facts, all releases), download details with sizes and SHA-256 hashes, 14 feature cards, 10 real app screenshots with lightbox, and a 9-item FAQ.
+- `design.md` restructured into a YAML design-spec format (version, name, description, colors, typography, rounded, spacing, components) plus prose (Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Motion, Collapsible sidebar, Marketing website, Interaction patterns, Accessibility, Performance, Do's and Don'ts, Implementation map, External guidance).
+- `AGENTS.md` (agent.md): full onboarding guide for a fresh agent — repo map, architecture, data locations, settings, commands, tests, hard-won gotchas, release process, feature status and improvement ideas.
+- `tests/site/test_site.py` + `tests/site/run_site_test.py` (`npm run test:site`, Python Playwright, 34 checks) including changelog/release/hash/download-link assertions.
+
 ### Verified
 - Full E2E suite: **30 tests passed** (including the packaged exe, the collapsible sidebar, animations, first-run bootstrap, data management, HLS, Dolby Atmos, AutoMix, Discover and Discovery reel).
-- Unit tests: 395 passed (33 files); live network tests: 23 passed (4 files).
+- Unit tests: 395 passed (33 files); live network tests: 23 passed (4 files); website: 34 checks passed.
 - CI and Release GitHub Actions workflows passed on the v3.7.0 push.
 
 ## [3.7.0] — 2026-12-26
