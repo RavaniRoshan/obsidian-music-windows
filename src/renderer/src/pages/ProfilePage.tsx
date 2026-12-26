@@ -569,7 +569,7 @@ export function ProfilePage() {
             }}
           />
         </SettingsRow>
-        <SettingsRow title="Check for updates" subtitle="Looks up the latest release of the upstream Obsidian Music repository on GitHub.">
+        <SettingsRow title="Check for updates" subtitle="Checks GitHub for the latest Obsidian Music for Windows release.">
           <button
             type="button"
             disabled={checkingUpdate}

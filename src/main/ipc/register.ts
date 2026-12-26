@@ -186,7 +186,7 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IPC.appUpdateCheck, () => checkForUpdates())
   handle(IPC.appInstallUpdate, () => installUpdate())
   handle(IPC.appCheckUpdate, async () => {
-    const res = await fetch('https://api.github.com/repos/Varun7009/Obsidian-Music/releases/latest', {
+    const res = await fetch('https://api.github.com/repos/RavaniRoshan/obsidian-music-windows/releases/latest', {
       headers: { 'User-Agent': 'ObsidianMusic-Windows', Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(12_000)
     })

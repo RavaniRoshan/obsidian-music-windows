@@ -80,11 +80,23 @@ test.describe('Windows shell integration', () => {
       const logText = fs.readFileSync(path.join(userData, 'logs', 'obsidian.log'), 'utf8')
       expect(logText).toContain('System tray created')
 
-      // Check for updates (live GitHub API)
+      // Check for Windows release notes without calling GitHub from the test.
+      await electronApp.evaluate(() => {
+        const fetchOnline = globalThis.fetch
+        globalThis.fetch = (input, init) => {
+          if (String(input) === 'https://api.github.com/repos/RavaniRoshan/obsidian-music-windows/releases/latest') {
+            return Promise.resolve(Response.json({
+              tag_name: 'v99.0.0',
+              name: 'Obsidian Music for Windows v99.0.0',
+              html_url: 'https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v99.0.0'
+            }))
+          }
+          return fetchOnline(input, init)
+        }
+      })
       const update = (await window.evaluate(() => window.obsidian.invoke('app:checkUpdate', undefined))) as { tagName: string; htmlUrl: string }
-      console.log('UPDATE INFO', JSON.stringify(update))
-      expect(update.tagName.length).toBeGreaterThan(0)
-      expect(update.htmlUrl).toContain('github.com/Varun7009/Obsidian-Music')
+      expect(update.tagName).toBe('v99.0.0')
+      expect(update.htmlUrl).toContain('github.com/RavaniRoshan/obsidian-music-windows')
 
       // Close-to-tray: closing the window hides it instead of quitting
       const hiddenAfterClose = await electronApp.evaluate(({ BrowserWindow }) => {

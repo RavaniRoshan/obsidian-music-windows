@@ -55,8 +55,9 @@ jobs:
       - name: Record artifact SHA-256 hashes
         shell: pwsh
         run: |
-          $files = Get-ChildItem dist -File | Where-Object { $_.Name -match '\.(exe|blockmap|yml)$' }
-          if ($files.Count -ne 4) { throw "Expected installer, portable EXE, blockmap, and update manifest." }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $names = "ObsidianMusic-$version-x64.exe", "ObsidianMusic-$version-portable.exe", "ObsidianMusic-$version-x64.exe.blockmap", "latest.yml"
+          $files = $names | ForEach-Object { Get-Item -LiteralPath (Join-Path dist $_) -ErrorAction Stop }
           $files | Sort-Object Name | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
           } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
