@@ -93,7 +93,12 @@ export const api = {
       invoke<boolean>(IPC.playlistsSetLiked, { videoId, title, artist, thumbnailUrl, liked }),
     likedIds: () => invoke<string[]>(IPC.playlistsLikedIds),
     ensureLikedSongs: () => invoke<number>(IPC.playlistsEnsureLikedSongs),
-    touchPlayed: (id: number) => invoke<boolean>(IPC.playlistsTouchPlayed, { id })
+    touchPlayed: (id: number) => invoke<boolean>(IPC.playlistsTouchPlayed, { id }),
+    pickCover: (playlistId: number) => invoke<{ playlistId: number; customCoverUri: string } | null>(IPC.playlistsPickCover, { playlistId }),
+    clearCover: (playlistId: number) => invoke<{ playlistId: number; customCoverUri: null }>(IPC.playlistsClearCover, { playlistId }),
+    toggleFavoriteArtist: (artistName: string, thumbnailUrl?: string | null) =>
+      invoke<{ isFavorite: boolean; playlistId: number | null }>(IPC.artistsToggleFavorite, { artistName, thumbnailUrl }),
+    favoriteArtists: () => invoke<Playlist[]>(IPC.artistsFavoriteList)
   },
   history: {
     record: (entry: { videoId: string; title: string; uploader: string; thumbnailUrl: string; source?: string }) =>
@@ -124,6 +129,7 @@ export const api = {
     playlist: (browseId: string) => invoke<YTPlaylistResult>(IPC.ytPlaylist, { browseId }),
     lyrics: (videoId: string) => invoke<string | null>(IPC.ytLyrics, { videoId }),
     upNext: (videoId: string, limit?: number) => invoke<Track[]>(IPC.ytUpNext, { videoId, limit }),
+    resolveArtist: (name: string) => invoke<Track | null>(IPC.ytResolveArtist, { name }),
     discover: (options: { seedVideoId?: string | null; seedTitle?: string | null; seedArtist?: string | null; seedThumbnailUrl?: string | null; limit?: number } = {}) => invoke<DiscoverResult>(IPC.ytDiscover, options),
     shows: (artistName: string) => invoke<import('@shared/shows').ArtistShowsResult | null>(IPC.showsForArtist, { artistName })
   },

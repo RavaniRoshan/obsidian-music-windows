@@ -13,6 +13,7 @@ import { Artwork } from '../components/Artwork'
 import { EmptyState, SectionTitle } from '../components/ui'
 import { classNames } from '../lib/format'
 import { localTrackToTrack } from '../lib/track'
+import { favoriteArtistTitle, isFavoriteArtistEntry, sortFavoriteArtistEntries } from '@shared/playlists'
 import type { Track } from '@shared/types'
 
 function normalizePath(p: string): string {
@@ -62,6 +63,25 @@ export function LibraryPage() {
   }, [localTracks, selectedFolder, filter])
 
   const visibleTracksAsTracks: Track[] = useMemo(() => visibleTracks.map(localTrackToTrack), [visibleTracks])
+
+  const favoriteArtists = useMemo(
+    () => sortFavoriteArtistEntries(playlists.playlists.filter(isFavoriteArtistEntry)),
+    [playlists.playlists]
+  )
+  const regularPlaylists = useMemo(
+    () => playlists.playlists.filter((p) => !isFavoriteArtistEntry(p)),
+    [playlists.playlists]
+  )
+
+  const onOpenFavoriteArtist = async (name: string): Promise<void> => {
+    try {
+      const artist = await api.yt.resolveArtist(name)
+      if (artist) navigate({ name: 'artist', browseId: artist.videoId })
+      else pushToast(`Could not find "${name}" on YouTube Music`, 'error')
+    } catch (e) {
+      pushToast(e instanceof Error ? e.message : String(e), 'error')
+    }
+  }
 
   const onAddFolder = async (): Promise<void> => {
     try {
@@ -139,7 +159,7 @@ export function LibraryPage() {
             Library
           </h1>
           <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-            {localTracks.length} local tracks · {playlists.playlists.length} playlists · {localFolders.length} folders
+            {localTracks.length} local tracks · {regularPlaylists.length} playlists · {localFolders.length} folders
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -204,7 +224,7 @@ export function LibraryPage() {
             </span>
           </button>
 
-          {playlists.playlists
+          {regularPlaylists
             .filter((p) => !p.isLikedSongs)
             .map((p) => (
               <button
@@ -283,6 +303,31 @@ export function LibraryPage() {
           ))}
         </div>
       </section>
+
+      {/* Favorite artists */}
+      {favoriteArtists.length > 0 ? (
+        <section>
+          <SectionTitle>Favorite artists</SectionTitle>
+          <div className="flex flex-wrap gap-2">
+            {favoriteArtists.map((artist) => (
+              <button
+                key={artist.id}
+                type="button"
+                title={`Open ${favoriteArtistTitle(artist)}`}
+                onClick={() => void onOpenFavoriteArtist(favoriteArtistTitle(artist))}
+                className="flex w-[150px] flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-1)] p-3 text-center transition-all hover:border-[var(--accent)]/40 hover:bg-[var(--bg-surface-2)]"
+              >
+                <Artwork
+                  track={{ artworkPath: artist.customCoverUri ?? null, thumbnailUrl: artist.coverArtUrl }}
+                  className="h-[110px] w-[110px] rounded-full"
+                  iconSize={28}
+                />
+                <span className="w-full truncate text-[12.5px] font-semibold">{favoriteArtistTitle(artist)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* Local tracks */}
       <section>

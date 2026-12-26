@@ -22,7 +22,8 @@ import {
   removeTrackById,
   renamePlaylist,
   setLiked,
-  touchPlaylistPlayed
+  touchPlaylistPlayed,
+  updatePlaylistCustomCover
 } from '../db/repositories/playlists'
 import { log } from '../logging/logger'
 import { setBroadcast } from '../events'
@@ -44,6 +45,8 @@ import { getMonochromeSessionStatus, verifyMonochromeSession } from '../sources/
 import { scanAllFolders, type ScanProgress } from '../library/LocalScanner'
 import { resolveStream } from '../playback/StreamResolver'
 import { getDiscoverTracks } from '../sources/youtube/YouTubeDiscover'
+import { artistFavoriteTag } from '../../shared/playlists'
+import { searchYouTubeMusic as searchArtistCatalog } from '../sources/youtube/YouTubeMusicClient'
 import { checkForUpdates, getUpdateStatus, installUpdate } from '../updater/autoUpdater'
 import { showsForArtist } from '../shows/ArtistShowsRepository'
 import { refreshTrayMenu, updateTrayNowPlaying } from '../windows/tray'
@@ -346,6 +349,52 @@ export function registerIpc(deps: IpcDeps): void {
     touchPlaylistPlayed(id)
     return true
   })
+  handle(IPC.playlistsPickCover, async ({ playlistId }: { playlistId: number }) => {
+    const win = getMainWindow()
+    const result = await dialog.showOpenDialog(win ?? undefined!, {
+      title: 'Choose a playlist cover image',
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] }],
+      properties: ['openFile']
+    })
+    if (result.canceled || result.filePaths.length === 0) return null
+    const sourcePath = result.filePaths[0]
+    const ext = path.extname(sourcePath).toLowerCase() || '.jpg'
+    const coversDir = path.join(getUserDataDir(), 'covers')
+    fs.mkdirSync(coversDir, { recursive: true })
+    const target = path.join(coversDir, `cover-${playlistId}${ext}`)
+    fs.copyFileSync(sourcePath, target)
+    // Remove an older cover with a different extension
+    for (const otherExt of ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp']) {
+      const other = path.join(coversDir, `cover-${playlistId}${otherExt}`)
+      if (other.toLowerCase() !== target.toLowerCase() && fs.existsSync(other)) {
+        try {
+          fs.rmSync(other, { force: true })
+        } catch {
+          // ignore
+        }
+      }
+    }
+    updatePlaylistCustomCover(playlistId, target)
+    return { playlistId, customCoverUri: target }
+  })
+  handle(IPC.playlistsClearCover, ({ playlistId }: { playlistId: number }) => {
+    updatePlaylistCustomCover(playlistId, null)
+    return { playlistId, customCoverUri: null }
+  })
+  handle(IPC.artistsToggleFavorite, ({ artistName, thumbnailUrl }: { artistName: string; thumbnailUrl?: string | null }) => {
+    requireString(artistName, 'artistName', 300)
+    const clean = artistName.trim()
+    if (!clean) throw new Error('Artist name is empty')
+    const tag = artistFavoriteTag(clean)
+    const existing = listPlaylists().find((p) => p.spotifyPlaylistId === tag)
+    if (existing) {
+      deletePlaylist(existing.id)
+      return { isFavorite: false, playlistId: null as number | null }
+    }
+    const id = createPlaylist(`${clean} (Artist)`, { spotifyPlaylistId: tag, coverArtUrl: thumbnailUrl ?? null })
+    return { isFavorite: true, playlistId: id as number | null }
+  })
+  handle(IPC.artistsFavoriteList, () => listPlaylists().filter((p) => p.spotifyPlaylistId?.startsWith('artist:') ?? false))
 
   // ── History ────────────────────────────────────────────────────────────
   handle(IPC.historyRecord, ({ videoId, title, uploader, thumbnailUrl, source }: { videoId: string; title: string; uploader: string; thumbnailUrl: string; source?: string }) => {
@@ -442,6 +491,11 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IPC.ytLyrics, ({ videoId }: { videoId: string }) => getLyricsFromYouTubeMusic(videoId))
   handle(IPC.ytUpNext, ({ videoId, limit }: { videoId: string; limit?: number }) => getUpNextTracks(videoId, limit ?? 25))
   handle(IPC.ytDiscover, (options: { seedVideoId?: string | null; seedTitle?: string | null; seedArtist?: string | null; seedThumbnailUrl?: string | null; limit?: number } = {}) => getDiscoverTracks(options))
+  handle(IPC.ytResolveArtist, async ({ name }: { name: string }) => {
+    requireString(name, 'name', 300)
+    const res = await searchArtistCatalog(name.trim(), 'artist')
+    return res.artists[0] ?? null
+  })
   handle(IPC.showsForArtist, ({ artistName }: { artistName: string }) => showsForArtist(artistName))
 
   // ── Sources & Native Lossless ─────────────────────────────────────────

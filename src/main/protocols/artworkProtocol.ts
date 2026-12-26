@@ -6,7 +6,7 @@ import { log } from '../logging/logger'
 
 const TAG = 'ArtworkProtocol'
 
-const EXT_MIME: Record<string, string> = {
+export const EXT_MIME: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -39,8 +39,11 @@ export function registerArtworkProtocolHandler(): void {
       const rawPath = url.searchParams.get('path') ?? ''
       if (!rawPath) return new Response('missing path', { status: 400 })
       const cacheRoot = path.resolve(artworkCacheDir())
+      const coversRoot = path.resolve(path.join(path.dirname(cacheRoot), 'covers'))
       const resolved = path.resolve(rawPath)
-      if (!resolved.toLowerCase().startsWith(cacheRoot.toLowerCase() + path.sep) && resolved.toLowerCase() !== cacheRoot.toLowerCase()) {
+      const lower = resolved.toLowerCase()
+      const isInside = (root: string): boolean => lower.startsWith(root.toLowerCase() + path.sep)
+      if (!isInside(cacheRoot) && !isInside(coversRoot)) {
         return new Response('forbidden', { status: 403 })
       }
       if (!fs.existsSync(resolved)) return new Response('not found', { status: 404 })

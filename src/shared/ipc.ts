@@ -49,6 +49,10 @@ export const IPC = {
   playlistsLikedIds: 'playlists:likedIds',
   playlistsEnsureLikedSongs: 'playlists:ensureLikedSongs',
   playlistsTouchPlayed: 'playlists:touchPlayed',
+  playlistsPickCover: 'playlists:pickCover',
+  playlistsClearCover: 'playlists:clearCover',
+  artistsToggleFavorite: 'artists:toggleFavorite',
+  artistsFavoriteList: 'artists:favoriteList',
   historyRecord: 'history:record',
   historyList: 'history:list',
   historyClear: 'history:clear',
@@ -74,6 +78,7 @@ export const IPC = {
   ytLyrics: 'yt:lyrics',
   ytUpNext: 'yt:upNext',
   ytDiscover: 'yt:discover',
+  ytResolveArtist: 'yt:resolveArtist',
 
   // External data
   showsForArtist: 'shows:forArtist',

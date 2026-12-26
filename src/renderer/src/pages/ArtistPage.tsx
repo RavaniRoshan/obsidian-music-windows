@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CalendarDays, ExternalLink, Music2, Play, User } from 'lucide-react'
+import { ArrowLeft, CalendarDays, ExternalLink, Heart, Music2, Play, User } from 'lucide-react'
 import type { Track } from '@shared/types'
 import type { YTArtistResult } from '@shared/youtube'
 import type { ArtistShowsResult } from '@shared/shows'
+import { artistFavoriteTag } from '@shared/playlists'
 import { api } from '../api/obsidian'
 import { useAppStore } from '../stores/appStore'
 import { useLibraryStore } from '../stores/libraryStore'
@@ -16,7 +17,10 @@ import { useAddToPlaylistDialog } from '../hooks/useAddToPlaylistDialog'
 
 export function ArtistPage({ browseId }: { browseId: string }) {
   const navigate = useAppStore((s) => s.navigate)
+  const pushToast = useAppStore((s) => s.pushToast)
   const likedIds = useLibraryStore((s) => s.likedIds)
+  const playlistsSnapshot = useLibraryStore((s) => s.playlists)
+  const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists)
   const currentTrack = usePlayerStore((s) => s.currentTrack)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -71,6 +75,19 @@ export function ArtistPage({ browseId }: { browseId: string }) {
     }
   }, [data?.name])
 
+  const isFavoriteArtist = !!data?.name && playlistsSnapshot.playlists.some((p) => p.spotifyPlaylistId === artistFavoriteTag(data.name))
+
+  const onToggleFavoriteArtist = async (): Promise<void> => {
+    if (!data) return
+    try {
+      const res = await api.playlists.toggleFavoriteArtist(data.name, data.thumbnailUrl)
+      await refreshPlaylists()
+      pushToast(res.isFavorite ? `Added ${data.name} to favorite artists` : `Removed ${data.name} from favorite artists`, 'success')
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error')
+    }
+  }
+
   const openTrack = (track: Track): void => {
     if (track.type === 'album') navigate({ name: 'album', browseId: track.videoId })
     else if (track.type === 'artist') navigate({ name: 'artist', browseId: track.videoId })
@@ -102,6 +119,18 @@ export function ArtistPage({ browseId }: { browseId: string }) {
                 {data.name}
               </h1>
               <p className="mt-1 text-[13px] text-[var(--text-secondary)]">{data.sections.reduce((a, s) => a + s.tracks.length, 0)} items across {data.sections.length} shelves</p>
+              <button
+                type="button"
+                onClick={() => void onToggleFavoriteArtist()}
+                className={
+                  isFavoriteArtist
+                    ? 'mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-white/16'
+                    : 'mt-3 inline-flex items-center gap-2 rounded-full bg-white/8 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-white/14'
+                }
+              >
+                <Heart size={14} className={isFavoriteArtist ? 'fill-[#ff5c7a] text-[#ff5c7a]' : ''} />
+                {isFavoriteArtist ? 'Favorite artist' : 'Add to favorite artists'}
+              </button>
             </div>
           </header>
 

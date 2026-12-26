@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Download, Heart, ListMusic, Pencil, Play, PlayCircle, Shuffle, Trash2 } from 'lucide-react'
+import { ArrowLeft, Download, Heart, ImagePlus, ListMusic, Pencil, Play, PlayCircle, Shuffle, Trash2 } from 'lucide-react'
 import type { Playlist, PlaylistTrack, Track } from '@shared/types'
 import { api } from '../api/obsidian'
 import { useAppStore } from '../stores/appStore'
@@ -10,11 +10,14 @@ import { AddToPlaylistDialog } from '../components/AddToPlaylistDialog'
 import { Artwork } from '../components/Artwork'
 import { EmptyState, Modal, SectionTitle } from '../components/ui'
 import { formatSeconds } from '../lib/format'
+import { PLAYLIST_SORT_OPTIONS, normalizePlaylistSort, sortPlaylistTracks } from '@shared/playlists'
 import { playlistTrackToTrack } from '../lib/track'
 
 export function PlaylistPage({ playlistId, liked = false }: { playlistId: number; liked?: boolean }) {
   const navigate = useAppStore((s) => s.navigate)
   const pushToast = useAppStore((s) => s.pushToast)
+  const settings = useAppStore((s) => s.settings)
+  const setSetting = useAppStore((s) => s.setSetting)
   const localTracks = useLibraryStore((s) => s.localTracks)
   const likedIds = useLibraryStore((s) => s.likedIds)
   const toggleLike = useLibraryStore((s) => s.toggleLike)
@@ -56,7 +59,9 @@ export function PlaylistPage({ playlistId, liked = false }: { playlistId: number
     void reload()
   }, [reload, likedIds])
 
-  const tracksAsTracks: Track[] = useMemo(() => tracks.map((t) => playlistTrackToTrack(t, localById)), [tracks, localById])
+  const sortKey = normalizePlaylistSort(settings?.last_playlist_sort?.[String(playlistId)])
+  const sortedTracks: PlaylistTrack[] = useMemo(() => sortPlaylistTracks(tracks, sortKey), [tracks, sortKey])
+  const tracksAsTracks: Track[] = useMemo(() => sortedTracks.map((t) => playlistTrackToTrack(t, localById)), [sortedTracks, localById])
 
   const playFrom = async (index: number): Promise<void> => {
     if (tracksAsTracks.length === 0) return
@@ -117,6 +122,38 @@ export function PlaylistPage({ playlistId, liked = false }: { playlistId: number
     }
   }
 
+  const onChangeSort = async (value: string): Promise<void> => {
+    try {
+      const map = { ...(settings?.last_playlist_sort ?? {}), [String(playlistId)]: value }
+      await setSetting('last_playlist_sort', map)
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error')
+    }
+  }
+
+  const onChangeCover = async (): Promise<void> => {
+    try {
+      const res = await api.playlists.pickCover(playlistId)
+      if (!res) return
+      await refreshPlaylists()
+      await reload()
+      pushToast('Playlist cover updated', 'success')
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error')
+    }
+  }
+
+  const onClearCover = async (): Promise<void> => {
+    try {
+      await api.playlists.clearCover(playlistId)
+      await refreshPlaylists()
+      await reload()
+      pushToast('Playlist cover reset')
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error')
+    }
+  }
+
   const onRemoveTrack = async (track: PlaylistTrack): Promise<void> => {
     try {
       await api.playlists.removeTrack(playlistId, undefined, track.id)
@@ -156,7 +193,7 @@ export function PlaylistPage({ playlistId, liked = false }: { playlistId: number
             <Heart size={72} className="fill-white text-white" />
           </div>
         ) : (
-          <Artwork track={{ thumbnailUrl: playlist.coverArtUrl }} className="h-[180px] w-[180px] rounded-[26px] shadow-2xl" iconSize={54} />
+          <Artwork track={{ artworkPath: playlist.customCoverUri ?? null, thumbnailUrl: playlist.coverArtUrl }} className="h-[180px] w-[180px] rounded-[26px] shadow-2xl" iconSize={54} />
         )}
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">{liked ? 'Liked Songs' : playlist.isDownloadFolder ? 'Download folder' : 'Playlist'}</div>
@@ -196,6 +233,22 @@ export function PlaylistPage({ playlistId, liked = false }: { playlistId: number
               <>
                 <button
                   type="button"
+                  onClick={() => void onChangeCover()}
+                  className="inline-flex items-center gap-2 rounded-full bg-white/8 px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-white/14"
+                >
+                  <ImagePlus size={14} /> Change cover
+                </button>
+                {playlist.customCoverUri ? (
+                  <button
+                    type="button"
+                    onClick={() => void onClearCover()}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/8 px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-white/14"
+                  >
+                    Reset cover
+                  </button>
+                ) : null}
+                <button
+                  type="button"
                   onClick={() => {
                     setRenameValue(playlist.name)
                     setRenameOpen(true)
@@ -218,8 +271,30 @@ export function PlaylistPage({ playlistId, liked = false }: { playlistId: number
       </header>
 
       <section>
-        <SectionTitle>Tracks</SectionTitle>
-        {tracks.length === 0 ? (
+        <SectionTitle
+          action={
+            <div className="flex items-center gap-2">
+              <label htmlFor="playlist-sort" className="text-[11.5px] text-[var(--text-muted)]">
+                Sort
+              </label>
+              <select
+                id="playlist-sort"
+                value={sortKey}
+                onChange={(e) => void onChangeSort(e.target.value)}
+                className="rounded-xl border border-[var(--border-alt)] bg-black/40 px-3 py-1.5 text-[12px] outline-none focus:border-[var(--accent)]/60"
+              >
+                {PLAYLIST_SORT_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          }
+        >
+          Tracks
+        </SectionTitle>
+        {sortedTracks.length === 0 ? (
           <EmptyState
             icon={<PlayCircle size={30} />}
             title="This playlist is empty"
@@ -227,7 +302,7 @@ export function PlaylistPage({ playlistId, liked = false }: { playlistId: number
           />
         ) : (
           <ul className="flex flex-col gap-0.5">
-            {tracks.map((pt, i) => {
+            {sortedTracks.map((pt, i) => {
               const track = tracksAsTracks[i]
               return (
                 <TrackRow

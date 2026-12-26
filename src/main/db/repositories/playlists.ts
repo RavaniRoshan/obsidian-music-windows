@@ -150,6 +150,10 @@ export function updatePlaylistDetails(id: number, name: string, customCoverUri: 
   getDb().prepare('UPDATE playlists SET name = ?, customCoverUri = ? WHERE id = ?').run(name, customCoverUri, id)
 }
 
+export function updatePlaylistCustomCover(id: number, customCoverUri: string | null): void {
+  getDb().prepare('UPDATE playlists SET customCoverUri = ? WHERE id = ?').run(customCoverUri, id)
+}
+
 export function updatePlaylistCover(id: number, coverArtUrl: string | null): void {
   getDb().prepare('UPDATE playlists SET coverArtUrl = ? WHERE id = ?').run(coverArtUrl, id)
 }
