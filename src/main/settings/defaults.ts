@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   appearance_theme_mode: 'dark',
   reduced_effects: false,
   classic_mini_player_dock: false,
+  sidebar_collapsed: false,
   show_canvas: false,
   show_canvas_in_lyrics: true,
   spotify_canvas_auto_hide: false,

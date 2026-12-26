@@ -91,7 +91,7 @@ Headings use `font-weight: 700/900` and tight tracking; labels use uppercase wit
 | Region | Size | Notes |
 |---|---|---|
 | Title bar | 38 px | Frameless, drag region, window controls, current track title |
-| Sidebar | 228 px | Logo, 8 nav items (Home, Search, Discover, Library, History, Equalizer, Sources, Profile & Settings), account chip, library stats |
+| Sidebar | 228 px expanded / 68 px collapsed | Logo, collapse toggle, 8 nav items (Home, Search, Discover, Library, History, Equalizer, Sources, Profile & Settings), account chip, library stats. Collapsed = icon rail with tooltips (Spotify-style) |
 | Main content | max-width 1180 px, padding 32 px | Scrollable page with Motion enter animation |
 | Now-playing bar | 86 px | Artwork 54 px, title/artist/quality line, transport, seek, volume, lyrics/queue/expand |
 | Full player overlay | below title bar | Blurred artwork backdrop, artwork 380 px max, lyrics panel, controls |
@@ -100,6 +100,23 @@ Headings use `font-weight: 700/900` and tight tracking; labels use uppercase wit
 
 Radius: cards `18px`, modals `16px`, artwork cards `12px` (`rounded-xl`) up to `28px` in the player,
 pills and buttons are full circles.
+
+
+## 5.1 Collapsible sidebar (Spotify Web inspiration)
+
+Inspired by Spotify's "Your Library" sidebar (announced 2023): a collapse button at the top and a
+collapsed rail that shows only the icons, maximizing the browsing area.
+
+- **Expanded**: 228 px, logo + "Obsidian / Music" wordmark, labelled nav items with active gradient/ring
+  and dot, account chip with name/email, "Your library" stats card.
+- **Collapsed**: 68 px icon rail: logo, expand button, centred nav icons with a 3 px accent bar on the active
+  item, avatar-only account chip. Every icon has a Radix Tooltip on the right and keeps its `aria-label`.
+- **Toggle**: the header button (`aria-label="Collapse sidebar"` / `"Expand sidebar"`, `aria-expanded`)
+  or `Ctrl+B`. Width animates over 300 ms with `--ease-obsidian`.
+- **Persistence**: `sidebar_collapsed` in settings (`%APPDATA%\Obsidian Music\settings.json`), restored on next launch.
+- **Research**: [Spotify community — Desktop: New Your Library sidebar](https://community.spotify.com/forum/en/discussion/comment/5578521)
+  ("a collapsed library view (with only art covers) to maximize the browsing area, a regular width view,
+  and an expanded view… fully collapse the sidebar by clicking on the heading").
 
 ## 6. Components (`components/ui.tsx`)
 
@@ -161,7 +178,7 @@ Animations implemented:
 - Full player: quality chip opens the Audio pipeline diagnostics; Lyrics/Queue tabs; sleep timer and
   speed menus; like, download, add to playlist.
 - Keyboard: Space play/pause, ←/→ seek 5 s (Shift 30 s), ↑/↓ volume, N next, P previous, L like,
-  F toggle full player.
+  F toggle full player, Ctrl+B collapse/expand the sidebar.
 - Windows shell: tray menu + now-playing tooltip, global media keys, taskbar thumbnail buttons,
   notifications on track change, Jump List tasks (Search / Library / Discover), `obsidian://` links,
   audio file associations, close-to-tray, launch at login.

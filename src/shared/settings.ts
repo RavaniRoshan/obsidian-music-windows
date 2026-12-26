@@ -10,6 +10,7 @@ export interface SettingsMap {
   appearance_theme_mode: 'dark' | 'light' | 'system'
   reduced_effects: boolean
   classic_mini_player_dock: boolean
+  sidebar_collapsed: boolean
   show_canvas: boolean
   show_canvas_in_lyrics: boolean
   spotify_canvas_auto_hide: boolean

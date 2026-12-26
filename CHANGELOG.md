@@ -2,6 +2,17 @@
 
 All notable changes to Obsidian Music for Windows.
 
+## [3.7.0] — 2026-12-26
+
+### Added
+- **Collapsible sidebar** (Spotify Web style): a collapse button in the sidebar header (and `Ctrl+B`) animates the sidebar between the full 228 px view and a 68 px icon rail. The collapsed rail keeps every navigation button (with Radix tooltips on the right) and the account avatar, hides text labels and the library stats card, and the collapsed state is saved in settings (`sidebar_collapsed`) and restored on the next launch.
+- `design.md` section documenting the sidebar behaviour and the research source (Spotify's "Your Library" sidebar announcement).
+- E2E test `tests/e2e/sidebar.spec.ts` (collapse/expand widths, labels hidden, accessible names kept, navigation from the rail, tooltip, Ctrl+B, persistence across restart).
+
+### Changed
+- Sidebar navigation buttons keep explicit `aria-label`s and `aria-current="page"` for the active item.
+- `tests/e2e/youtube.spec.ts`: ignores transient upstream 5xx resource errors (YouTube rate limiting) when collecting console errors.
+
 ## [3.6.2] — 2026-12-26
 
 ### Fixed

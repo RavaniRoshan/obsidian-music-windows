@@ -106,6 +106,12 @@ export function App() {
       const tag = target?.tagName?.toLowerCase()
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return
       const player = usePlayerStore.getState()
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        const appState = useAppStore.getState()
+        void appState.setSetting('sidebar_collapsed', appState.settings?.sidebar_collapsed !== true).catch(() => undefined)
+        return
+      }
       if (e.code === 'Space') {
         e.preventDefault()
         void player.togglePlay()

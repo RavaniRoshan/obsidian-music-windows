@@ -71,7 +71,7 @@ Note: these tests depend on third-party services and can flake under rate limiti
 
 Command: `npm run test:e2e` (real app process, production build, Electron 45.8.2)
 
-Result: **29 tests passed** (including the packaged-app test when `dist/win-unpacked` exists). On GitHub Actions the live-network specs are skipped via `OBSIDIAN_SKIP_LIVE_E2E=1` (YouTube blocks datacenter IPs); CI runs the 18 offline/mock E2E tests.
+Result: **30 tests passed** (including the packaged-app test when `dist/win-unpacked` exists). On GitHub Actions the live-network specs are skipped via `OBSIDIAN_SKIP_LIVE_E2E=1` (YouTube blocks datacenter IPs); CI runs the 18 offline/mock E2E tests.
 
 | Spec | What it proves |
 |---|---|
@@ -98,6 +98,7 @@ Result: **29 tests passed** (including the packaged-app test when `dist/win-unpa
 | `dataManagement.spec.ts` | Storage info via IPC, Profile storage manager rows, Clear cache (library kept, artwork rescanned), remove-all modal validation, full data removal (settings/session/downloads dirs/DB rows), fresh relaunch re-bootstraps |
 | `dspExtras.spec.ts` | SBC conditioning: 15-band curve applied, crest topology, −1 dB headroom, audio still flowing; output precision persists; Audio pipeline modal shows values; bit-perfect neutralizes SBC |
 | `shellIntegration.spec.ts` | Window title updates to track, tray/media-key command channel (`playPause`, `next`), tray created (log), GitHub release check returns V3.5.4, close-to-tray hides the window |
+| `sidebar.spec.ts` | Collapsible sidebar: collapse button → 68 px icon rail, labels removed, accessible names kept, navigation from the rail, Radix tooltip on hover, `Ctrl+B` expand, state persisted across restart |
 | `packaged.spec.ts` | Packaged `dist/win-unpacked/Obsidian Music.exe`: boot, local scan/play, DSP RMS, YouTube stream resolution via bundled `resources/bin/yt-dlp.exe`, download + ffmpeg tagging with the asar-unpacked `ffmpeg.exe`, `obsidian://artwork` protocol, tray creation |
 
 ## Packaging

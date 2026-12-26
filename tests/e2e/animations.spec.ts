@@ -145,10 +145,9 @@ test.describe('UI/UX animations and primitives', () => {
       // 5) Radix Tooltip on an icon button
       const expandButton = window.locator('footer').getByRole('button', { name: 'Open full player' })
       await expandButton.hover()
-      const tooltip = window.getByRole('tooltip')
+      const tooltip = window.getByRole('tooltip', { hasText: 'Open full player' })
       await expect(tooltip).toBeVisible({ timeout: 5000 })
-      await expect(tooltip).toContainText('Open full player')
-      await window.mouse.move(5, 5)
+      await window.mouse.move(600, 300)
 
       // 6) Toast appears with the slide-up animation and auto-dismisses
       await window.evaluate(() => window.__obsidianStores.app.getState().pushToast('Animation toast test', 'info'))
