@@ -75,6 +75,59 @@ export function LyricsPanel() {
   const blurUnfocused = settings?.lyrics_blur !== false;
   const lyricsStyle = settings?.lyrics_style ?? 'Dynamic';
 
+  /**
+   * Active lyric line. Word-synced lines animate word by word (karaoke fill), other lines
+   * use a single sweep across the line.
+   */
+  const renderActiveText = (line: LyricsLine, pct: number, isKinetic: boolean) => {
+    const words = line.words ?? []
+    if (words.length === 0) {
+      return (
+        <div
+          className="leading-snug font-semibold tracking-tight text-white"
+          style={{
+            backgroundImage: `linear-gradient(to right, #ffffff ${pct}%, rgba(255,255,255,0.38) ${pct}%)`,
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+            fontFamily: 'var(--font-display)'
+          }}
+        >
+          {line.text}
+        </div>
+      )
+    }
+    return (
+      <div className="flex flex-wrap items-baseline gap-x-[0.3em] gap-y-0.5">
+        {words.map((word, wi) => {
+          const sung = positionMs >= word.endMs
+          const current = positionMs >= word.startMs && positionMs < word.endMs
+          const frac = current ? Math.min(1, Math.max(0, (positionMs - word.startMs) / Math.max(1, word.endMs - word.startMs))) : sung ? 1 : 0
+          const wordPct = Math.round(frac * 100)
+          return (
+            <span
+              key={wi}
+              data-word-state={sung ? 'sung' : current ? 'current' : 'upcoming'}
+              className={classNames(
+                'inline-block origin-left transition-transform duration-200 ease-out',
+                isKinetic && (current ? 'scale-[1.12]' : sung ? 'scale-[1.02]' : 'scale-[0.96]')
+              )}
+              style={{
+                backgroundImage: `linear-gradient(to right, #ffffff ${wordPct}%, rgba(255,255,255,0.38) ${wordPct}%)`,
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                fontFamily: 'var(--font-display)'
+              }}
+            >
+              {word.text}
+            </span>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Top controls */}
@@ -196,29 +249,32 @@ export function LyricsPanel() {
                     />
                   ) : null}
                   {isTimeline ? <span aria-hidden className="absolute left-[3.5px] top-0 h-full w-px bg-white/8" /> : null}
-                  <div
-                    className={classNames(
-                      'leading-snug font-semibold tracking-tight',
-                      active ? `${activeSizeClass} text-white` : 'text-[19px] text-[var(--text-secondary)]',
-                      active && isKinetic && 'lyric-pop'
-                    )}
-                    style={
-                      active
-                        ? {
-                            backgroundImage: `linear-gradient(to right, #ffffff ${pct}%, rgba(255,255,255,0.38) ${pct}%)`,
-                            WebkitBackgroundClip: 'text',
-                            backgroundClip: 'text',
-                            color: 'transparent',
-                            fontFamily: 'var(--font-display)'
-                          }
-                        : {
-                            opacity: Math.max(0.28, 0.8 - distance * 0.14),
-                            fontFamily: 'var(--font-display)'
-                          }
-                    }
-                  >
-                    {line.text}
-                  </div>
+                  {active && !isClassic ? (
+                    <div className={`${activeSizeClass} lyric-pulse`}>{renderActiveText(line, pct, isKinetic)}</div>
+                  ) : (
+                    <div
+                      className={classNames(
+                        'leading-snug font-semibold tracking-tight',
+                        active ? `${activeSizeClass} text-white` : 'text-[19px] text-[var(--text-secondary)]',
+                        active && isKinetic && 'lyric-pop'
+                      )}
+                      style={
+                        active
+                          ? { fontFamily: 'var(--font-display)' }
+                          : {
+                              opacity: Math.max(0.28, 0.8 - distance * 0.14),
+                              fontFamily: 'var(--font-display)'
+                            }
+                      }
+                    >
+                      {line.text}
+                    </div>
+                  )}
+                  {active && isTimeline ? (
+                    <div className="mt-1.5 h-[3px] w-full max-w-[360px] overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200" style={{ width: `${pct}%` }} />
+                    </div>
+                  ) : null}
                   {line.translatedText ? (
                     <div className={classNames('mt-0.5 leading-snug', active ? 'text-[14.5px] text-[var(--accent-light)]' : 'text-[12.5px] text-[var(--text-muted)]')}>
                       {line.translatedText}
