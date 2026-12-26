@@ -325,9 +325,30 @@ export function ProfilePage() {
             ))}
           </select>
         </SettingsRow>
-        <SettingsRow title="AutoMix [Beta]" subtitle="Automatic transition between tracks.">
+        <SettingsRow title="AutoMix [Beta]" subtitle="Beat-aware, equal-power transitions between tracks (uses the AutoMix transition plan).">
           <ToggleButton checked={settings.automix_enabled} onChange={() => void setSetting('automix_enabled', !settings.automix_enabled)} />
         </SettingsRow>
+        {settings.automix_enabled ? (
+          <>
+            <SettingsRow title="Dynamic analysis" subtitle="Use each track's analysis for the transition; off = use the fallback transition time.">
+              <ToggleButton checked={settings.automix_analysis_enabled} onChange={() => void setSetting('automix_analysis_enabled', !settings.automix_analysis_enabled)} />
+            </SettingsRow>
+            <SettingsRow title="Fallback transition time" subtitle="Used when dynamic analysis is off.">
+              <select
+                value={String(settings.automix_transition_time)}
+                onChange={(e) => void setSetting('automix_transition_time', Number(e.target.value))}
+                className="rounded-xl border border-[var(--border-alt)] bg-black/40 px-3 py-2 text-[13px] outline-none focus:border-[var(--accent)]/60"
+                aria-label="AutoMix transition time"
+              >
+                {[2, 3, 4, 5, 6, 8, 10, 12, 15].map((sec) => (
+                  <option key={sec} value={String(sec)}>
+                    {sec} seconds
+                  </option>
+                ))}
+              </select>
+            </SettingsRow>
+          </>
+        ) : null}
         <SettingsRow title="Skip Silence" subtitle="Jumps over silent stretches while playing.">
           <ToggleButton checked={settings.skip_silence_enabled} onChange={() => void setSetting('skip_silence_enabled', !settings.skip_silence_enabled)} />
         </SettingsRow>

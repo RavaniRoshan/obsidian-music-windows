@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { ResolvedStream, Track } from '@shared/types'
 import { buildShuffledQueue, canContinueWithRadio, sessionSeed, type QueueSourceType } from '@shared/queue'
+import { planAutomixTransition } from '@shared/automix'
 import { api } from '../api/obsidian'
 import { PlayerEngine } from '../audio/PlayerEngine'
 import { useAppStore } from './appStore'
@@ -158,13 +159,46 @@ function crossfadeEnabled(): boolean {
   const settings = useAppStore.getState().settings
   if (!settings) return true
   if (settings.reduced_effects) return false
-  return settings.crossfade_enabled !== false
+  return settings.crossfade_enabled !== false || settings.automix_enabled === true
 }
 
 function crossfadeDurationMs(): number {
   const settings = useAppStore.getState().settings
   const sec = Math.min(12, Math.max(1, settings?.crossfade_duration ?? 5))
   return sec * 1000
+}
+
+interface CrossfadePlan {
+  fadeMs: number
+  equalPower: boolean
+  incomingRate: number
+  cueMs: number
+}
+
+/**
+ * Transition plan for the crossfade:
+ * - AutoMix on  → AutoMix transition plan (equal-power curve, cue, tempo match when beat grids allow)
+ * - AutoMix off → the plain crossfade setting (linear curve)
+ */
+function crossfadePlanFor(state: PlayerStore): CrossfadePlan {
+  const settings = useAppStore.getState().settings
+  if (settings?.automix_enabled === true) {
+    const plan = planAutomixTransition({
+      durationMs: state.durationMs,
+      positionMs: state.positionMs,
+      currentTrackId: state.currentTrack?.videoId ?? null,
+      nextTrackId: preparedNext?.track.videoId ?? null,
+      analysisEnabled: settings.automix_analysis_enabled !== false,
+      customTransitionSec: settings.automix_transition_time ?? 8
+    })
+    return {
+      fadeMs: plan.fadeDurationMs,
+      equalPower: true,
+      incomingRate: plan.incomingPlaybackRate,
+      cueMs: plan.incomingCueTimeMs
+    }
+  }
+  return { fadeMs: crossfadeDurationMs(), equalPower: false, incomingRate: 1, cueMs: 0 }
 }
 
 export const usePlayerStore = create<PlayerStore>((set, get) => {
@@ -663,8 +697,12 @@ async function runCrossfadeToNext(): Promise<boolean> {
   const previousToken = state.stream?.token ?? null
   try {
     engine.prepareStandby(prepared.stream.proxyUrl)
-    const fadeMs = crossfadeDurationMs()
-    const ok = await engine.fadeToStandby(fadeMs)
+    const plan = crossfadePlanFor(state)
+    const ok = await engine.fadeToStandby(plan.fadeMs, {
+      equalPower: plan.equalPower,
+      incomingRate: plan.incomingRate,
+      cueMs: plan.cueMs
+    })
     if (!ok) {
       void api.stream.release(prepared.stream.token).catch(() => undefined)
       preparedNext = null
@@ -738,7 +776,8 @@ engine.on('timeupdate', () => {
     duration > 0 &&
     remaining > 0
   ) {
-    const fadeMs = crossfadeDurationMs()
+    const plan = crossfadePlanFor(state)
+    const fadeMs = plan.fadeMs
     if (remaining <= fadeMs + CROSSFADE_PREPARE_LEAD_MS) {
       void prepareCrossfadeNext()
     }

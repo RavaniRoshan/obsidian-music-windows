@@ -123,7 +123,10 @@ export class PlayerEngine {
    * Crossfades from the active element to the prepared standby element over `fadeMs`,
    * then makes the standby the active element and releases the old one.
    */
-  async fadeToStandby(fadeMs: number): Promise<boolean> {
+  async fadeToStandby(
+    fadeMs: number,
+    options: { equalPower?: boolean; incomingRate?: number; cueMs?: number } = {}
+  ): Promise<boolean> {
     if (this.fading) return false
     const from = this.audio
     const to = this.standbyAudio
@@ -131,7 +134,17 @@ export class PlayerEngine {
     this.fading = true
     try {
       to.volume = 0
+      if (options.incomingRate && Number.isFinite(options.incomingRate)) {
+        to.playbackRate = Math.min(2, Math.max(0.5, options.incomingRate))
+      }
       await to.play()
+      if (options.cueMs && options.cueMs > 0 && Number.isFinite(to.duration) && to.duration > options.cueMs / 1000) {
+        try {
+          to.currentTime = options.cueMs / 1000
+        } catch {
+          // ignore: cue is best effort
+        }
+      }
       const steps = Math.max(1, Math.round(fadeMs / 50))
       const stepMs = Math.max(10, fadeMs / steps)
       const target = this.volumeLevel
@@ -139,8 +152,13 @@ export class PlayerEngine {
       for (let i = 1; i <= steps; i++) {
         await new Promise((resolve) => setTimeout(resolve, stepMs))
         const t = i / steps
-        from.volume = Math.max(0, fromStart * (1 - t))
-        to.volume = Math.min(target, target * t)
+        if (options.equalPower) {
+          from.volume = Math.max(0, fromStart * Math.cos((t * Math.PI) / 2))
+          to.volume = Math.min(target, target * Math.sin((t * Math.PI) / 2))
+        } else {
+          from.volume = Math.max(0, fromStart * (1 - t))
+          to.volume = Math.min(target, target * t)
+        }
       }
       from.pause()
       from.removeAttribute('src')
@@ -148,6 +166,7 @@ export class PlayerEngine {
       from.volume = target
       this.activeIndex = 1 - this.activeIndex
       to.volume = target
+      to.playbackRate = 1
       return true
     } catch {
       return false

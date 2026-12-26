@@ -9,7 +9,7 @@
 - [x] Task 4: HLS/DASH playback through the ffmpeg transcode proxy + tests
 - [x] Task 5: DSP extras: PEQ, Analog Bass Pultec, DBFB, loudness phon, Hi-Res, device profiles, PCM mode + tests
 - [x] Task 6: Playlist extras: sorting, custom cover, favourite artists + tests
-- [ ] Task 7: AutoMix: main-process analysis (BPM/energy), planner, renderer integration + tests
+- [x] Task 7: AutoMix: main-process analysis (BPM/energy), planner, renderer integration + tests
 - [ ] Task 8: Spotify Canvas: sp_dc connect, token harvest, canvas lookup, video artwork + tests
 - [ ] Task 9: Discovery reel: vertical feed, best-part, lyric preview, story card export + tests
 - [ ] Task 10: Lyrics animations: fluid/kinetic animated styles + tests
