@@ -69,6 +69,7 @@ export function FullPlayer() {
   const toggleLike = useLibraryStore((s) => s.toggleLike)
   const navigate = useAppStore((s) => s.navigate)
   const pushToast = useAppStore((s) => s.pushToast)
+  const appSettings = useAppStore((s) => s.settings)
   const enqueueDownload = useDownloadStore((s) => s.enqueue)
   const [addOpen, setAddOpen] = useState(false)
 
@@ -394,6 +395,9 @@ export function FullPlayer() {
                 ['Below request', stream.belowRequest ? 'Yes (best available)' : 'No'],
                 ['Upstream host', stream.urlHost ?? 'Local file'],
                 ['Local proxy', stream.proxyUrl.replace(/\/audio\/[0-9a-f]+$/, '/audio/…')],
+                ['Output precision', appSettings?.output_pcm_mode === 'FLOAT_32' ? '32-bit float' : '16-bit PCM'],
+                ['SBC conditioning', appSettings?.sbc_mode_enabled ? 'On' : 'Off'],
+                ['AutoMix', appSettings?.automix_enabled ? 'On' : 'Off'],
                 ['Duration', stream.durationSec ? `${stream.durationSec} s` : 'Unknown']
               ] as [string, string][]
             ).map(([k, v]) => (

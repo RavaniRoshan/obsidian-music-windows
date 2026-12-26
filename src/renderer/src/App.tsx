@@ -7,6 +7,7 @@ import { NowPlayingBar } from './components/NowPlayingBar'
 import { FullPlayer } from './components/FullPlayer'
 import { QueuePanel } from './components/QueuePanel'
 import { UpdateBanner } from './components/UpdateBanner'
+import { AccountDialog } from './components/AccountDialog'
 import { HomePage } from './pages/HomePage'
 import { LibraryPage } from './pages/LibraryPage'
 import { PlaylistPage } from './pages/PlaylistPage'
@@ -212,6 +213,7 @@ export function App() {
         )}
         <FullPlayer />
         <QueuePanel />
+        <AccountDialog />
         <Toasts />
       </div>
     </TooltipProvider>

@@ -52,7 +52,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   download_wifi_only: true,
   download_directory: '',
 
-  jiosaavn_enabled: false,
+  jiosaavn_enabled: true,
   addon_sources_json: '[]',
   monochrome_focus_quality: 'HI_RES_LOSSLESS',
   monochrome_session_token: '',
@@ -101,6 +101,8 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   show_os_notifications: true,
   launch_at_login: false,
   onboarding_complete: false,
+  bootstrap_version: 0,
+  last_youtube_sync_at: 0,
   local_folders: [],
   window_bounds: null,
   last_playlist_sort: {}

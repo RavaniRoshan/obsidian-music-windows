@@ -16,7 +16,7 @@ describe('SettingsStore', () => {
     expect(all.audio_quality_wifi).toBe('LOSSLESS')
     expect(all.download_quality).toBe('LOSSLESS')
     expect(all.dolby_atmos).toBe(true)
-    expect(all.jiosaavn_enabled).toBe(false)
+    expect(all.jiosaavn_enabled).toBe(true)
     expect(all.appearance_theme_mode).toBe('dark')
     expect(all.lyrics_style).toBe('Dynamic')
     expect(all.master_enabled).toBe(false)

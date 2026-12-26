@@ -48,6 +48,9 @@ interface AppStore {
   youtubeAccount: YouTubeAccountPublic | null
   youtubeSyncing: boolean
   youtubeSyncResult: YouTubeSyncResult | null
+  accountDialogOpen: boolean
+  openAccountDialog: () => void
+  closeAccountDialog: () => void
   updateStatus: UpdateStatus | null
   checkForUpdates: () => Promise<void>
   installUpdate: () => Promise<void>
@@ -77,6 +80,9 @@ export const useAppStore = create<AppStore>((set, get) => ({
   youtubeAccount: null,
   youtubeSyncing: false,
   youtubeSyncResult: null,
+  accountDialogOpen: false,
+  openAccountDialog: () => set({ accountDialogOpen: true }),
+  closeAccountDialog: () => set({ accountDialogOpen: false }),
   updateStatus: null,
 
   checkForUpdates: async (): Promise<void> => {

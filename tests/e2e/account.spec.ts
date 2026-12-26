@@ -43,12 +43,26 @@ test.describe('YouTube account UI', () => {
       await expect(window.getByText('Not signed in')).toBeVisible()
       await expect(window.getByText('Sign in to YouTube Music')).toBeVisible()
 
-      // Profile page shows the sign-in button
+      // Clicking the sidebar chip opens the optional account dialog
+      await window.getByRole('button', { name: /Not signed in/ }).click()
+      const dialogSignedOut = window.getByTestId('account-dialog-signed-out')
+      await expect(dialogSignedOut).toBeVisible({ timeout: 10_000 })
+      await expect(dialogSignedOut.getByText('Sign in with Google')).toBeVisible()
+      await expect(dialogSignedOut.getByText('Continue without an account')).toBeVisible()
+      await expect(dialogSignedOut.getByText(/Signing in is/)).toBeVisible()
+      // Continue without an account closes the dialog
+      await dialogSignedOut.getByRole('button', { name: /Continue without an account/ }).click()
+      await expect(dialogSignedOut).not.toBeVisible()
+
+      // Profile page sign-in button also opens the dialog
       await window.getByRole('navigation').getByRole('button', { name: 'Profile & Settings', exact: true }).click()
       const signInButton = window.getByRole('button', { name: 'Sign in with YouTube' })
       await expect(signInButton).toBeVisible({ timeout: 10_000 })
-      // Click sign in → an embedded window opens Google's sign-in page
       await signInButton.click()
+      await expect(dialogSignedOut).toBeVisible({ timeout: 10_000 })
+
+      // Click "Sign in with Google" → an embedded window opens Google's sign-in page
+      await dialogSignedOut.getByRole('button', { name: /Sign in with Google/ }).click()
       const loginUrlFromMain = async (): Promise<string> => {
         return await Promise.race([
           electronApp.evaluate(({ BrowserWindow }) => {
@@ -68,12 +82,17 @@ test.describe('YouTube account UI', () => {
       await expect
         .poll(async () => await loginWindow.locator('body').innerText().catch(() => ''), { timeout: 60_000 })
         .toMatch(/Sign in|Email or phone|YouTube Music/i)
+
       // Closing the sign-in window resolves without signing in
       await electronApp.evaluate(({ BrowserWindow }) => {
         const w = BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().startsWith('https://accounts.google.com'))
         w?.close()
       })
       await expect.poll(async () => await window.evaluate(() => window.__obsidianStores.app.getState().youtubeAccount?.signedIn ?? false)).toBe(false)
+      // The dialog is still open with the optional sign-in options
+      await expect(dialogSignedOut).toBeVisible()
+      await dialogSignedOut.getByRole('button', { name: /Continue without an account/ }).click()
+      await expect(dialogSignedOut).not.toBeVisible()
       await expect(window.getByRole('button', { name: 'Sign in with YouTube' })).toBeVisible()
 
       expect(errors, errors.join('\n')).toEqual([])
@@ -106,6 +125,15 @@ test.describe('YouTube account UI', () => {
       await expect(window.getByRole('button', { name: 'Sync library' })).toBeVisible()
       await expect(window.getByRole('button', { name: 'Sign out' })).toBeVisible()
       await expect(window.getByText('Signed in to YouTube Music · personalized home feed, Liked Songs and playlists')).toBeVisible()
+
+      // The account dialog shows the signed-in profile
+      await window.getByRole('button', { name: /Test Listener/ }).click()
+      const dialogSignedIn = window.getByTestId('account-dialog-signed-in')
+      await expect(dialogSignedIn).toBeVisible({ timeout: 10_000 })
+      await expect(dialogSignedIn.getByText('listener@example.com')).toBeVisible()
+      await expect(dialogSignedIn.getByText('Signed in to YouTube Music')).toBeVisible()
+      await dialogSignedIn.getByRole('button', { name: 'Done' }).click()
+      await expect(dialogSignedIn).not.toBeVisible()
 
       // The Library import bar shows the enabled YouTube Music library button
       await window.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()

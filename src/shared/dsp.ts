@@ -123,3 +123,38 @@ export const LOUDNESS = {
 
 /** Hi-Res mode: additional high shelf (dB at 12 kHz before device extension). */
 export const HI_RES_HIGH_SHELF_DB = 2.5
+
+// ── SBC conditioning (port of core/audio/dsp/SbcEngine.kt) ────────────────
+
+export const SBC = {
+  SUBBAND_COUNT: 8,
+  CREST_ATTACK_MS: 1.5,
+  CREST_RELEASE_MS: 60,
+  CREST_RATIO: 3.2,
+  CREST_THRESHOLD_DB: -26,
+  CREST_KNEE_DB: 6,
+  AIR_SCALE_SILK: 0.7,
+  AIR_SCALE_TOP: 0.4,
+  HEADROOM_TRIM_DB: -1.0
+} as const
+
+/** PreEQ conditioning curve for SBC encoder input, one entry per 15-band EQ frequency. */
+export const SBC_CONDITIONING_CURVE_DB = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.4, -0.8, 0.5, 2.0, -6.5]
+
+/** Width of one SBC subband: fs / (2 * 8). */
+export function sbcSubbandWidthHz(sampleRateHz: number): number {
+  const rate = Number.isFinite(sampleRateHz) && sampleRateHz > 0 ? sampleRateHz : 44100
+  return rate / (2 * SBC.SUBBAND_COUNT)
+}
+
+/** HF crest-control band start: fs/4 clamped to 9–16 kHz (stays on a subband edge). */
+export function sbcCrestBandCutoffHz(sampleRateHz: number): number {
+  const edge = Number.isFinite(sampleRateHz) && sampleRateHz > 0 ? sampleRateHz / 4 : 11025
+  return Math.min(16000, Math.max(9000, edge))
+}
+
+export type PcmOutputMode = 'PCM_16' | 'FLOAT_32'
+
+export function normalizePcmOutputMode(raw: string | null | undefined): PcmOutputMode {
+  return String(raw ?? '').trim().toUpperCase() === 'FLOAT_32' ? 'FLOAT_32' : 'PCM_16'
+}

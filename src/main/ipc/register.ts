@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { EVENTS, IPC } from '../../shared/ipc'
 import type { AppInfo, LocalFolder, PlaylistTrack, ResolvedStream, Track } from '../../shared/types'
-import { dbStats, listDownloads, listHistory, listSearchHistory, addSearchHistory, removeSearchHistory, clearSearchHistory, clearHistory, recordPlay, replaceHomeShelves, loadHomeShelves } from '../db/repositories/misc'
+import { dbStats, listDownloads, listHistory, listSearchHistory, addSearchHistory, removeSearchHistory, clearSearchHistory, clearHistory, recordPlay } from '../db/repositories/misc'
 import { listLocalFolders, listLocalTracks, addLocalFolder, removeLocalFolder, deleteLocalTracksNotUnder, getLocalTrack } from '../db/repositories/localTracks'
 import {
   addTrack,
@@ -46,6 +46,8 @@ import { connectSpotify, disconnectSpotify, getCanvasUrl, getSpotifyStatus } fro
 import { scanAllFolders, type ScanProgress } from '../library/LocalScanner'
 import { resolveStream } from '../playback/StreamResolver'
 import { getDiscoverTracks } from '../sources/youtube/YouTubeDiscover'
+import { clearAppCache, getStorageInfo, removeAllAppData } from '../data/DataManagement'
+import { cacheHomeFeed, loadCachedHomeFeed } from '../home/HomeCache'
 import { getHeatmapForVideo } from '../sources/youtube/YouTubeHeatmap'
 import { getBestPartForTrack } from '../discovery/BestPartService'
 import { artistFavoriteTag } from '../../shared/playlists'
@@ -204,6 +206,28 @@ export function registerIpc(deps: IpcDeps): void {
     const next = settings.reset(keys)
     broadcast(EVENTS.settingsChanged, { key: '*', value: null })
     return next
+  })
+
+  // ── Data & storage management ─────────────────────────────────────────
+  handle(IPC.appStorageInfo, () => getStorageInfo(settings))
+  handle(IPC.appClearCache, () => clearAppCache(settings))
+  handle(IPC.appRemoveAllData, async ({ includeDownloads, relaunch }: { includeDownloads?: boolean; relaunch?: boolean } = {}) => {
+    const result = await removeAllAppData(settings, { includeDownloads: includeDownloads === true })
+    if (relaunch !== false) {
+      setTimeout(() => {
+        try {
+          app.relaunch()
+        } catch (error) {
+          log.warn('IPC', `app.relaunch failed: ${error instanceof Error ? error.message : String(error)}`)
+        }
+        app.exit(0)
+      }, 300)
+    }
+    return result
+  })
+  handle(IPC.appOpenDataFolder, async () => {
+    const err = await shell.openPath(getUserDataDir())
+    return err === ''
   })
 
   // ── Database stats ─────────────────────────────────────────────────────
@@ -433,7 +457,11 @@ export function registerIpc(deps: IpcDeps): void {
     await signOutYouTube()
     return getAccountPublic()
   })
-  handle(IPC.youtubeSyncLibrary, ({ force }: { force?: boolean } = {}) => syncYouTubeLibrary({ force: force === true }))
+  handle(IPC.youtubeSyncLibrary, async ({ force }: { force?: boolean } = {}) => {
+    const res = await syncYouTubeLibrary({ force: force === true })
+    settings.set('last_youtube_sync_at', Date.now())
+    return res
+  })
 
   // ── YouTube Music catalogue ──────────────────────────────────────────
   handle(IPC.ytSearch, ({ query, filter }: { query: string; filter?: MusicSearchType }) =>
@@ -443,46 +471,12 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IPC.ytHome, async () => {
     try {
       const feed = await getHomeFeed()
-      replaceHomeShelves(
-        feed.sections.map((sec) => ({
-          id: sec.id,
-          title: sec.title,
-          subtitle: sec.subtitle,
-          tracks: sec.tracks.map((t) => ({
-            videoId: t.videoId,
-            title: t.title,
-            artist: t.artist,
-            thumbnailUrl: t.thumbnailUrl ?? '',
-            durationSeconds: t.durationSec ?? 0,
-            isOfficial: t.isOfficial === true,
-            type: t.type ?? 'song',
-            browseId: t.browseId ?? null
-          }))
-        }))
-      )
+      cacheHomeFeed(feed)
       return { ...feed, fromCache: false }
     } catch (error) {
-      const cached = loadHomeShelves()
-      if (cached.length > 0) {
-        return {
-          chips: [],
-          sections: cached.map((sec) => ({
-            id: sec.id,
-            title: sec.title,
-            subtitle: sec.subtitle,
-            tracks: sec.tracks.map((t) => ({
-              videoId: t.videoId,
-              title: t.title,
-              artist: t.artist,
-              durationSec: t.durationSeconds || null,
-              thumbnailUrl: t.thumbnailUrl,
-              type: t.type,
-              browseId: t.browseId
-            }))
-          })),
-          fromCache: true,
-          error: error instanceof Error ? error.message : String(error)
-        }
+      const cached = loadCachedHomeFeed()
+      if (cached) {
+        return { ...cached, error: error instanceof Error ? error.message : String(error) }
       }
       throw error
     }

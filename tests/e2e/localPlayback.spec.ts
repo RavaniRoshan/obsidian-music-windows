@@ -44,7 +44,7 @@ test.describe('Local library and playback', () => {
     await expect(window.getByText('Test Tone Two')).toBeVisible()
 
     // Track count in header
-    await expect(window.getByText('5 local tracks · 0 playlists · 1 folders')).toBeVisible()
+    await expect(window.getByText('5 local tracks · 1 playlists · 1 folders')).toBeVisible()
 
     // Play the first track
     await window.getByTitle('Play Test Tone One').click()

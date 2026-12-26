@@ -9,6 +9,7 @@ import { ensureDir, getDownloadsDir } from '../paths'
 import type { SettingsStore } from '../settings/SettingsStore'
 import { isManifestUrl } from '../sources/addon/AddonSource'
 import { resolveBestStream, type ResolvedSourceStream } from '../sources/SourceResolver'
+import { isMeteredConnection } from '../network/NetworkCost'
 import { resolveYouTubeStream } from '../sources/youtube/YouTubeStreamResolver'
 import type { StreamRequest } from '../sources/types'
 import { cleanTitle } from '../sources/TrackMatcher'
@@ -202,10 +203,22 @@ export class DownloadManager {
     }
     if (this.active.has(req.videoId)) return { ok: false, error: 'Already downloading' }
 
+    const settings = this.settings.getAll()
+
+    // "Download over Wi-Fi only": block downloads on metered connections (Windows network cost API)
+    if (settings.download_wifi_only === true) {
+      const metered = await isMeteredConnection().catch(() => false)
+      if (metered) {
+        const message = 'Download over Wi-Fi only is enabled. Connect to an unmetered network to download.'
+        log.warn(TAG, `Download blocked for ${req.videoId}: ${message}`)
+        this.emit({ videoId: req.videoId, status: 'FAILED', progress: 0, title: req.title, error: message })
+        return { ok: false, error: message }
+      }
+    }
+
     const controller = new AbortController()
     this.active.set(req.videoId, controller)
 
-    const settings = this.settings.getAll()
     const downloadsDir = ensureDir(getDownloadsDir(settings))
     const folderName = sanitizeFileComponent(req.playlistName?.trim() || 'Downloads', 'Downloads')
     const folderId = req.folderId ?? ensureDownloadFolder(folderName)

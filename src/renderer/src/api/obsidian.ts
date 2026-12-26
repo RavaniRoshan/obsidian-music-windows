@@ -62,6 +62,13 @@ export const api = {
   },
   checkUpdate: () => invoke<ReleaseInfo>(IPC.appCheckUpdate),
   consumeOpenRequests: () => invoke<import('@shared/openRequests').OpenRequest[]>(IPC.appConsumeOpenRequests),
+  storage: {
+    info: () => invoke<import('@shared/data').StorageInfo>(IPC.appStorageInfo),
+    clearCache: () => invoke<import('@shared/data').ClearCacheResult>(IPC.appClearCache),
+    removeAllData: (includeDownloads: boolean, relaunch: boolean = true) =>
+      invoke<import('@shared/data').RemoveAllDataResult>(IPC.appRemoveAllData, { includeDownloads, relaunch }),
+    openDataFolder: () => invoke<boolean>(IPC.appOpenDataFolder)
+  },
   saveImage: (dataUrl: string, defaultName?: string, saveToDownloads?: boolean) =>
     invoke<string | null>(IPC.appSaveImage, { dataUrl, defaultName, saveToDownloads: saveToDownloads === true }),
   setLaunchAtLogin: (enabled: boolean) => invoke<boolean>(IPC.appSetLaunchAtLogin, { enabled }),

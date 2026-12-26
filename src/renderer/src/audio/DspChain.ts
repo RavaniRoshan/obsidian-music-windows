@@ -24,7 +24,7 @@ import {
   generateTubeWarmthCurve,
   type DspConfig
 } from './dspPresets'
-import { PEQ_DEFAULT_FREQUENCIES } from '@shared/dsp'
+import { PEQ_DEFAULT_FREQUENCIES, SBC, SBC_CONDITIONING_CURVE_DB, sbcCrestBandCutoffHz } from '@shared/dsp'
 
 export interface DspGraph {
   context: AudioContext
@@ -56,6 +56,12 @@ export interface DspGraph {
   loudnessLow: BiquadFilterNode
   loudnessHigh: BiquadFilterNode
   hiResShelf: BiquadFilterNode
+  sbcBands: BiquadFilterNode[]
+  sbcLow: BiquadFilterNode
+  sbcHigh: BiquadFilterNode
+  sbcComp: DynamicsCompressorNode
+  sbcSum: GainNode
+  sbcActive: boolean | null
   dry: GainNode
   convolver: ConvolverNode
   wet: GainNode
@@ -175,6 +181,32 @@ function buildGraph(context: AudioContext): DspGraph {
   hiResShelf.frequency.value = 12_000
   hiResShelf.gain.value = 0
 
+  // SBC conditioning: 15-band pre-EQ + HF crest-control compressor (band-split) + headroom trim
+  const sbcBands = Array.from({ length: EQ_BAND_FREQUENCIES.length }, (_, i) => {
+    const f = context.createBiquadFilter()
+    f.type = 'peaking'
+    f.frequency.value = EQ_BAND_FREQUENCIES[i]
+    f.Q.value = 1.2
+    f.gain.value = 0
+    return f
+  })
+  const sbcLow = context.createBiquadFilter()
+  sbcLow.type = 'lowpass'
+  sbcLow.frequency.value = 11025
+  sbcLow.Q.value = 0.5
+  const sbcHigh = context.createBiquadFilter()
+  sbcHigh.type = 'highpass'
+  sbcHigh.frequency.value = 11025
+  sbcHigh.Q.value = 0.5
+  const sbcComp = context.createDynamicsCompressor()
+  sbcComp.threshold.value = SBC.CREST_THRESHOLD_DB
+  sbcComp.knee.value = SBC.CREST_KNEE_DB
+  sbcComp.ratio.value = SBC.CREST_RATIO
+  sbcComp.attack.value = SBC.CREST_ATTACK_MS / 1000
+  sbcComp.release.value = SBC.CREST_RELEASE_MS / 1000
+  const sbcSum = context.createGain()
+  sbcSum.gain.value = 1
+
   const dry = context.createGain()
   dry.gain.value = 1
   const convolver = context.createConvolver()
@@ -255,14 +287,18 @@ function buildGraph(context: AudioContext): DspGraph {
   crossfeedMerger.connect(loudnessLow)
   loudnessLow.connect(loudnessHigh)
   loudnessHigh.connect(hiResShelf)
-  hiResShelf.connect(dry)
-  hiResShelf.connect(convolver)
+  sbcBands[sbcBands.length - 1].connect(dry)
+  sbcBands[sbcBands.length - 1].connect(convolver)
   convolver.connect(wet)
   dry.connect(mixBus)
   wet.connect(mixBus)
 
-  // post chain
-  mixBus.connect(tubeWarmth)
+  // Hi-Res shelf -> SBC conditioning bands -> dry/wet reverb
+  hiResShelf.connect(sbcBands[0])
+  for (let i = 0; i < sbcBands.length - 1; i++) sbcBands[i].connect(sbcBands[i + 1])
+
+  // post chain: mixBus -> (SBC band-split or direct) -> tubeWarmth -> exciter ...
+  // SBC routing is installed by applySbcRouting() below.
   tubeWarmth.connect(exciter)
   exciter.connect(hdrDynamics)
   hdrDynamics.connect(limiter)
@@ -310,6 +346,12 @@ function buildGraph(context: AudioContext): DspGraph {
     loudnessLow,
     loudnessHigh,
     hiResShelf,
+    sbcBands,
+    sbcLow,
+    sbcHigh,
+    sbcComp,
+    sbcSum,
+    sbcActive: null,
     dry,
     convolver,
     wet,
@@ -414,7 +456,36 @@ function applyLoudness(g: DspGraph, cfg: DspConfig): void {
   const now = g.context.currentTime
   g.loudnessLow.gain.setTargetAtTime(cfg.loudness.enabled ? cfg.loudness.lowDb : 0, now, 0.05)
   g.loudnessHigh.gain.setTargetAtTime(cfg.loudness.enabled ? cfg.loudness.highDb : 0, now, 0.05)
-  g.hiResShelf.gain.setTargetAtTime(cfg.hiRes ? HI_RES_HIGH_SHELF_DB * cfg.device.trebleExtension : 0, now, 0.05)
+  const airScale = cfg.sbc.enabled ? SBC.AIR_SCALE_SILK : 1
+  g.hiResShelf.gain.setTargetAtTime(cfg.hiRes ? HI_RES_HIGH_SHELF_DB * cfg.device.trebleExtension * airScale : 0, now, 0.05)
+}
+
+/** Connects mixBus -> tubeWarmth either directly or through the SBC band-split/compressor. */
+function applySbcRouting(g: DspGraph, enabled: boolean): void {
+  if (g.sbcActive === enabled) return
+  g.sbcActive = enabled
+  try {
+    g.mixBus.disconnect()
+  } catch {
+    // ignore
+  }
+  for (const node of [g.sbcLow, g.sbcHigh, g.sbcComp, g.sbcSum]) {
+    try {
+      node.disconnect()
+    } catch {
+      // ignore
+    }
+  }
+  if (enabled) {
+    g.mixBus.connect(g.sbcLow)
+    g.sbcLow.connect(g.sbcSum)
+    g.mixBus.connect(g.sbcHigh)
+    g.sbcHigh.connect(g.sbcComp)
+    g.sbcComp.connect(g.sbcSum)
+    g.sbcSum.connect(g.tubeWarmth)
+  } else {
+    g.mixBus.connect(g.tubeWarmth)
+  }
 }
 
 function applyHdrDynamics(g: DspGraph, cfg: DspConfig): void {
@@ -468,6 +539,20 @@ export function applyDspSettings(settings: SettingsMap): DspConfig | null {
     filter.gain.setTargetAtTime(cfg.peq.enabled && band.enabled ? band.gainDb : 0, now, 0.02)
   })
   g.rightDelay.delayTime.setTargetAtTime(cfg.spatialDelayMs / 1000, now, 0.05)
+  g.sbcBands.forEach((filter, i) => {
+    filter.frequency.setTargetAtTime(EQ_BAND_FREQUENCIES[i], now, 0.02)
+    filter.gain.setTargetAtTime(cfg.sbc.enabled ? (SBC_CONDITIONING_CURVE_DB[i] ?? 0) : 0, now, 0.02)
+  })
+  const crestCutoff = sbcCrestBandCutoffHz(g.context.sampleRate)
+  g.sbcLow.frequency.setTargetAtTime(crestCutoff, now, 0.03)
+  g.sbcHigh.frequency.setTargetAtTime(crestCutoff, now, 0.03)
+  g.sbcComp.threshold.setTargetAtTime(SBC.CREST_THRESHOLD_DB, now, 0.03)
+  g.sbcComp.knee.setTargetAtTime(SBC.CREST_KNEE_DB, now, 0.03)
+  g.sbcComp.ratio.setTargetAtTime(SBC.CREST_RATIO, now, 0.03)
+  g.sbcComp.attack.setTargetAtTime(SBC.CREST_ATTACK_MS / 1000, now, 0.03)
+  g.sbcComp.release.setTargetAtTime(SBC.CREST_RELEASE_MS / 1000, now, 0.03)
+  applySbcRouting(g, cfg.sbc.enabled)
+  g.mixBus.gain.setTargetAtTime(dbToGain(cfg.sbc.enabled ? cfg.sbc.headroomTrimDb : 0), now, 0.03)
   applyPanning(g, cfg)
   applySurround(g, cfg)
   applyCrossfeed(g, cfg)

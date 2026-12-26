@@ -5,7 +5,8 @@ import type { SettingsMap } from '@shared/settings';
 import { OFFERED_LYRICS_SOURCES } from '@shared/lyrics';
 import { COMMON_TRANSLATION_LANGUAGES } from '@shared/translationLanguages';
 import { api } from '../api/obsidian';
-import { useAppStore } from '../stores/appStore';
+import { useAppStore } from '../stores/appStore'
+import { StorageManager } from '../components/StorageManager';
 import { useLibraryStore } from '../stores/libraryStore';
 import { classNames, formatBytes } from '../lib/format';
 
@@ -71,7 +72,7 @@ export function ProfilePage() {
   const updateStatus = useAppStore((s) => s.updateStatus);
   const checkForUpdates = useAppStore((s) => s.checkForUpdates);
   const installUpdate = useAppStore((s) => s.installUpdate);
-  const signInYouTube = useAppStore((s) => s.signInYouTube);
+  const openAccountDialog = useAppStore((s) => s.openAccountDialog);
   const signOutYouTube = useAppStore((s) => s.signOutYouTube);
   const syncYouTubeLibrary = useAppStore((s) => s.syncYouTubeLibrary);
   const pickAndAddFolder = useLibraryStore((s) => s.pickAndAddFolder);
@@ -272,7 +273,7 @@ export function ProfilePage() {
           >
             <button
               type="button"
-              onClick={() => void signInYouTube()}
+              onClick={() => openAccountDialog()}
               className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-[12.5px] font-semibold text-black hover:opacity-90"
             >
               <LogIn size={14} /> Sign in with YouTube
@@ -399,6 +400,9 @@ export function ProfilePage() {
             <option value="LOSSLESS">Lossless (bit-exact if available)</option>
             <option value="MONOCHROME_LOSSLESS">Native Lossless (Hi-Res FLAC)</option>
           </select>
+        </SettingsRow>
+        <SettingsRow title="Download over Wi-Fi only" subtitle="Blocks downloads on metered connections (Windows network cost detection).">
+          <ToggleButton checked={settings.download_wifi_only} onChange={() => void setSetting('download_wifi_only', !settings.download_wifi_only)} />
         </SettingsRow>
         <SettingsRow title="Download folder" subtitle={info.downloadsDir}>
           <button
@@ -641,6 +645,8 @@ export function ProfilePage() {
           <span className="text-[11.5px] text-[var(--text-muted)]">Use the Sources tab</span>
         </SettingsRow>
       </SettingsGroup>
+
+      <StorageManager />
 
       <SettingsGroup title="Danger zone" icon={<RotateCcw size={13} />}>
         <SettingsRow title="Reset all settings" subtitle="Restores every setting to its default value. Library data is kept.">

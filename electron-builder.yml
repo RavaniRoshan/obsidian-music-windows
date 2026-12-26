@@ -81,5 +81,6 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: Obsidian Music
   deleteAppDataOnUninstall: false
+  include: build/installer.nsh
 portable:
   artifactName: ObsidianMusic-${version}-portable.${ext}

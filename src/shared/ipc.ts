@@ -26,6 +26,10 @@ export const IPC = {
   appInstallUpdate: 'app:installUpdate',
   appConsumeOpenRequests: 'app:consumeOpenRequests',
   appSetLaunchAtLogin: 'app:setLaunchAtLogin',
+  appStorageInfo: 'app:storageInfo',
+  appClearCache: 'app:clearCache',
+  appRemoveAllData: 'app:removeAllData',
+  appOpenDataFolder: 'app:openDataFolder',
 
   // Local library
   libraryPickFolder: 'library:pickFolder',

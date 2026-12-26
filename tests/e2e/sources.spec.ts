@@ -133,13 +133,19 @@ test.describe('Sources management and multi-source playback', () => {
       expect(addons[0].baseUrl).toBe(addon.base)
       expect(addons[0].enabled).toBe(true)
 
-      // Toggle JioSaavn on then off, verifying settings update
+      // JioSaavn is enabled out of the box; toggle it off, on, then off again, verifying settings update
       const jiosaavnCard = window.locator('div.card', { hasText: 'JioSaavn' }).first()
       const jiosaavnSwitch = jiosaavnCard.getByRole('switch').first()
+      const jiosaavnEnabled = async (): Promise<boolean> =>
+        (await window.evaluate(() => window.obsidian.invoke('settings:getAll', undefined)) as { jiosaavn_enabled: boolean }).jiosaavn_enabled
+      await expect.poll(jiosaavnEnabled).toBe(true)
       await jiosaavnSwitch.click()
-      await expect.poll(async () => (await window.evaluate(() => window.obsidian.invoke('settings:getAll', undefined)) as { jiosaavn_enabled: boolean }).jiosaavn_enabled).toBe(true)
-      await jiosaavnCard.getByRole('switch').first().click()
-      await expect.poll(async () => (await window.evaluate(() => window.obsidian.invoke('settings:getAll', undefined)) as { jiosaavn_enabled: boolean }).jiosaavn_enabled).toBe(false)
+      await expect.poll(jiosaavnEnabled).toBe(false)
+      await jiosaavnSwitch.click()
+      await expect.poll(jiosaavnEnabled).toBe(true)
+      // Leave JioSaavn off so the mock addon is the only non-YouTube source during the playback check
+      await jiosaavnSwitch.click()
+      await expect.poll(jiosaavnEnabled).toBe(false)
 
       // Select Native Lossless quality → monochrome source becomes active
       await window.getByRole('button', { name: 'Native Lossless', exact: true }).click()

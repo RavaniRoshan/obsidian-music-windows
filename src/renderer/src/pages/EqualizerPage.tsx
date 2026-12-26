@@ -448,6 +448,7 @@ export function EqualizerPage() {
           </div>
         ) : null}
         <ToggleRow title="Hi-Res Mode" subtitle="Adds air above 12 kHz for high-frequency detail." checked={settings.hi_res_enabled} disabled={effectsDisabled} onChange={(v) => apply('hi_res_enabled', v)} />
+        <ToggleRow title="Bluetooth SBC Conditioning" subtitle="Prepares audio for Bluetooth SBC: trims the inaudible top octave, controls HF crest and applies -1 dB headroom." checked={settings.sbc_mode_enabled} disabled={effectsDisabled} onChange={(v) => apply('sbc_mode_enabled', v)} />
         <ToggleRow title="Tube Warmth" subtitle="Asymmetric soft saturation that adds even harmonics." checked={settings.tube_warmth_enabled} disabled={effectsDisabled} onChange={(v) => apply('tube_warmth_enabled', v)} />
         {settings.tube_warmth_enabled && !effectsDisabled ? (
           <SliderRow label="Tube warmth intensity" value={settings.tube_warmth_intensity} min={0} max={1} step={0.01} onChange={(v) => apply('tube_warmth_intensity', v)} format={(v) => `${Math.round(v * 100)}%`} />
@@ -602,6 +603,19 @@ export function EqualizerPage() {
         </div>
         <SliderRow label="Pre-gain" value={settings.pre_gain} min={-12} max={12} step={0.5} onChange={(v) => apply('pre_gain', v)} format={(v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`} disabled={bitPerfect} />
         <SliderRow label="Post-gain" value={settings.post_gain} min={-12} max={12} step={0.5} onChange={(v) => apply('post_gain', v)} format={(v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`} disabled={bitPerfect} />
+        <div className="flex items-center gap-3 px-4 py-2.5">
+          <span className="w-[150px] shrink-0 text-[12.5px] text-[var(--text-secondary)]">Output precision</span>
+          <select
+            value={settings.output_pcm_mode}
+            onChange={(e) => apply('output_pcm_mode', e.target.value)}
+            className="rounded-xl border border-[var(--border-alt)] bg-black/40 px-3 py-1.5 text-[12.5px] outline-none focus:border-[var(--accent)]/60"
+            aria-label="Output precision"
+          >
+            <option value="PCM_16">16-bit PCM</option>
+            <option value="FLOAT_32">32-bit float</option>
+          </select>
+          <span className="text-[11.5px] text-[var(--text-muted)]">Web Audio processes in 32-bit float; the selected precision is shown in the Audio pipeline.</span>
+        </div>
         <div className="px-4 py-3 text-[11.5px] text-[var(--text-muted)]">
           The output limiter keeps peaks safe. Bit-Perfect mode bypasses the EQ, effects and gain stages.
         </div>

@@ -58,7 +58,7 @@ test.describe('Playlist extras and favorite artists', () => {
       await window.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()
       await expect(window.getByText('Favorite artists')).toBeVisible({ timeout: 20_000 })
       await expect(window.getByTitle('Open Arijit Singh')).toBeVisible()
-      await expect(window.getByText('5 local tracks · 1 playlists · 1 folders')).toBeVisible()
+      await expect(window.getByText('5 local tracks · 2 playlists · 1 folders')).toBeVisible()
 
       // Open the seeded playlist: default order = insertion order
       await expect(window.getByText('Sort Test')).toBeVisible()

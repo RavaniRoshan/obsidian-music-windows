@@ -30,6 +30,7 @@ export function Sidebar() {
   const playlists = useLibraryStore((s) => s.playlists)
   const likedIds = useLibraryStore((s) => s.likedIds)
   const youtubeAccount = useAppStore((s) => s.youtubeAccount)
+  const openAccountDialog = useAppStore((s) => s.openAccountDialog)
 
   const stats: { label: string; value: number; page: Page }[] = [
     { label: 'Local tracks', value: localTracks.length, page: { name: 'library' } },
@@ -74,7 +75,7 @@ export function Sidebar() {
       </nav>
 
       {youtubeAccount?.signedIn ? (
-        <div className="mx-3 mb-2 flex items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-black/25 px-3 py-2.5">
+        <button type="button" onClick={() => openAccountDialog()} className="mx-3 mb-2 flex items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-black/25 px-3 py-2.5 text-left transition-colors hover:bg-white/5">
           {youtubeAccount.avatarUrl ? (
             <img src={youtubeAccount.avatarUrl} referrerPolicy="no-referrer" alt="" className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-white/10" />
           ) : (
@@ -86,9 +87,9 @@ export function Sidebar() {
             <div className="truncate text-[12px] font-semibold">{youtubeAccount.name}</div>
             <div className="truncate text-[10.5px] text-[var(--text-muted)]">YouTube Music</div>
           </div>
-        </div>
+        </button>
       ) : (
-        <button type="button" onClick={() => navigate({ name: 'profile' })} className="mx-3 mb-2 flex items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-black/25 px-3 py-2.5 text-left transition-colors hover:bg-white/5">
+        <button type="button" onClick={() => openAccountDialog()} className="mx-3 mb-2 flex items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-black/25 px-3 py-2.5 text-left transition-colors hover:bg-white/5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/8 text-[var(--text-muted)]">
             <User size={15} />
           </span>

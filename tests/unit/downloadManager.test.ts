@@ -5,6 +5,13 @@ import os from 'node:os'
 import path from 'node:path'
 
 const mockApp = vi.hoisted(() => ({ userData: '', music: '' }))
+const mockMetered = vi.hoisted(() => ({ value: false }))
+vi.mock('../../src/main/network/NetworkCost', () => ({
+  isMeteredConnection: vi.fn(async () => mockMetered.value),
+  getNetworkCost: vi.fn(async () => ({ metered: mockMetered.value, costType: mockMetered.value ? 'Fixed' : 'Unrestricted', roaming: false, approachingDataLimit: false, overDataLimit: false })),
+  parseNetworkCostOutput: () => null,
+  resetNetworkCostCacheForTests: () => undefined
+}))
 vi.mock('electron', () => ({
   app: {
     getPath: (name: string) => (name === 'music' ? mockApp.music : mockApp.userData),
@@ -200,6 +207,7 @@ describe('DownloadManager integration (mock addon)', () => {
     settings = new SettingsStore(mockApp.userData)
     settings.reset()
     settings.setMany({
+      jiosaavn_enabled: false,
       download_quality: 'LOSSLESS',
       audio_quality_wifi: 'LOSSLESS',
       dolby_atmos: false,
@@ -385,5 +393,47 @@ describe('DownloadManager integration (mock addon)', () => {
     expect(listTracks(folder!.id).length).toBe(2)
     const completedRows = listDownloads().filter((d) => d.videoId === 'vid-pl-1' || d.videoId === 'vid-pl-2')
     expect(completedRows.every((d) => d.status === 'COMPLETED')).toBe(true)
+  })
+
+  it('blocks downloads on metered connections when "Download over Wi-Fi only" is on', async () => {
+    mockMetered.value = true
+    try {
+      const res = await manager.downloadTrack({
+        videoId: 'vid-metered-1',
+        title: 'Blinding Lights',
+        artist: 'The Weeknd',
+        album: 'After Hours',
+        thumbnailUrl: null,
+        durationSec: 200,
+        playlistName: 'Metered'
+      })
+      expect(res.ok).toBe(false)
+      expect(res.error).toContain('Download over Wi-Fi only is enabled')
+      // Nothing was registered in the database
+      expect(getDownload('vid-metered-1')).toBeNull()
+      expect(events.some((e) => e.status === 'FAILED' && (e.error ?? '').includes('Download over Wi-Fi only'))).toBe(true)
+    } finally {
+      mockMetered.value = false
+    }
+  })
+
+  it('allows downloads on metered connections when the setting is off', async () => {
+    mockMetered.value = true
+    settings.set('download_wifi_only', false)
+    try {
+      const res = await manager.downloadTrack({
+        videoId: 'vid-metered-2',
+        title: 'Blinding Lights',
+        artist: 'The Weeknd',
+        album: 'After Hours',
+        thumbnailUrl: null,
+        durationSec: 200,
+        playlistName: 'Metered Allowed'
+      })
+      expect(res.ok, res.error).toBe(true)
+    } finally {
+      mockMetered.value = false
+      settings.set('download_wifi_only', true)
+    }
   })
 })

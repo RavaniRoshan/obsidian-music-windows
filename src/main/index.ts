@@ -1,4 +1,5 @@
 import { app, crashReporter, session } from 'electron'
+import { installObsidianFetch } from './network/ObsidianDns'
 import { openDatabase, closeDatabase } from './db/connection'
 import { registerIpc } from './ipc/register'
 import { log } from './logging/logger'
@@ -7,6 +8,7 @@ import { registerArtworkProtocolHandler, registerArtworkScheme } from './protoco
 import { SettingsStore } from './settings/SettingsStore'
 import { initYouTubeAccount } from './account/YouTubeAccountManager'
 import { initSpotifyCanvasService } from './spotify/SpotifyCanvasService'
+import { scheduleStartupWarmup, seedFirstRunData } from './bootstrap/firstRunBootstrap'
 import { initMonochromeSessionManager } from './sources/monochrome/MonochromeSessionManager'
 import { streamProxy } from './stream/StreamProxy'
 import { createMainWindow, getMainWindow, markQuitting } from './windows/mainWindow'
@@ -17,6 +19,7 @@ import { createTray, destroyTray } from './windows/tray'
 
 app.setName('Obsidian Music')
 if (process.platform === 'win32') app.setAppUserModelId('com.varun.obsidian.windows')
+installObsidianFetch()
 registerArtworkScheme()
 
 if (process.env.OBSIDIAN_USER_DATA) {
@@ -60,12 +63,14 @@ if (!gotLock) {
           // login item settings are best-effort
         }
         initYouTubeAccount(userData)
+        seedFirstRunData(settings)
         await streamProxy.start()
         registerArtworkProtocolHandler()
         initMonochromeSessionManager(settings)
         initSpotifyCanvasService(settings)
         registerIpc({ settings, getMainWindow })
         createMainWindow(settings)
+        scheduleStartupWarmup(settings)
         createTray(() => {
           const existing = getMainWindow()
           if (existing && !existing.isDestroyed()) return existing

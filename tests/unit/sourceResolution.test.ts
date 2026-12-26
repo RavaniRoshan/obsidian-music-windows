@@ -116,6 +116,11 @@ describe('SourceRegistry configs', () => {
 
   it('returns active sources for playback and downloads', () => {
     const store = tmpSettings()
+    // JioSaavn is enabled out of the box
+    expect(activeForPlayback(store).map((s) => s.kind)).toEqual(['jiosaavn', 'youtube'])
+    expect(activeForDownloads(store).map((s) => s.kind)).toEqual(['jiosaavn', 'youtube'])
+
+    store.set('jiosaavn_enabled', false)
     expect(activeForPlayback(store).map((s) => s.kind)).toEqual(['youtube'])
     expect(activeForDownloads(store).map((s) => s.kind)).toEqual(['youtube'])
 

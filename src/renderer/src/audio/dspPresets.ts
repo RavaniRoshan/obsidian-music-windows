@@ -138,6 +138,8 @@ export function surroundWidthForMode(mode: string | null | undefined): number {
 
 export interface DspConfig {
   bitPerfect: boolean
+  pcmMode: 'PCM_16' | 'FLOAT_32'
+  sbc: { enabled: boolean; headroomTrimDb: number }
   eqEnabled: boolean
   bandGains: number[]
   preampDb: number
@@ -163,6 +165,7 @@ export interface DspConfig {
 /** Maps persisted settings (Android preference names) into the DSP graph configuration. */
 export function dspConfigFromSettings(settings: SettingsMap): DspConfig {
   const bitPerfect = settings.bit_perfect_mode === true
+  const sbcEnabled = !bitPerfect && settings.sbc_mode_enabled === true
   const eqEnabled = !bitPerfect && settings.master_enabled === true
   const rawGains = Array.isArray(settings.band_gains) ? settings.band_gains : []
   const bandGains = Array.from({ length: EQ_BAND_COUNT }, (_, i) => clamp(Number(rawGains[i] ?? 0), EQ_MIN_DB, EQ_MAX_DB))
@@ -219,6 +222,8 @@ export function dspConfigFromSettings(settings: SettingsMap): DspConfig {
 
   return {
     bitPerfect,
+    pcmMode: settings.output_pcm_mode === 'FLOAT_32' ? 'FLOAT_32' : 'PCM_16',
+    sbc: { enabled: sbcEnabled, headroomTrimDb: sbcEnabled ? -1.0 : 0 },
     eqEnabled,
     bandGains: bitPerfect ? new Array(EQ_BAND_COUNT).fill(0) : bandGains,
     preampDb,

@@ -112,6 +112,8 @@ export interface SettingsMap {
   show_os_notifications: boolean
   launch_at_login: boolean
   onboarding_complete: boolean
+  bootstrap_version: number
+  last_youtube_sync_at: number
   local_folders: string[]
   window_bounds: { x?: number; y?: number; width: number; height: number; maximized: boolean } | null
   last_playlist_sort: Record<string, string>
