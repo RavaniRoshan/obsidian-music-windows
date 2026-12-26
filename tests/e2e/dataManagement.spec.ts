@@ -112,7 +112,7 @@ test.describe('Data & storage management', () => {
       expect(fs.existsSync(path.join(userData, 'settings.json'))).toBe(true)
 
       // 5) Remove all data for real (relaunch disabled so the test can inspect the result)
-      const removal = (await window.evaluate((dir) => window.obsidian.invoke('app:removeAllData', { includeDownloads: true, relaunch: false }), downloadDir)) as {
+      const removal = (await window.evaluate(() => window.obsidian.invoke('app:removeAllData', { includeDownloads: true, relaunch: false }))) as {
         ok: boolean
         removed: string[]
         includeDownloads: boolean
