@@ -1,6 +1,7 @@
 import { BrowserWindow, Notification, app, dialog, ipcMain, shell } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
+import { version as packageVersion } from '../../../package.json'
 import { EVENTS, IPC } from '../../shared/ipc'
 import type { AppInfo, LocalFolder, PlaylistTrack, ResolvedStream, Track } from '../../shared/types'
 import { dbStats, listDownloads, listHistory, listSearchHistory, addSearchHistory, removeSearchHistory, clearSearchHistory, clearHistory, recordPlay } from '../db/repositories/misc'
@@ -89,7 +90,7 @@ function appVersion(): string {
   try {
     return app.getVersion()
   } catch {
-    return '3.7.1'
+    return packageVersion
   }
 }
 

@@ -2,6 +2,12 @@
 
 All notable changes to Obsidian Music for Windows.
 
+## [3.7.2] — 2026-12-26
+
+- Report FFmpeg startup and decoding failures to the player instead of serving empty audio.
+- Verify the Windows installer and test the packaged player against local fixtures before publishing. Attach SHA-256 checksums to the release.
+- Update affected build and updater dependencies and keep the marketing site out of the desktop package.
+
 ## [3.7.1] — 2026-12-26
 
 ### Fixed

@@ -28,8 +28,10 @@ export interface TagEmbedResult {
 
 let cachedFfmpegPath: string | null = null
 
-/** Locates ffmpeg: bundled ffmpeg-static (unpacked from asar) → system ffmpeg. */
+/** Locates ffmpeg: explicit override, bundled ffmpeg-static, then system ffmpeg. */
 export function getFfmpegPath(): string {
+  const configured = process.env.OBSIDIAN_FFMPEG_PATH?.trim()
+  if (configured) return configured
   if (cachedFfmpegPath) return cachedFfmpegPath
   try {
     let candidate: string | null = ffmpegStatic

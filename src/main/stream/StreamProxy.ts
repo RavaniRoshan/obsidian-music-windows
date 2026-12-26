@@ -213,49 +213,48 @@ export class StreamProxy {
     if (entry.outputCodec === 'mp3') {
       args.push('-f', 'mp3', '-b:a', '320k', 'pipe:1')
     } else {
-      args.push('-f', 'wav', '-ac', '2', '-acodec', 'pcm_s16le', 'pipe:' + '1')
+      args.push('-f', 'wav', '-ac', '2', '-acodec', 'pcm_s16le', 'pipe:1')
     }
-    const child = spawn(getFfmpegPath(), args, { windowsHide: true })
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': entry.outputCodec === 'mp3' ? 'audio/mpeg' : 'audio/wav',
       'Cache-Control': 'no-store',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges'
-    })
+    }
     if (req.method === 'HEAD') {
-      res.end()
-      try {
-        child.kill()
-      } catch {
-        // ignore
-      }
+      res.writeHead(200, headers).end()
       return
+    }
+
+    const child = spawn(getFfmpegPath(), args, { windowsHide: true })
+    const finish = (): void => {
+      if (res.destroyed || res.writableEnded) return
+      if (!res.headersSent) {
+        const { 'Content-Type': _contentType, ...corsHeaders } = headers
+        res.writeHead(502, corsHeaders)
+      }
+      res.end()
     }
     let stderr = ''
     child.stderr.setEncoding('utf8')
     child.stderr.on('data', (chunk: string) => {
       if (stderr.length < 2000) stderr += chunk
     })
-    child.stdout.pipe(res)
+    child.stdout.once('data', () => res.writeHead(200, headers))
+    child.stdout.pipe(res, { end: false })
     child.on('error', (error) => {
       log.warn(TAG, `ffmpeg transcode failed to start: ${error.message}`)
-      res.destroy()
+      finish()
     })
-    child.on('close', (code) => {
-      if (code !== 0 && code !== null && stderr.trim()) {
-        log.warn(TAG, `ffmpeg transcode exited ${code}: ${stderr.trim().slice(0, 200)}`)
+    child.on('close', (code, signal) => {
+      if (!res.destroyed && (signal || code !== 0)) {
+        log.warn(TAG, `ffmpeg transcode exited ${signal ?? code}: ${stderr.trim().slice(0, 200)}`)
       }
-      if (!res.writableEnded) res.end()
+      finish()
     })
-    const killChild = (): void => {
-      try {
-        if (!child.killed) child.kill()
-      } catch {
-        // ignore
-      }
-    }
-    req.on('close', killChild)
-    res.on('close', killChild)
+    res.once('close', () => {
+      if (!res.writableFinished && !child.killed) child.kill()
+    })
   }
 
   private serveFile(req: http.IncomingMessage, res: http.ServerResponse, entry: FileEntry): void {

@@ -1,8 +1,8 @@
 {
   "name": "obsidian-music",
   "productName": "Obsidian Music",
-  "version": "3.7.1",
-  "description": "Obsidian Music for Windows — a desktop port of the open-source Android music player Obsidian Music.",
+  "version": "3.7.2",
+  "description": "Obsidian Music for Windows \u2014 a desktop port of the open-source Android music player Obsidian Music.",
   "main": "./out/main/index.js",
   "author": "Obsidian Music for Windows (personal port of Varun7009/Obsidian-Music)",
   "license": "GPL-3.0-only",
@@ -58,5 +58,21 @@
     "vite": "8.4.6",
     "vitest": "5.1.2",
     "zustand": "5.1.1"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "minimatch": "11.0.27",
+      "semver": "7.8.6",
+      "tar": "8.2.1"
+    },
+    "@electron/universal": {
+      "minimatch": "11.0.27"
+    },
+    "electron-updater": {
+      "semver": "7.8.6"
+    },
+    "node-gyp": {
+      "tar": "8.2.1"
+    }
   }
 }

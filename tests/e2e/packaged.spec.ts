@@ -1,20 +1,19 @@
 import { test, expect, _electron as electron } from '@playwright/test'
-import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
+import { parseFile } from 'music-metadata'
 
 const projectRoot = path.resolve(__dirname, '../..')
 const packagedExe = path.join(projectRoot, 'dist', 'win-unpacked', 'Obsidian Music.exe')
 const fixtures = path.join(projectRoot, 'tests', 'fixtures')
-const ffmpegStatic = path.join(projectRoot, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe')
+const { version } = JSON.parse(fs.readFileSync(path.join(projectRoot, 'package.json'), 'utf8'))
 
 test.describe('Packaged application', () => {
-  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test.skip(!fs.existsSync(packagedExe), 'dist/win-unpacked is not built (run npm run package first)')
 
-  test('packaged exe: boots, scans/plays local files, resolves YouTube, and downloads with embedded tags', async () => {
+  test('packaged exe: boots, plays local files and downloads from a mock source with embedded tags', async () => {
     // Mock addon for the download part
     const flac = fs.readFileSync(path.join(fixtures, 'audio', 'Tone Two.flac'))
     const cover = fs.readFileSync(path.join(fixtures, 'downloads', 'cover.jpg'))
@@ -28,7 +27,7 @@ test.describe('Packaged application', () => {
       }
       if (url.pathname === '/search') {
         res.writeHead(200, { 'Content-Type': 'application/json' })
-        res.end(JSON.stringify({ tracks: [{ id: 'mock-flac', title: 'Blinding Lights', artist: 'The Weeknd', album: 'After Hours', duration: 200, format: 'flac', audioQuality: 'FLAC' }] }))
+        res.end(JSON.stringify({ tracks: [{ id: 'mock-flac', title: 'Packaged Fixture', artist: 'Fixture Artist', album: 'Fixture Album', duration: 200, format: 'flac', audioQuality: 'FLAC' }] }))
         return
       }
       if (url.pathname === '/stream/mock-flac') {
@@ -70,7 +69,7 @@ test.describe('Packaged application', () => {
       await window.waitForLoadState('domcontentloaded')
       await expect(window.getByText('What would you like to listen to?')).toBeVisible({ timeout: 30_000 })
       const info = (await window.evaluate(() => window.obsidian.invoke('app:info', undefined))) as { version: string; userDataPath: string }
-      expect(info.version).toBe('3.7.1')
+      expect(info.version).toBe(version)
       expect(info.userDataPath).toBe(userData)
 
       // Local scan + play inside the packaged app
@@ -102,34 +101,20 @@ test.describe('Packaged application', () => {
         { timeout: 15_000 }
       )
 
-      // YouTube stream resolution works in the packaged app (bundled resources/bin/yt-dlp.exe).
-      // JioSaavn is enabled by default, so turn it off to force the YouTube path.
-      await window.evaluate(() => window.obsidian.invoke('settings:set', { key: 'jiosaavn_enabled', value: false }))
-      const ytResolved = (await window.evaluate(() =>
-        window.obsidian.invoke('stream:resolve', {
-          track: { videoId: 'JCf7lKL1UQ4', title: 'Big Dawgs', artist: 'Hanumankind', durationSec: 191 }
-        })
-      )) as { sourceKind: string; sourceName: string; proxyUrl: string; format: { codec?: string | null } }
-      console.log('PACKAGED YOUTUBE', JSON.stringify(ytResolved))
-      expect(ytResolved.sourceKind).toBe('youtube')
-      expect(ytResolved.sourceName).toBe('YouTube Music')
-      expect(ytResolved.proxyUrl.startsWith('http://127.0.0.1:')).toBe(true)
-      const ytProbe = (await window.evaluate(async (url) => {
-        const res = await fetch(url, { headers: { Range: 'bytes=0-63' } })
-        return { status: res.status, len: (await res.arrayBuffer()).byteLength }
-      }, ytResolved.proxyUrl)) as { status: number; len: number }
-      expect(ytProbe.status).toBe(206)
-      expect(ytProbe.len).toBe(64)
-
-      // Download with ffmpeg tagging inside the packaged app (bundled ffmpeg-static unpacked from asar)
+      // Download with ffmpeg tagging inside the packaged app (bundled ffmpeg-static unpacked from asar).
+      await window.evaluate((folder) =>
+        window.obsidian.invoke('settings:set', { key: 'download_directory', value: folder }),
+      path.join(userData, 'downloads'))
       await window.evaluate(async (base) => {
+        await window.obsidian.invoke('settings:set', { key: 'download_wifi_only', value: false })
+        await window.obsidian.invoke('settings:set', { key: 'jiosaavn_enabled', value: false })
         await window.obsidian.invoke('sources:add', { url: base })
         const res = await window.obsidian.invoke('downloads:enqueue', {
           request: {
-            videoId: 'dQw4w9WgXcQ',
-            title: 'Blinding Lights',
-            artist: 'The Weeknd',
-            album: 'After Hours',
+            videoId: 'mock-packaged-download',
+            title: 'Packaged Fixture',
+            artist: 'Fixture Artist',
+            album: 'Fixture Album',
             thumbnailUrl: `${base}/cover.jpg`,
             durationSec: 200,
             playlistName: 'Packaged Downloads'
@@ -142,22 +127,18 @@ test.describe('Packaged application', () => {
         status: string
         localFilePath: string | null
       }[]
-      const dl = downloads.find((d) => d.videoId === 'dQw4w9WgXcQ')
+      const dl = downloads.find((d) => d.videoId === 'mock-packaged-download')
       expect(dl?.status).toBe('COMPLETED')
       expect(dl?.localFilePath && fs.existsSync(dl.localFilePath)).toBe(true)
       expect(fs.statSync(dl!.localFilePath!).size).toBeGreaterThan(10_000)
-      expect(path.basename(dl!.localFilePath!)).toBe('Blinding Lights - The Weeknd.flac')
+      expect(path.basename(dl!.localFilePath!)).toBe('Packaged Fixture - Fixture Artist.flac')
 
-      // Verify tags with ffprobe
-      const ffmpeg = fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg'
-      const ffprobe = path.join(path.dirname(ffmpeg), 'ffprobe.exe')
-      const probe = spawnSync(fs.existsSync(ffprobe) ? ffprobe : 'ffprobe', ['-v', 'error', '-show_entries', 'format=format_name:format_tags=title,artist,album:stream=codec_name,codec_type', '-of', 'json', dl!.localFilePath!], { encoding: 'utf8' })
-      const parsed = JSON.parse(probe.stdout) as { format?: { tags?: Record<string, string> }; streams?: { codec_type?: string; codec_name?: string }[] }
-      expect(parsed.format?.tags?.title).toBe('Blinding Lights')
-      expect(parsed.format?.tags?.artist).toBe('The Weeknd')
-      expect(parsed.format?.tags?.album).toBe('After Hours')
-      expect(parsed.streams?.some((s) => s.codec_name === 'flac')).toBe(true)
-      expect(parsed.streams?.some((s) => s.codec_type === 'video' && s.codec_name === 'mjpeg')).toBe(true)
+      const tags = await parseFile(dl!.localFilePath!)
+      expect(tags.format.container).toBe('FLAC')
+      expect(tags.common.title).toBe('Packaged Fixture')
+      expect(tags.common.artist).toBe('Fixture Artist')
+      expect(tags.common.album).toBe('Fixture Album')
+      expect(tags.common.picture?.[0]?.format).toBe('image/jpeg')
 
       // Artwork protocol works in the packaged app (obsidian://artwork)
       const art = (await window.evaluate(async () => {
@@ -179,6 +160,7 @@ test.describe('Packaged application', () => {
     } finally {
       await electronApp.close()
       await new Promise<void>((resolve) => addon.close(() => resolve()))
+      fs.rmSync(userData, { recursive: true, force: true })
     }
   })
 })

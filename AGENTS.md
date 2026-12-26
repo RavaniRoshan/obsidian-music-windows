@@ -20,7 +20,7 @@ is done, and the traps we already hit.
 | Website | https://ravaniroshan.github.io/obsidian-music-windows/ (GitHub Pages, source in `website/`) |
 | Releases | https://github.com/RavaniRoshan/obsidian-music-windows/releases (latest: **v3.7.1**) |
 | Design system | `design.md` ("Obsidian Glass") |
-| App version | `3.7.1` in `package.json` (read with `app.getVersion()`; fallbacks in `src/main/data/DataManagement.ts` and `src/main/ipc/register.ts`) |
+| App version | `3.7.1` in `package.json` (read with `app.getVersion()`; the IPC fallback reads the same package version) |
 
 The Windows app is a **from-scratch TypeScript/Electron/React implementation** of the Android app's
 feature set (no Kotlin code was copied), but it is a derivative of its design/behaviour and keeps the
@@ -76,6 +76,7 @@ Environment variables used by tests and runtime:
 | `OBSIDIAN_MONOCHROME_TOKEN` | Optional Monochrome session token for the conditional live lossless test. |
 | `PAXSENIX_API_KEY` | Optional key for the PaxSenix Spotify/Musixmatch lyric providers. |
 | `YTDLP_URL` | URL override for `npm run fetch:ytdlp`. |
+| `OBSIDIAN_FFMPEG_PATH` | Use an absolute path to another FFmpeg executable, such as a system build when testing on Linux. |
 
 ---
 
@@ -356,7 +357,7 @@ E2E specs: `smoke`, `localPlayback`, `account`, `animations`, `atmos`, `automix`
 
 ## 9. Release process
 
-1. Bump `version` in `package.json` (+ fallbacks in `src/main/data/DataManagement.ts` and `src/main/ipc/register.ts`, and `tests/e2e/packaged.spec.ts` expectation).
+1. Bump `version` in `package.json` (+ the IPC fallback reads the same package version, and `tests/e2e/packaged.spec.ts` expectation).
 2. Add a `CHANGELOG.md` entry and `docs/RELEASE_NOTES_v<version>.md`.
 3. Update `README.md` latest-release line and `website/index.html` version, asset names, sizes and SHA-256 hashes (hashes are computed after packaging: `sha256sum dist/ObsidianMusic-<ver>-x64.exe dist/ObsidianMusic-<ver>-portable.exe`).
 4. Ensure `tools/yt-dlp.exe` exists (`npm run fetch:ytdlp`).

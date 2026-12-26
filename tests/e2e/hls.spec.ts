@@ -7,7 +7,9 @@ import path from 'node:path'
 
 const projectRoot = path.resolve(__dirname, '../..')
 const ffmpegStatic = path.join(projectRoot, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe')
-const ffmpeg = fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg'
+const ffmpeg = process.env.OBSIDIAN_FFMPEG_PATH ?? (fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg')
+// Windows exercises MPEG-TS. The bundled Linux ffmpeg 7.0.2 crashes on audio-only TS.
+const hlsSegments = process.platform === 'win32' ? [] : ['-hls_segment_type', 'fmp4']
 
 async function startHlsAddon(): Promise<{ base: string; close: () => Promise<void> }> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-hls-e2e-'))
@@ -16,7 +18,7 @@ async function startHlsAddon(): Promise<{ base: string; close: () => Promise<voi
   const gen = spawnSync(
     ffmpeg,
     ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=5', '-c:a', 'aac', '-b:a', '128k',
-      '-f', 'hls', '-hls_time', '2', '-hls_list_size', '0', '-hls_segment_filename', path.join(hlsDir, 'seg%d.ts'), path.join(hlsDir, 'index.m3u8')],
+      '-f', 'hls', ...hlsSegments, '-hls_time', '2', '-hls_list_size', '0', path.join(hlsDir, 'index.m3u8')],
     { encoding: 'utf8' }
   )
   if (gen.status !== 0) throw new Error('HLS generation failed: ' + gen.stderr)
@@ -47,7 +49,7 @@ async function startHlsAddon(): Promise<{ base: string; close: () => Promise<voi
         return
       }
       const data = fs.readFileSync(file)
-      const type = file.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t'
+      const type = file.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : file.endsWith('.ts') ? 'video/mp2t' : 'audio/mp4'
       res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length })
       res.end(data)
       return
@@ -86,7 +88,7 @@ test.describe('HLS playback', () => {
         const id = await window.obsidian.invoke('playlists:create', { name: 'HLS Playlist' })
         await window.obsidian.invoke('playlists:addTrack', {
           playlistId: id,
-          track: { videoId: 'dQw4w9WgXcQ', title: 'HLS Song', artist: 'HLS Artist', album: 'HLS Album', durationSec: 5, thumbnailUrl: '' }
+          track: { videoId: 'fixture-hls-track', title: 'HLS Song', artist: 'HLS Artist', album: 'HLS Album', durationSec: 5, thumbnailUrl: '' }
         })
       }, addon.base)
       await window.reload()
@@ -95,7 +97,7 @@ test.describe('HLS playback', () => {
       // Direct resolution: HLS manifest is routed to the transcode proxy
       const resolved = (await window.evaluate(() =>
         window.obsidian.invoke('stream:resolve', {
-          track: { videoId: 'dQw4w9WgXcQ', title: 'HLS Song', artist: 'HLS Artist', album: 'HLS Album', durationSec: 5 }
+          track: { videoId: 'fixture-hls-track', title: 'HLS Song', artist: 'HLS Artist', album: 'HLS Album', durationSec: 5 }
         })
       )) as { sourceKind: string; sourceName: string; proxyUrl: string; urlHost: string | null }
       console.log('HLS RESOLVED', JSON.stringify(resolved))

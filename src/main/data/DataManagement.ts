@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { app, session } from 'electron'
+import { session } from 'electron'
 import { getDb } from '../db/connection'
 import { dbStats } from '../db/repositories/misc'
 import { log } from '../logging/logger'
@@ -257,12 +257,4 @@ export async function removeAllAppData(settings: SettingsStore, options: { inclu
   log.info(TAG, `All app data removed (${removed.length} targets, includeDownloads=${includeDownloads})`)
   // Keep suppressing background writes for a moment so in-flight requests cannot repopulate data
   return { ok: true, removed, includeDownloads }
-}
-
-export function getAppVersion(): string {
-  try {
-    return app.getVersion()
-  } catch {
-    return '3.7.1'
-  }
 }

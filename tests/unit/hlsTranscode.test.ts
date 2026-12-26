@@ -7,7 +7,9 @@ import path from 'node:path'
 import { StreamProxy } from '../../src/main/stream/StreamProxy'
 
 const ffmpegStatic = path.resolve(__dirname, '../../node_modules/ffmpeg-static/ffmpeg.exe')
-const FFMpeg = fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg'
+const FFMpeg = process.env.OBSIDIAN_FFMPEG_PATH ?? (fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg')
+// Windows exercises MPEG-TS. The bundled Linux ffmpeg 7.0.2 crashes on audio-only TS.
+const hlsSegments = process.platform === 'win32' ? [] : ['-hls_segment_type', 'fmp4']
 
 function serveStatic(root: string): Promise<{ server: http.Server; port: number }> {
   return new Promise((resolve) => {
@@ -55,7 +57,7 @@ describe('HLS / DASH playback via ffmpeg transcode proxy', () => {
     const hls = spawnSync(
       FFMpeg,
       ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', '-c:a', 'aac', '-b:a', '128k',
-        '-f', 'hls', '-hls_time', '2', '-hls_list_size', '0', '-hls_segment_filename', path.join(hlsDir, 'seg%d.ts'), path.join(hlsDir, 'index.m3u8')],
+        '-f', 'hls', ...hlsSegments, '-hls_time', '2', '-hls_list_size', '0', path.join(hlsDir, 'index.m3u8')],
       { encoding: 'utf8' }
     )
     if (hls.status !== 0) throw new Error('HLS generation failed: ' + hls.stderr)
@@ -111,6 +113,13 @@ describe('HLS / DASH playback via ffmpeg transcode proxy', () => {
     expect(out.head.readUInt16LE(22)).toBe(2)
     expect(out.received).toBeGreaterThan(60_000)
     expect(out.head.subarray(44).some((b) => b !== 0)).toBe(true)
+  })
+
+  it('reports failure when ffmpeg cannot open a manifest', async () => {
+    const token = proxy.registerTranscode(`http://127.0.0.1:${port}/missing.m3u8`)
+    const response = await fetch(`${proxy.baseUrl}/audio/${token}`)
+    expect(response.status).toBe(502)
+    await response.arrayBuffer()
   })
 
   it('decodes a DASH (.mpd) stream into playable WAV', async () => {

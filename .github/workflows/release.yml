@@ -16,13 +16,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
+
+      - name: Check release tag
+        run: node -e "if (process.env.GITHUB_REF !== 'refs/tags/v' + require('./package.json').version) process.exitCode = 1"
 
       - name: Install dependencies
         run: npm ci
@@ -41,8 +44,22 @@ jobs:
 
       - name: Package Windows installer and portable exe
         run: npm run package
+      - name: Verify the Windows installer
+        run: npm run verify:installer
+
+      - name: Test the packaged app with local fixtures
+        run: npx playwright test tests/e2e/packaged.spec.ts
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OBSIDIAN_SKIP_LIVE_E2E: '1'
+
+      - name: Record artifact SHA-256 hashes
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -match '\.(exe|blockmap|yml)$' }
+          if ($files.Count -ne 4) { throw "Expected installer, portable EXE, blockmap, and update manifest." }
+          $files | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
@@ -50,8 +67,10 @@ jobs:
           name: Obsidian Music for Windows ${{ github.ref_name }}
           draft: false
           prerelease: false
-          generate_release_notes: true
+          body_path: docs/RELEASE_NOTES_${{ github.ref_name }}.md
+          fail_on_unmatched_files: true
           files: |
             dist/*.exe
             dist/latest.yml
             dist/*.blockmap
+            dist/SHA256SUMS.txt
