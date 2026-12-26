@@ -1,14 +1,30 @@
 import { test, expect, _electron as electron } from '@playwright/test'
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
 const projectRoot = path.resolve(__dirname, '../..')
-const fixtures = path.join(projectRoot, 'tests', 'fixtures', 'audio')
+const ffmpegStatic = path.join(projectRoot, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe')
+
+/** A single 90-second local track so the DSP checks can't run past the end of the queue. */
+function makeLongFixture(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-eq-files-'))
+  const mp3 = path.join(dir, 'Long Tone.mp3')
+  const res = spawnSync(
+    fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg',
+    ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=90', '-c:a', 'libmp3lame', '-b:a', '128k',
+      '-metadata', 'title=Long Tone', '-metadata', 'artist=Obsidian Test', '-metadata', 'album=Fixtures', mp3],
+    { encoding: 'utf8' }
+  )
+  if (res.status !== 0) throw new Error('ffmpeg failed: ' + res.stderr)
+  return dir
+}
 
 test.describe('DSP graph, Equalizer and theme', () => {
   test('audio flows through the Web Audio graph and EQ / presets / 8D / reverb / bit-perfect apply live', async () => {
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-eq-'))
+    const fixtures = makeLongFixture()
     const electronApp = await electron.launch({
       args: ['.'],
       cwd: projectRoot,
@@ -32,7 +48,7 @@ test.describe('DSP graph, Equalizer and theme', () => {
 
       // Play a local track
       await window.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()
-      await window.getByTitle('Play Test Tone One').first().click()
+      await window.getByTitle('Play Long Tone').first().click()
       await window.waitForFunction(
         () => {
           const audio = document.getElementById('obsidian-audio') as HTMLAudioElement | null
@@ -137,14 +153,70 @@ test.describe('DSP graph, Equalizer and theme', () => {
         .poll(async () => await window.evaluate(() => Math.round((window.__obsidianAudio.getDspGraph()?.loudnessLow.gain.value ?? 0) * 100) / 100))
         .toBeGreaterThan(1)
 
+      // 6c) Hi-Res, DBFB, device profile, Pultec bass and PEQ apply live
+      await window.getByRole('switch', { name: 'Hi-Res Mode' }).click()
+      await expect.poll(async () => await window.evaluate(() => window.__obsidianAudio.getCurrentDspConfig()?.hiRes)).toBe(true)
+      await expect
+        .poll(async () => await window.evaluate(() => Math.round((window.__obsidianAudio.getDspGraph()?.hiResShelf.gain.value ?? 0) * 10) / 10))
+        .toBe(2.5)
+
+      await window.getByRole('switch', { name: 'Dynamic Bass (DBFB)' }).click()
+      await expect.poll(async () => await window.evaluate(() => window.__obsidianAudio.getCurrentDspConfig()?.dbfb.mode)).toBe('Normal')
+      await expect
+        .poll(async () => await window.evaluate(() => Math.round((window.__obsidianAudio.getDspGraph()?.dbfbShelf.gain.value ?? 0) * 10) / 10))
+        .toBe(3)
+
+      // Device profile: In-Ear Monitor with the default quality tier 0.6 → bass extension 0.81, treble 0.68
+      await window.getByRole('button', { name: 'In-Ear Monitor', exact: true }).click()
+      await expect.poll(async () => await window.evaluate(() => window.__obsidianAudio.getCurrentDspConfig()?.device.type)).toBe('Iem')
+      await expect
+        .poll(async () => await window.evaluate(() => Math.round((window.__obsidianAudio.getCurrentDspConfig()?.device.bassExtension ?? 0) * 100) / 100))
+        .toBe(0.81)
+      // Hi-Res shelf scales with the treble extension: 2.5 * 0.68 = 1.7
+      await expect
+        .poll(async () => await window.evaluate(() => Math.round((window.__obsidianAudio.getDspGraph()?.hiResShelf.gain.value ?? 0) * 10) / 10))
+        .toBe(1.7)
+      // DBFB gain scales with the bass extension: 3 * 0.81 = 2.43
+      await expect
+        .poll(async () => await window.evaluate(() => Math.round((window.__obsidianAudio.getDspGraph()?.dbfbShelf.gain.value ?? 0) * 100) / 100))
+        .toBe(2.43)
+
+      // Analog Bass with Pultec cut: enable Bass Boost → bassCut filter gets a negative gain
+      await window.getByRole('switch', { name: 'Bass Boost' }).click()
+      await expect.poll(async () => await window.evaluate(() => window.__obsidianAudio.getCurrentDspConfig()?.bass.enabled)).toBe(true)
+      await expect
+        .poll(async () => await window.evaluate(() => (window.__obsidianAudio.getDspGraph()?.bassCut.gain.value ?? 0) < -0.5))
+        .toBe(true)
+
+      // Parametric EQ: enable the PEQ card, enable band 1 and raise its gain to +6 dB
+      await window.getByRole('switch', { name: 'Parametric EQ (16 bands)' }).click()
+      await expect.poll(async () => await window.evaluate(() => window.__obsidianAudio.getCurrentDspConfig()?.peq.enabled)).toBe(true)
+      await window.getByRole('checkbox', { name: 'PEQ band 1 enabled' }).click()
+      await window.getByLabel('PEQ band 1 gain').fill('6')
+      await expect
+        .poll(async () =>
+          await window.evaluate(() => {
+            const c = window.__obsidianAudio.getCurrentDspConfig()
+            const g = window.__obsidianAudio.getDspGraph()
+            return { enabled: c?.peq.bands[0].enabled, gainDb: c?.peq.bands[0].gainDb, live: Math.round((g?.peqBands[0].gain.value ?? 0) * 10) / 10 }
+          })
+        )
+        .toEqual({ enabled: true, gainDb: 6, live: 6 })
+
       // 7) Audio is still playing and passing through the graph after all the changes
-      const playingState = (await window.evaluate(() => {
-        const s = window.__obsidianStores.player.getState()
-        return { isPlaying: s.isPlaying, positionMs: s.positionMs }
-      })) as { isPlaying: boolean; positionMs: number }
-      expect(playingState.isPlaying).toBe(true)
-      const rmsAfter = (await window.evaluate(() => window.__obsidianAudio.getDspRms())) as number
-      expect(rmsAfter).toBeGreaterThan(0.0005)
+      // (the 3-second fixtures auto-advance, so wait for the next track to start if a transition is in flight)
+      await expect
+        .poll(async () => await window.evaluate(() => window.__obsidianStores.player.getState().isPlaying), { timeout: 10_000 })
+        .toBe(true)
+      await window.waitForFunction(
+        () => {
+          const h = (window as unknown as { __obsidianAudio?: { getDspRms: () => number | null } }).__obsidianAudio
+          const rms = h?.getDspRms()
+          return typeof rms === 'number' && rms > 0.0005
+        },
+        undefined,
+        { timeout: 10_000 }
+      )
 
       // 8) Re-enabling bit-perfect neutralizes the EQ and effects
       await window.evaluate(() => window.__obsidianStores.app.getState().setSetting('bit_perfect_mode', true))
@@ -170,10 +242,14 @@ test.describe('DSP graph, Equalizer and theme', () => {
           cf: Math.round(g.cfLRGain.gain.value * 100) / 100,
           loudLow: Math.round(g.loudnessLow.gain.value * 100) / 100,
           tube: c?.tubeWarmth.enabled,
-          hdr: c?.hdrDynamics.enabled
+          hdr: c?.hdrDynamics.enabled,
+          hiRes: Math.round(g.hiResShelf.gain.value * 100) / 100,
+          dbfb: Math.round(g.dbfbShelf.gain.value * 100) / 100,
+          bassCut: Math.round(g.bassCut.gain.value * 100) / 100,
+          peq0: Math.round(g.peqBands[0].gain.value * 100) / 100
         }
-      })) as { surround: number; sLL: number; cf: number; loudLow: number; tube: boolean; hdr: boolean }
-      expect(neutral).toEqual({ surround: 1, sLL: 1, cf: 0, loudLow: 0, tube: false, hdr: false })
+      })) as { surround: number; sLL: number; cf: number; loudLow: number; tube: boolean; hdr: boolean; hiRes: number; dbfb: number; bassCut: number; peq0: number }
+      expect(neutral).toEqual({ surround: 1, sLL: 1, cf: 0, loudLow: 0, tube: false, hdr: false, hiRes: 0, dbfb: 0, bassCut: 0, peq0: 0 })
 
       // 9) Audio pipeline details modal from the full player
       await window.locator('footer').getByRole('button', { name: 'Open full player' }).click()

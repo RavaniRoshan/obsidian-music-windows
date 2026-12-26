@@ -4,6 +4,42 @@
  * Pure (no DOM) so it is unit-testable in Node.
  */
 import type { SettingsMap } from '@shared/settings'
+import {
+  DBFB_MODES,
+  DEVICE_PROFILES,
+  deviceExtensions,
+  HI_RES_HIGH_SHELF_DB,
+  LOUDNESS,
+  normalizeDbfbMode,
+  normalizeDeviceType,
+  normalizePeqBands,
+  PEQ_BAND_COUNT,
+  PEQ_DEFAULT_FREQUENCIES,
+  PULTEC_FREQUENCIES,
+  PULTEC_MAX_BOOST_DB,
+  PULTEC_MAX_CUT_DB,
+  defaultPeqBands,
+  type DbfbModeKey,
+  type PeqBand
+} from '@shared/dsp'
+
+export {
+  DBFB_MODES,
+  DEVICE_PROFILES,
+  deviceExtensions,
+  LOUDNESS,
+  PEQ_BAND_COUNT,
+  PEQ_DEFAULT_FREQUENCIES,
+  PULTEC_FREQUENCIES,
+  PULTEC_MAX_BOOST_DB,
+  PULTEC_MAX_CUT_DB,
+  HI_RES_HIGH_SHELF_DB,
+  normalizeDbfbMode,
+  normalizeDeviceType,
+  normalizePeqBands,
+  defaultPeqBands
+}
+export type { DbfbModeKey, PeqBand }
 
 export const EQ_BAND_FREQUENCIES = [25, 40, 63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 16000]
 export const EQ_BAND_LABELS = ['25', '40', '63', '100', '160', '250', '400', '630', '1k', '1.6k', '2.5k', '4k', '6.3k', '10k', '16k']
@@ -106,7 +142,11 @@ export interface DspConfig {
   bandGains: number[]
   preampDb: number
   masterDb: number
-  bass: { enabled: boolean; gainDb: number; frequencyHz: number }
+  bass: { enabled: boolean; gainDb: number; cutDb: number; frequencyHz: number }
+  dbfb: { mode: DbfbModeKey; gainDb: number }
+  hiRes: boolean
+  peq: { enabled: boolean; bands: PeqBand[] }
+  device: { type: string; qualityTier: number; bassExtension: number; trebleExtension: number }
   spatialDelayMs: number
   panning8d: { enabled: boolean; speedHz: number; depth: number }
   reverb: { enabled: boolean; preset: ReverbPresetKey; roomSize: number; damping: number; mix: number }
@@ -117,7 +157,7 @@ export interface DspConfig {
   surround: { mode: SurroundModeKey; width: number }
   tubeWarmth: { enabled: boolean; intensity: number }
   hdrDynamics: { enabled: boolean; mode: 'Pure' | 'Restoration' }
-  loudness: { enabled: boolean; amount: number }
+  loudness: { enabled: boolean; amount: number; referencePhon: number; lowDb: number; highDb: number }
 }
 
 /** Maps persisted settings (Android preference names) into the DSP graph configuration. */
@@ -127,16 +167,39 @@ export function dspConfigFromSettings(settings: SettingsMap): DspConfig {
   const rawGains = Array.isArray(settings.band_gains) ? settings.band_gains : []
   const bandGains = Array.from({ length: EQ_BAND_COUNT }, (_, i) => clamp(Number(rawGains[i] ?? 0), EQ_MIN_DB, EQ_MAX_DB))
 
+  const deviceType = String(settings.device_type ?? 'General')
+  const qualityTier = clamp(Number(settings.device_quality_tier ?? 0.6), 0, 1)
+  const ext = deviceExtensions(deviceType, qualityTier)
+  const device = { type: deviceType, qualityTier, bassExtension: ext.bass, trebleExtension: ext.treble }
+
   const analogBass = settings.analog_bass_enabled === true
   const mobileBass = settings.mobile_bass_enabled === true
   const bassEnabled = !bitPerfect && (analogBass || mobileBass)
   let bassGainDb = 0
+  let bassCutDb = 0
   if (bassEnabled) {
-    const drive = analogBass ? settings.analog_bass_drive : settings.mobile_bass_intensity
-    const amount = clamp(Number(drive ?? 0.5), 0, 1)
-    bassGainDb = 3 + amount * 9 // 3..12 dB low shelf
+    const drive = clamp(Number(analogBass ? settings.analog_bass_drive : settings.mobile_bass_intensity), 0, 1)
+    if (analogBass) {
+      // Pultec-style boost (0–8 dB) + harmonic drive (0–4 dB), scaled by the device bass extension
+      const pultecBoost = clamp(Number(settings.analog_bass_pultec_boost ?? 0.5), 0, 1)
+      const pultecCut = clamp(Number(settings.analog_bass_pultec_cut ?? 0.3), 0, 1)
+      bassGainDb = (pultecBoost * PULTEC_MAX_BOOST_DB + drive * 4) * ext.bass
+      bassCutDb = pultecCut * PULTEC_MAX_CUT_DB * ext.bass
+    } else {
+      bassGainDb = (3 + drive * 9) * ext.bass
+    }
   }
-  const bassFrequencyHz = analogBass ? [60, 80, 100, 140, 180, 220][clamp(Math.round(settings.analog_bass_pultec_freq ?? 2), 0, 5)] : 100
+  const pultecIndex = clamp(Math.round(Number(settings.analog_bass_pultec_freq ?? 2)), 0, PULTEC_FREQUENCIES.length - 1)
+  const bassFrequencyHz = analogBass ? PULTEC_FREQUENCIES[pultecIndex] : 100
+
+  const dbfbMode = normalizeDbfbMode(settings.dbfb_mode)
+  const dbfbGainDb = bitPerfect || dbfbMode === 'OFF' ? 0 : (DBFB_MODES.find((m) => m.key === dbfbMode)?.gainDb ?? 0) * ext.bass
+
+  const peqEnabled = !bitPerfect && settings.peq_enabled === true
+  const peq = {
+    enabled: peqEnabled,
+    bands: peqEnabled ? normalizePeqBands(settings.peq_bands) : defaultPeqBands()
+  }
 
   const spatialEnabled = !bitPerfect && settings.spatial_audio_enabled === true
   const pan8dEnabled = !bitPerfect && settings.audio_8d_enabled === true
@@ -160,7 +223,11 @@ export function dspConfigFromSettings(settings: SettingsMap): DspConfig {
     bandGains: bitPerfect ? new Array(EQ_BAND_COUNT).fill(0) : bandGains,
     preampDb,
     masterDb,
-    bass: { enabled: bassEnabled, gainDb: bassGainDb, frequencyHz: bassFrequencyHz },
+    bass: { enabled: bassEnabled, gainDb: bassGainDb, cutDb: bassCutDb, frequencyHz: bassFrequencyHz },
+    dbfb: { mode: dbfbMode, gainDb: dbfbGainDb },
+    hiRes: !bitPerfect && settings.hi_res_enabled === true,
+    peq,
+    device,
     spatialDelayMs: spatialEnabled ? 11 : 0,
     panning8d: {
       enabled: pan8dEnabled,
@@ -190,10 +257,19 @@ export function dspConfigFromSettings(settings: SettingsMap): DspConfig {
       enabled: !bitPerfect && settings.hdr_dynamics_enabled === true,
       mode: String(settings.hdr_mode ?? '').toLowerCase() === 'pure' ? 'Pure' : 'Restoration'
     },
-    loudness: {
-      enabled: !bitPerfect && settings.loudness_enabled === true,
-      amount: clamp(Number(settings.loudness_amount ?? 0.7), 0, 1)
-    }
+    loudness: (() => {
+      const enabled = !bitPerfect && settings.loudness_enabled === true
+      const amount = clamp(Number(settings.loudness_amount ?? 0.7), 0, 1)
+      const referencePhon = clamp(Number(settings.loudness_reference_phon ?? LOUDNESS.DEFAULT_REFERENCE_PHON), LOUDNESS.MIN_PHON, LOUDNESS.MAX_PHON)
+      const scale = ((referencePhon - LOUDNESS.MIN_PHON) / (LOUDNESS.MAX_PHON - LOUDNESS.MIN_PHON)) * amount
+      return {
+        enabled,
+        amount,
+        referencePhon,
+        lowDb: enabled ? scale * 8 * ext.bass : 0,
+        highDb: enabled ? scale * 4 * ext.treble : 0
+      }
+    })()
   }
 }
 

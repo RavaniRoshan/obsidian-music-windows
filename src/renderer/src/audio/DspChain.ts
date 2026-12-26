@@ -15,6 +15,8 @@ import type { PlayerEngine } from './PlayerEngine'
 import {
   EQ_BAND_FREQUENCIES,
   EQ_BAND_Q,
+  HI_RES_HIGH_SHELF_DB,
+  PEQ_BAND_COUNT,
   dbToGain,
   dspConfigFromSettings,
   generateExciterCurve,
@@ -22,6 +24,7 @@ import {
   generateTubeWarmthCurve,
   type DspConfig
 } from './dspPresets'
+import { PEQ_DEFAULT_FREQUENCIES } from '@shared/dsp'
 
 export interface DspGraph {
   context: AudioContext
@@ -29,6 +32,9 @@ export interface DspGraph {
   preamp: GainNode
   bands: BiquadFilterNode[]
   bass: BiquadFilterNode
+  bassCut: BiquadFilterNode
+  dbfbShelf: BiquadFilterNode
+  peqBands: BiquadFilterNode[]
   panner: StereoPannerNode
   splitter: ChannelSplitterNode
   merger: ChannelMergerNode
@@ -49,6 +55,7 @@ export interface DspGraph {
   crossfeedMerger: ChannelMergerNode
   loudnessLow: BiquadFilterNode
   loudnessHigh: BiquadFilterNode
+  hiResShelf: BiquadFilterNode
   dry: GainNode
   convolver: ConvolverNode
   wet: GainNode
@@ -97,6 +104,25 @@ function buildGraph(context: AudioContext): DspGraph {
   bass.frequency.value = 100
   bass.gain.value = 0
 
+  // Pultec-style cut (peaking) + DBFB low shelf + 16-band parametric EQ (all transparent at 0 dB)
+  const bassCut = context.createBiquadFilter()
+  bassCut.type = 'peaking'
+  bassCut.frequency.value = 75
+  bassCut.Q.value = 0.9
+  bassCut.gain.value = 0
+  const dbfbShelf = context.createBiquadFilter()
+  dbfbShelf.type = 'lowshelf'
+  dbfbShelf.frequency.value = 70
+  dbfbShelf.gain.value = 0
+  const peqBands = Array.from({ length: PEQ_BAND_COUNT }, (_, i) => {
+    const f = context.createBiquadFilter()
+    f.type = 'peaking'
+    f.frequency.value = PEQ_DEFAULT_FREQUENCIES[i] ?? 1000
+    f.Q.value = 1
+    f.gain.value = 0
+    return f
+  })
+
   const panner = context.createStereoPanner()
   panner.pan.value = 0
   const splitter = context.createChannelSplitter(2)
@@ -144,6 +170,10 @@ function buildGraph(context: AudioContext): DspGraph {
   loudnessHigh.type = 'highshelf'
   loudnessHigh.frequency.value = 8000
   loudnessHigh.gain.value = 0
+  const hiResShelf = context.createBiquadFilter()
+  hiResShelf.type = 'highshelf'
+  hiResShelf.frequency.value = 12_000
+  hiResShelf.gain.value = 0
 
   const dry = context.createGain()
   dry.gain.value = 1
@@ -181,11 +211,15 @@ function buildGraph(context: AudioContext): DspGraph {
   analyser.fftSize = 2048
   analyser.smoothingTimeConstant = 0.6
 
-  // preamp -> bands -> bass -> panner
+  // preamp -> bands -> bass -> bassCut -> dbfb -> PEQ -> panner
   preamp.connect(bands[0])
   for (let i = 0; i < bands.length - 1; i++) bands[i].connect(bands[i + 1])
   bands[bands.length - 1].connect(bass)
-  bass.connect(panner)
+  bass.connect(bassCut)
+  bassCut.connect(dbfbShelf)
+  dbfbShelf.connect(peqBands[0])
+  for (let i = 0; i < peqBands.length - 1; i++) peqBands[i].connect(peqBands[i + 1])
+  peqBands[peqBands.length - 1].connect(panner)
 
   // spatial Haas delay
   panner.connect(splitter)
@@ -217,11 +251,12 @@ function buildGraph(context: AudioContext): DspGraph {
   cfRLGain.connect(crossfeedMerger, 0, 0)
   cfRR.connect(crossfeedMerger, 0, 1)
 
-  // loudness -> dry/wet reverb
+  // loudness -> hi-res shelf -> dry/wet reverb
   crossfeedMerger.connect(loudnessLow)
   loudnessLow.connect(loudnessHigh)
-  loudnessHigh.connect(dry)
-  loudnessHigh.connect(convolver)
+  loudnessHigh.connect(hiResShelf)
+  hiResShelf.connect(dry)
+  hiResShelf.connect(convolver)
   convolver.connect(wet)
   dry.connect(mixBus)
   wet.connect(mixBus)
@@ -251,6 +286,9 @@ function buildGraph(context: AudioContext): DspGraph {
     preamp,
     bands,
     bass,
+    bassCut,
+    dbfbShelf,
+    peqBands,
     panner,
     splitter,
     merger,
@@ -271,6 +309,7 @@ function buildGraph(context: AudioContext): DspGraph {
     crossfeedMerger,
     loudnessLow,
     loudnessHigh,
+    hiResShelf,
     dry,
     convolver,
     wet,
@@ -373,9 +412,9 @@ function applyCrossfeed(g: DspGraph, cfg: DspConfig): void {
 
 function applyLoudness(g: DspGraph, cfg: DspConfig): void {
   const now = g.context.currentTime
-  const amount = cfg.loudness.enabled ? Math.min(1, Math.max(0, cfg.loudness.amount)) : 0
-  g.loudnessLow.gain.setTargetAtTime(amount * 6, now, 0.05)
-  g.loudnessHigh.gain.setTargetAtTime(amount * 3, now, 0.05)
+  g.loudnessLow.gain.setTargetAtTime(cfg.loudness.enabled ? cfg.loudness.lowDb : 0, now, 0.05)
+  g.loudnessHigh.gain.setTargetAtTime(cfg.loudness.enabled ? cfg.loudness.highDb : 0, now, 0.05)
+  g.hiResShelf.gain.setTargetAtTime(cfg.hiRes ? HI_RES_HIGH_SHELF_DB * cfg.device.trebleExtension : 0, now, 0.05)
 }
 
 function applyHdrDynamics(g: DspGraph, cfg: DspConfig): void {
@@ -418,6 +457,16 @@ export function applyDspSettings(settings: SettingsMap): DspConfig | null {
   })
   g.bass.frequency.setTargetAtTime(cfg.bass.frequencyHz, now, 0.03)
   g.bass.gain.setTargetAtTime(cfg.bass.enabled ? cfg.bass.gainDb : 0, now, 0.03)
+  g.bassCut.frequency.setTargetAtTime(Math.max(20, cfg.bass.frequencyHz * 0.75), now, 0.03)
+  g.bassCut.gain.setTargetAtTime(cfg.bass.enabled ? -cfg.bass.cutDb : 0, now, 0.03)
+  g.dbfbShelf.gain.setTargetAtTime(cfg.dbfb.gainDb, now, 0.03)
+  g.peqBands.forEach((filter, i) => {
+    const band = cfg.peq.bands[i]
+    if (!band) return
+    filter.frequency.setTargetAtTime(band.frequencyHz, now, 0.02)
+    filter.Q.setTargetAtTime(band.q, now, 0.02)
+    filter.gain.setTargetAtTime(cfg.peq.enabled && band.enabled ? band.gainDb : 0, now, 0.02)
+  })
   g.rightDelay.delayTime.setTargetAtTime(cfg.spatialDelayMs / 1000, now, 0.05)
   applyPanning(g, cfg)
   applySurround(g, cfg)

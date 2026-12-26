@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PEQ_BAND_COUNT,
+  PEQ_DEFAULT_FREQUENCIES,
+  defaultPeqBands,
+  normalizeDbfbMode,
+  normalizeDeviceType,
+  normalizePeqBands,
+  deviceExtensions,
+  DEVICE_PROFILES,
+  DBFB_MODES,
   BUILT_IN_EQ_PRESETS,
   EQ_BAND_COUNT,
   EQ_BAND_FREQUENCIES,
@@ -108,7 +117,9 @@ describe('dspConfigFromSettings', () => {
     expect(cfg.surround).toEqual({ mode: 'Front', width: 1.5 })
     expect(cfg.tubeWarmth).toEqual({ enabled: true, intensity: 0.9 })
     expect(cfg.hdrDynamics).toEqual({ enabled: true, mode: 'Pure' })
-    expect(cfg.loudness).toEqual({ enabled: true, amount: 0.5 })
+    expect(cfg.loudness).toMatchObject({ enabled: true, amount: 0.5, referencePhon: 80 })
+    expect(cfg.loudness.lowDb).toBeGreaterThan(0)
+    expect(cfg.loudness.highDb).toBeGreaterThan(0)
     expect(surroundWidthForMode('Traditional')).toBe(1.3)
     expect(surroundWidthForMode('Wide')).toBe(1.8)
     expect(surroundWidthForMode('off')).toBe(1)
@@ -162,8 +173,9 @@ describe('dspConfigFromSettings', () => {
   it('maps bass boost, spatial delay, exciter and skip silence', () => {
     const cfg = dspConfigFromSettings(settings({ bit_perfect_mode: false, analog_bass_enabled: true, analog_bass_drive: 1, analog_bass_pultec_freq: 0, spatial_audio_enabled: true, harmonic_exciter_enabled: true, harmonic_exciter_intensity: 0.8, skip_silence_enabled: true }))
     expect(cfg.bass.enabled).toBe(true)
-    expect(cfg.bass.gainDb).toBe(12)
-    expect(cfg.bass.frequencyHz).toBe(60)
+    // (pultec boost 0.5 * 8 dB) + (drive 1.0 * 4 dB) = 8 dB with the General device profile
+    expect(cfg.bass.gainDb).toBe(8)
+    expect(cfg.bass.frequencyHz).toBe(20) // PULTEC_FREQUENCIES[0] = 20 Hz
     expect(cfg.spatialDelayMs).toBe(11)
     expect(cfg.exciter).toEqual({ enabled: true, intensity: 0.8 })
     expect(cfg.skipSilence).toBe(true)
@@ -204,5 +216,95 @@ describe('generated DSP tables', () => {
     expect(hot[16]).toBeCloseTo(0, 6)
     expect(Array.from(hot).every((v) => Number.isFinite(v) && Math.abs(v) <= 1.0001)).toBe(true)
     for (let i = 1; i < hot.length; i++) expect(hot[i]).toBeGreaterThanOrEqual(hot[i - 1] - 1e-6)
+  })
+})
+
+describe('shared DSP extras (port of DigitalFilterEngine / DeviceType / DbfbMode)', () => {
+  it('builds and normalizes the 16-band PEQ with Android defaults and clamps', () => {
+    const defaults = defaultPeqBands()
+    expect(defaults.length).toBe(PEQ_BAND_COUNT)
+    expect(defaults.map((b) => b.frequencyHz)).toEqual(PEQ_DEFAULT_FREQUENCIES)
+    expect(defaults.every((b) => b.enabled === false && b.gainDb === 0 && b.q === 1)).toBe(true)
+
+    const normalized = normalizePeqBands([
+      { enabled: true, frequencyHz: 5, gainDb: 99, q: 100 },
+      { enabled: true, frequencyHz: 999999, gainDb: -99, q: 0 },
+      'garbage',
+      null
+    ])
+    expect(normalized.length).toBe(16)
+    expect(normalized[0]).toEqual({ enabled: true, frequencyHz: 20, gainDb: 15, q: 18 })
+    expect(normalized[1]).toEqual({ enabled: true, frequencyHz: 20000, gainDb: -15, q: 0.1 })
+    expect(normalized[2]).toEqual(defaults[2])
+    expect(normalized[3]).toEqual(defaults[3])
+    // non-array → defaults
+    expect(normalizePeqBands(null)).toEqual(defaults)
+  })
+
+  it('maps device profiles to bass/treble extension ranges', () => {
+    expect(deviceExtensions('General', 0)).toEqual({ bass: 1, treble: 1 })
+    expect(deviceExtensions('General', 1)).toEqual({ bass: 1, treble: 1 })
+    expect(deviceExtensions('Iem', 0)).toEqual({ bass: 0.6, treble: 0.35 })
+    expect(deviceExtensions('Iem', 1)).toEqual({ bass: 0.95, treble: 0.9 })
+    expect(deviceExtensions('CompactSpeaker', 0)).toEqual({ bass: 0.2, treble: 0.5 })
+    expect(deviceExtensions('HomeSpeaker', 1)).toEqual({ bass: 1, treble: 0.95 })
+    expect(deviceExtensions('OnEar', 0.5)).toEqual({ bass: 0.55, treble: 0.575 })
+    expect(deviceExtensions('OverEar', 0.5)).toEqual({ bass: 0.7, treble: 0.675 })
+    expect(deviceExtensions('bogus', 0.5)).toEqual({ bass: 1, treble: 1 })
+    expect(normalizeDeviceType('iem')).toBe('Iem')
+    expect(normalizeDeviceType(null)).toBe('General')
+    expect(DEVICE_PROFILES.map((d) => d.key)).toEqual(['General', 'Iem', 'OnEar', 'OverEar', 'CompactSpeaker', 'HomeSpeaker'])
+  })
+
+  it('normalizes DBFB modes', () => {
+    expect(normalizeDbfbMode('normal')).toBe('Normal')
+    expect(normalizeDbfbMode('HIGH')).toBe('High')
+    expect(normalizeDbfbMode('off')).toBe('OFF')
+    expect(normalizeDbfbMode(null)).toBe('OFF')
+    expect(DBFB_MODES.map((m) => m.gainDb)).toEqual([0, 3, 6])
+  })
+
+  it('applies PEQ, DBFB, Hi-Res, Pultec cut and device scaling to the DSP config', () => {
+    const peq = defaultPeqBands()
+    peq[0] = { enabled: true, frequencyHz: 80, gainDb: 6, q: 4 }
+    peq[1] = { enabled: false, frequencyHz: 200, gainDb: 9, q: 2 }
+    const cfg = dspConfigFromSettings(
+      settings({
+        bit_perfect_mode: false,
+        peq_enabled: true,
+        peq_bands: peq,
+        dbfb_mode: 'High',
+        hi_res_enabled: true,
+        device_type: 'Iem',
+        device_quality_tier: 0,
+        analog_bass_enabled: true,
+        analog_bass_pultec_boost: 1,
+        analog_bass_pultec_cut: 1,
+        analog_bass_drive: 0,
+        analog_bass_pultec_freq: 3,
+        loudness_enabled: true,
+        loudness_amount: 1,
+        loudness_reference_phon: 90
+      })
+    )
+    expect(cfg.peq.enabled).toBe(true)
+    expect(cfg.peq.bands[0]).toEqual({ enabled: true, frequencyHz: 80, gainDb: 6, q: 4 })
+    expect(cfg.peq.bands[1].enabled).toBe(false)
+    expect(cfg.dbfb).toEqual({ mode: 'High', gainDb: 6 * 0.6 }) // Iem budget bass extension = 0.6
+    expect(cfg.hiRes).toBe(true)
+    expect(cfg.device).toMatchObject({ type: 'Iem', bassExtension: 0.6, trebleExtension: 0.35 })
+    expect(cfg.bass.gainDb).toBeCloseTo(8 * 0.6) // pultec boost 1.0 * 8 dB, drive 0
+    expect(cfg.bass.cutDb).toBeCloseTo(4 * 0.6) // pultec cut 1.0 * 4 dB
+    expect(cfg.bass.frequencyHz).toBe(100) // PULTEC_FREQUENCIES[3]
+    // loudness: ((90-20)/(90-20)) * 1 = 1 → low 8 * bassExt, high 4 * trebleExt
+    expect(cfg.loudness.lowDb).toBeCloseTo(8 * 0.6)
+    expect(cfg.loudness.highDb).toBeCloseTo(4 * 0.35)
+    expect(cfg.loudness.referencePhon).toBe(90)
+
+    const off = dspConfigFromSettings(settings({ bit_perfect_mode: false, peq_enabled: false, dbfb_mode: 'OFF', hi_res_enabled: false }))
+    expect(off.peq.enabled).toBe(false)
+    expect(off.peq.bands.every((b) => !b.enabled)).toBe(true)
+    expect(off.dbfb).toEqual({ mode: 'OFF', gainDb: 0 })
+    expect(off.hiRes).toBe(false)
   })
 })

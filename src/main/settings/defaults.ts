@@ -1,4 +1,5 @@
 import { EQ_BAND_COUNT, type SettingsMap } from '../../shared/settings'
+import { defaultPeqBands, normalizePeqBands } from '../../shared/dsp'
 
 
 export const DEFAULT_SETTINGS: SettingsMap = {
@@ -77,6 +78,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   harmonic_exciter_enabled: false,
   harmonic_exciter_intensity: 0.5,
   auto_device_profile: true,
+  device_type: 'General',
   device_quality_tier: 0.6,
   crossfeed_enabled: false,
   crossfeed_strength: 0.5,
@@ -85,6 +87,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   loudness_amount: 0.7,
   loudness_reference_phon: 80,
   peq_enabled: false,
+  peq_bands: defaultPeqBands(),
   precise_gain_staging: true,
   pre_gain: 0,
   post_gain: 0,
@@ -116,6 +119,7 @@ export function normalizeSettings(raw: Record<string, unknown>): SettingsMap {
   if (Array.isArray(merged.band_gains) && merged.band_gains.length !== EQ_BAND_COUNT) {
     merged.band_gains = new Array(EQ_BAND_COUNT).fill(0)
   }
+  merged.peq_bands = normalizePeqBands(merged.peq_bands)
   const theme = merged.appearance_theme_mode
   if (theme !== 'dark' && theme !== 'light' && theme !== 'system') merged.appearance_theme_mode = 'dark'
   return merged as unknown as SettingsMap

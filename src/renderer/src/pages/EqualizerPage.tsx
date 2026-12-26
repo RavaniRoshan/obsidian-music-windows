@@ -6,19 +6,25 @@ import { classNames } from '../lib/format';
 import { Modal } from '../components/ui';
 import {
   BUILT_IN_EQ_PRESETS,
+  DBFB_MODES,
   EQ_BAND_COUNT,
   EQ_BAND_FREQUENCIES,
   EQ_BAND_LABELS,
   EQ_MAX_DB,
   EQ_MIN_DB,
+  PEQ_BAND_COUNT,
+  PULTEC_FREQUENCIES,
   REVERB_PRESET_ORDER,
   REVERB_PRESETS,
   SPATIAL8D,
   SURROUND_MODES,
+  defaultPeqBands,
   normalizeSurroundMode,
   type EqPreset,
+  type PeqBand,
   type ReverbPresetKey
 } from '../audio/dspPresets';
+import { DEVICE_PROFILES, normalizePeqBands } from '@shared/dsp';
 
 function ToggleRow({
   title,
@@ -330,7 +336,29 @@ export function EqualizerPage() {
         </div>
         <ToggleRow title="Bass Boost" subtitle="Low-shelf boost mapped from the Analog Bass drive." checked={settings.analog_bass_enabled} disabled={effectsDisabled} onChange={(v) => apply('analog_bass_enabled', v)} />
         {settings.analog_bass_enabled && !effectsDisabled ? (
-          <SliderRow label="Bass intensity" value={settings.analog_bass_drive} min={0} max={1} step={0.01} onChange={(v) => apply('analog_bass_drive', v)} format={(v) => `${Math.round(v * 100)}%`} />
+          <>
+            <SliderRow label="Bass drive (harmonics)" value={settings.analog_bass_drive} min={0} max={1} step={0.01} onChange={(v) => apply('analog_bass_drive', v)} format={(v) => `${Math.round(v * 100)}%`} />
+            <SliderRow label="Pultec boost" value={settings.analog_bass_pultec_boost} min={0} max={1} step={0.01} onChange={(v) => apply('analog_bass_pultec_boost', v)} format={(v) => `+${(v * 8).toFixed(1)} dB`} />
+            <SliderRow label="Pultec cut" value={settings.analog_bass_pultec_cut} min={0} max={1} step={0.01} onChange={(v) => apply('analog_bass_pultec_cut', v)} format={(v) => `-${(v * 4).toFixed(1)} dB`} />
+            <div className="flex items-center gap-3 px-4 py-2">
+              <span className="w-[150px] shrink-0 text-[12.5px] text-[var(--text-secondary)]">Pultec center frequency</span>
+              <div className="flex flex-wrap gap-2">
+                {PULTEC_FREQUENCIES.map((freq, idx) => (
+                  <button
+                    key={freq}
+                    type="button"
+                    onClick={() => apply('analog_bass_pultec_freq', idx)}
+                    className={classNames(
+                      'rounded-full px-3 py-1 text-[12px] font-semibold transition-colors',
+                      Math.round(Number(settings.analog_bass_pultec_freq ?? 2)) === idx ? 'bg-[var(--accent)] text-black' : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/10'
+                    )}
+                  >
+                    {freq} Hz
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
         ) : null}
 
         <ToggleRow title="8D Audio" subtitle="Rotates the stereo field around your head." checked={settings.audio_8d_enabled} disabled={effectsDisabled} onChange={(v) => apply('audio_8d_enabled', v)} />
@@ -398,6 +426,28 @@ export function EqualizerPage() {
         {settings.harmonic_exciter_enabled && !effectsDisabled ? (
           <SliderRow label="Exciter intensity" value={settings.harmonic_exciter_intensity} min={0} max={1} step={0.01} onChange={(v) => apply('harmonic_exciter_intensity', v)} format={(v) => `${Math.round(v * 100)}%`} />
         ) : null}
+        <ToggleRow title="Dynamic Bass (DBFB)" subtitle="Adds low-end impact on top of the bass boost." checked={settings.dbfb_mode !== 'OFF'} disabled={effectsDisabled} onChange={(v) => apply('dbfb_mode', v ? 'Normal' : 'OFF')} />
+        {settings.dbfb_mode !== 'OFF' && !effectsDisabled ? (
+          <div className="flex items-center gap-3 px-4 py-2">
+            <span className="w-[150px] shrink-0 text-[12.5px] text-[var(--text-secondary)]">DBFB mode</span>
+            <div className="flex flex-wrap gap-2">
+              {DBFB_MODES.filter((m) => m.key !== 'OFF').map((mode) => (
+                <button
+                  key={mode.key}
+                  type="button"
+                  onClick={() => apply('dbfb_mode', mode.key)}
+                  className={classNames(
+                    'rounded-full px-3 py-1 text-[12px] font-semibold transition-colors',
+                    String(settings.dbfb_mode) === mode.key ? 'bg-[var(--accent)] text-black' : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/10'
+                  )}
+                >
+                  {mode.label} (+{mode.gainDb} dB)
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <ToggleRow title="Hi-Res Mode" subtitle="Adds air above 12 kHz for high-frequency detail." checked={settings.hi_res_enabled} disabled={effectsDisabled} onChange={(v) => apply('hi_res_enabled', v)} />
         <ToggleRow title="Tube Warmth" subtitle="Asymmetric soft saturation that adds even harmonics." checked={settings.tube_warmth_enabled} disabled={effectsDisabled} onChange={(v) => apply('tube_warmth_enabled', v)} />
         {settings.tube_warmth_enabled && !effectsDisabled ? (
           <SliderRow label="Tube warmth intensity" value={settings.tube_warmth_intensity} min={0} max={1} step={0.01} onChange={(v) => apply('tube_warmth_intensity', v)} format={(v) => `${Math.round(v * 100)}%`} />
@@ -423,9 +473,126 @@ export function EqualizerPage() {
         ) : null}
         <ToggleRow title="Loudness contour" subtitle="Adds bass and treble compensation at low volumes." checked={settings.loudness_enabled} disabled={effectsDisabled} onChange={(v) => apply('loudness_enabled', v)} />
         {settings.loudness_enabled && !effectsDisabled ? (
-          <SliderRow label="Compensation amount" value={settings.loudness_amount} min={0} max={1} step={0.01} onChange={(v) => apply('loudness_amount', v)} format={(v) => `${Math.round(v * 100)}%`} />
+          <>
+            <SliderRow label="Compensation amount" value={settings.loudness_amount} min={0} max={1} step={0.01} onChange={(v) => apply('loudness_amount', v)} format={(v) => `${Math.round(v * 100)}%`} />
+            <SliderRow label="Reference loudness" value={settings.loudness_reference_phon} min={20} max={90} step={1} onChange={(v) => apply('loudness_reference_phon', v)} format={(v) => `${v} phon`} />
+          </>
         ) : null}
         <ToggleRow title="Skip Silence" subtitle="Jumps over silent stretches while playing." checked={settings.skip_silence_enabled} disabled={effectsDisabled} onChange={(v) => apply('skip_silence_enabled', v)} />
+      </section>
+
+      {/* Output & device profile */}
+      <section className="card overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-[var(--border)] bg-white/[0.02] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <SlidersHorizontal size={13} /> Output &amp; device profile
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+          <span className="w-[150px] text-[12.5px] text-[var(--text-secondary)]">Output type</span>
+          {DEVICE_PROFILES.map((dev) => (
+            <button
+              key={dev.key}
+              type="button"
+              disabled={effectsDisabled}
+              onClick={() => apply('device_type', dev.key)}
+              className={classNames(
+                'rounded-full px-3 py-1 text-[12px] font-semibold transition-colors disabled:opacity-40',
+                String(settings.device_type ?? 'General') === dev.key ? 'bg-[var(--accent)] text-black' : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/10 hover:text-white'
+              )}
+            >
+              {dev.label}
+            </button>
+          ))}
+        </div>
+        <SliderRow label="Driver quality tier" value={settings.device_quality_tier} min={0} max={1} step={0.01} onChange={(v) => apply('device_quality_tier', v)} format={(v) => (v < 0.34 ? 'Budget' : v < 0.67 ? 'Mid' : 'Flagship')} disabled={effectsDisabled} />
+        <div className="px-4 py-2.5 text-[11.5px] text-[var(--text-muted)]">Scales the bass / treble extension of the device-aware effects (bass boost, DBFB, loudness contour, Hi-Res mode).</div>
+      </section>
+
+      {/* Parametric EQ */}
+      <section className="card overflow-hidden">
+        <ToggleRow title="Parametric EQ (16 bands)" subtitle="Surgical peaking filters with per-band frequency, gain (±15 dB) and Q (0.1–18)." checked={settings.peq_enabled} disabled={effectsDisabled} onChange={(v) => apply('peq_enabled', v)} />
+        {settings.peq_enabled && !effectsDisabled ? (
+          <div className="flex flex-col gap-1.5 px-4 py-3">
+            <div className="mb-1 flex items-center justify-between">
+              <span className="text-[11.5px] text-[var(--text-muted)]">Enable a band and adjust frequency, gain and Q.</span>
+              <button
+                type="button"
+                onClick={() => apply('peq_bands', defaultPeqBands())}
+                className="text-[12px] font-medium text-[var(--accent)] hover:underline"
+              >
+                Reset all
+              </button>
+            </div>
+            {(settings.peq_bands && settings.peq_bands.length === PEQ_BAND_COUNT ? settings.peq_bands : defaultPeqBands()).map((band: PeqBand, index: number) => (
+              <div key={index} className="flex items-center gap-2">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={band.enabled}
+                  aria-label={`PEQ band ${index + 1} enabled`}
+                  onClick={() => {
+                    const next = normalizePeqBands(settings.peq_bands)
+                    next[index] = { ...next[index], enabled: !next[index].enabled }
+                    apply('peq_bands', next)
+                  }}
+                  className={classNames(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[10px] font-bold transition-colors',
+                    band.enabled ? 'border-[var(--accent)] bg-[var(--accent)] text-black' : 'border-white/15 text-transparent'
+                  )}
+                >
+                  ✓
+                </button>
+                <span className="w-5 shrink-0 text-[10.5px] text-[var(--text-muted)]">{index + 1}</span>
+                <input
+                  type="number"
+                  aria-label={`PEQ band ${index + 1} frequency (Hz)`}
+                  value={Math.round(band.frequencyHz)}
+                  min={20}
+                  max={20000}
+                  step={1}
+                  onChange={(e) => {
+                    const next = normalizePeqBands(settings.peq_bands)
+                    next[index] = { ...next[index], frequencyHz: Number(e.target.value) || next[index].frequencyHz }
+                    apply('peq_bands', next)
+                  }}
+                  className="w-[76px] shrink-0 rounded-lg border border-[var(--border-alt)] bg-black/40 px-2 py-1 text-[11.5px] outline-none focus:border-[var(--accent)]/60"
+                />
+                <span className="w-[26px] shrink-0 text-[10.5px] text-[var(--text-muted)]">Hz</span>
+                <input
+                  type="range"
+                  aria-label={`PEQ band ${index + 1} gain`}
+                  min={-15}
+                  max={15}
+                  step={0.5}
+                  value={band.gainDb}
+                  onChange={(e) => {
+                    const next = normalizePeqBands(settings.peq_bands)
+                    next[index] = { ...next[index], gainDb: Number(e.target.value) }
+                    apply('peq_bands', next)
+                  }}
+                  className="obsidian-range flex-1"
+                  style={{ background: `linear-gradient(to right, var(--accent) ${((band.gainDb + 15) / 30) * 100}%, rgba(255,255,255,0.14) ${((band.gainDb + 15) / 30) * 100}%)` }}
+                />
+                <span className="w-[52px] shrink-0 text-right text-[11px] tabular-nums text-[var(--text-secondary)]">{band.gainDb > 0 ? '+' : ''}{band.gainDb.toFixed(1)} dB</span>
+                <input
+                  type="range"
+                  aria-label={`PEQ band ${index + 1} Q`}
+                  min={0.1}
+                  max={18}
+                  step={0.1}
+                  value={band.q}
+                  onChange={(e) => {
+                    const next = normalizePeqBands(settings.peq_bands)
+                    next[index] = { ...next[index], q: Number(e.target.value) }
+                    apply('peq_bands', next)
+                  }}
+                  className="obsidian-range w-[72px] shrink-0"
+                  style={{ background: `linear-gradient(to right, var(--accent) ${((band.q - 0.1) / 17.9) * 100}%, rgba(255,255,255,0.14) ${((band.q - 0.1) / 17.9) * 100}%)` }}
+                />
+                <span className="w-[34px] shrink-0 text-right text-[11px] tabular-nums text-[var(--text-secondary)]">Q {band.q.toFixed(1)}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       {/* Gain */}

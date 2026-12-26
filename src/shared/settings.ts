@@ -1,4 +1,5 @@
 import type { AudioQuality, DownloadQuality } from './types'
+import type { PeqBand } from './dsp'
 
 /**
  * Every setting the app persists. Keys intentionally mirror the Android app's
@@ -87,6 +88,7 @@ export interface SettingsMap {
   harmonic_exciter_enabled: boolean
   harmonic_exciter_intensity: number
   auto_device_profile: boolean
+  device_type: string
   device_quality_tier: number
   crossfeed_enabled: boolean
   crossfeed_strength: number
@@ -95,6 +97,7 @@ export interface SettingsMap {
   loudness_amount: number
   loudness_reference_phon: number
   peq_enabled: boolean
+  peq_bands: PeqBand[]
   precise_gain_staging: boolean
   pre_gain: number
   post_gain: number
