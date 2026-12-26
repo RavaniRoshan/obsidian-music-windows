@@ -1,0 +1,49 @@
+appId: com.varun.obsidian.windows
+electronDist: node_modules/electron/dist
+productName: Obsidian Music
+copyright: GPL-3.0-only · personal port of Varun7009/Obsidian-Music
+directories:
+  output: dist
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!scratch/*'
+  - '!tests/*'
+  - '!docs/*'
+  - '!scripts/*'
+  - '!tools/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!vitest.config.{js,ts,mjs,cjs}'
+  - '!playwright.config.{js,ts,mjs,cjs}'
+  - '!eslint.config.{js,mjs,cjs}'
+  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml,package-lock.json}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!test-results/*'
+  - '!playwright-report/*'
+asarUnpack:
+  - node_modules/ffmpeg-static/**
+extraResources:
+  - from: tools/yt-dlp.exe
+    to: bin/yt-dlp.exe
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: ObsidianMusic-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Obsidian Music
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: ObsidianMusic-${version}-portable.${ext}
