@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Obsidian Music for Windows — local lossless, YouTube Music, synced lyrics and DSP</title>
+    <title>Obsidian Music for Windows | Free Desktop Music Player</title>
     <meta
       name="description"
-      content="Obsidian Music for Windows is a free, open-source desktop music player: local library, YouTube Music (signed in or anonymous), Addon / Native Lossless (Monochrome) / JioSaavn sources, Dolby Atmos, HLS/DASH, 16 synced-lyrics providers, downloads with tags, 15-band EQ + 16-band PEQ, AutoMix, Spotify Canvas, Discovery reel and native Windows integration."
+      content="Play your local library and discover music on YouTube. Follow synced lyrics, tune playback with the built-in equalizer, and listen offline. Free and open source for Windows 10 and 11."
     />
     <meta name="theme-color" content="#0f0d13" />
     <meta property="og:type" content="website" />
@@ -15,18 +15,25 @@
       property="og:description"
       content="Your YouTube Music library, local lossless files, synced lyrics and a full DSP chain — in a native Windows app. Free, open source (GPL-3.0)."
     />
-    <meta property="og:image" content="assets/screenshots/player.png" />
-    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <meta property="og:url" content="https://ravaniroshan.github.io/obsidian-music-windows/" />
+    <meta property="og:image" content="https://ravaniroshan.github.io/obsidian-music-windows/assets/marketing/social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Obsidian Music for Windows with the full player and synced lyrics" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://ravaniroshan.github.io/obsidian-music-windows/" />
+    <link rel="icon" type="image/png" href="assets/marketing/mark.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#top">Skip to content</a>
     <div class="plus-grid" aria-hidden="true"></div>
 
     <header class="nav">
       <div class="nav-inner">
         <a class="brand" href="#top" aria-label="Obsidian Music for Windows">
           <span class="brand-mark">
-            <img src="assets/logo.png" alt="" width="30" height="30" />
+            <img src="assets/marketing/mark.png" alt="" width="30" height="30" />
           </span>
           <span class="brand-name">Obsidian Music</span>
         </a>
@@ -40,158 +47,157 @@
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
         <a class="nav-cta" href="#download">Download v3.7.1</a>
-        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
       </div>
     </header>
 
-    <main id="top">
-      <!-- ── Hero ─────────────────────────────────────────────────────── -->
-      <section class="hero">
-        <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
-        <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+    <main id="top" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true"></div>
         <div class="hero-inner">
-          <div class="eyebrow-row">
-            <span class="badge badge-accent">v3.7.1</span>
-            <span class="badge">Windows 10 / 11 · x64</span>
-            <span class="badge">GPL-3.0 · open source</span>
-            <span class="badge">Sign-in optional</span>
+          <div class="hero-copy">
+            <p class="hero-platform">Obsidian Music for Windows</p>
+            <h1 class="hero-title" id="hero-title">Listen on<br />your terms.</h1>
+            <p class="hero-sub">Play your local collection and discover music on YouTube. Follow lyrics as they play, and fine-tune the sound to suit you.</p>
+            <div class="hero-cta">
+              <a class="btn btn-primary btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-x64.exe">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M2 4.5 11 3v8H2zm10-1.7 10-1.6V11H12zM2 12h9v8l-9-1.5zm10 0h10v9.8l-10-1.6z"/></svg>
+                Download for Windows
+              </a>
+              <a class="btn btn-text" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-portable.exe">Portable version</a>
+            </div>
+            <p class="hero-meta">Windows 10 / 11 x64 <span></span> Free and open source</p>
           </div>
-          <h1 class="hero-title">Obsidian Music<span class="hero-title-line">for Windows.</span></h1>
-          <p class="hero-sub">
-            Your local library, YouTube Music, lossless Addon / Native Lossless (Monochrome) / JioSaavn sources,
-            Dolby Atmos, HLS &amp; DASH, 16 synced-lyrics providers, downloads with tags and a full DSP chain —
-            in one native Windows app.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn-primary btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-x64.exe">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1Zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1Z"/></svg>
-              Download installer
-            </a>
-            <a class="btn btn-outline btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-portable.exe">Portable exe</a>
-            <a class="btn btn-text btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">Source on GitHub →</a>
-          </div>
-          <p class="hero-meta">Free &amp; open source · No account required · No telemetry · Installer 188.8 MB · Portable 169.1 MB</p>
 
-          <div class="hero-shot">
-            <span class="corner-dot corner-tl" aria-hidden="true"></span>
-            <span class="corner-dot corner-tr" aria-hidden="true"></span>
-            <span class="corner-dot corner-bl" aria-hidden="true"></span>
-            <span class="corner-dot corner-br" aria-hidden="true"></span>
-            <img src="assets/screenshots/player.png" alt="Obsidian Music full-screen player with word-synced lyrics" width="1603" height="1028" decoding="async" />
-          </div>
-          <a class="scroll-hint" href="#features">Scroll down <span aria-hidden="true">↓</span></a>
+          <figure class="hero-preview">
+            <a class="hero-shot screenshot-link" href="assets/screenshots/player.png" aria-label="Enlarge full player screenshot">
+              <img src="assets/screenshots/player.png" srcset="assets/screenshots/player-800.webp 800w, assets/screenshots/player-1603.webp 1603w"
+                sizes="(max-width: 850px) 94vw, 55vw" alt="Obsidian Music full player with synced lyrics"
+                width="1603" height="1028" fetchpriority="high" />
+            </a>
+            <figcaption class="preview-caption">
+              <span class="preview-title"><span aria-hidden="true"></span> <span id="preview-name" aria-live="polite">Full player</span></span>
+              <div class="preview-controls" role="group" aria-label="Choose a product screenshot" hidden>
+                <button type="button" data-preview="player" aria-pressed="true">Player</button>
+                <button type="button" data-preview="discover" aria-pressed="false">Discover</button>
+                <button type="button" data-preview="equalizer" aria-pressed="false">Equalizer</button>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="hero-bottom">
+          <a href="#features">Explore the features <span aria-hidden="true">↓</span></a>
+          <a href="#releases">Current release <strong>v3.7.1</strong></a>
         </div>
       </section>
 
       <!-- ── 01 Features ─────────────────────────────────────────────── -->
       <section id="features" class="section">
         <div class="section-inner">
-          <div class="section-label"><span>01</span> Capabilities</div>
-          <h2 class="section-title">Everything the Android app does, rebuilt for the desktop.</h2>
+          <div class="section-label">Capabilities</div>
+          <h2 class="section-title">From your library to your next favorite.</h2>
           <p class="section-lead">
-            Obsidian Music for Windows is a desktop port of the open-source Android app
-            <a href="https://github.com/Varun7009/Obsidian-Music" target="_blank" rel="noreferrer">Varun7009/Obsidian-Music</a> v3.5.4,
-            with Windows-native integration and additional features.
+            Listen to your own files or search YouTube Music. Organize your collection, follow synced lyrics, and shape playback with the built-in equalizer.
           </p>
 
           <div class="feature-grid">
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
+              </div>
+              <h3>Local files and offline playback</h3>
+              <p>Add folders of FLAC, MP3, M4A, Opus and more. Download individual tracks or playlists with their artwork and tags.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v11a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 17.5v-11Zm3-.5a.5.5 0 0 0-.5.5V15l4.5-2.5L15.5 15V6.5A.5.5 0 0 0 15 6H7Z"/></svg>
               </div>
-              <h3>YouTube Music, signed in or anonymous</h3>
-              <p>Search songs, videos, albums, artists and playlists; browse Home shelves, artist pages, albums and playlists; view YouTube Music lyrics. Works without an account, or sign in with Google once to get your personal Home, Liked Songs and all your playlists.</p>
+              <h3>YouTube Music</h3>
+              <p>Search songs, artists, albums and playlists without an account. Sign in to sync your YouTube Music library and get a personal Home feed.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 4v2h10V8H7Zm0 4v2h10v-2H7Zm0 4v2h6v-2H7Z"/></svg>
+              </div>
+              <h3>Word-synced lyrics</h3>
+              <p>Follow lyrics in time with the track. Choose from four layouts, translate lyrics, or use an LRC file from your local collection.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 14a8 8 0 0 1 16 0h-2a6 6 0 0 0-12 0H4Zm-1 3h18v2H3v-2Z"/></svg>
+              </div>
+              <h3>Equalizer and effects</h3>
+              <p>Tune playback with a 15-band equalizer and 16-band parametric EQ. Add crossfeed, reverb or bass shaping, or bypass the DSP chain.</p>
             </article>
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>
               </div>
-              <h3>Four source types, quality-ranked</h3>
-              <p>Addon servers (REST manifest, OpenSubsonic, Jellyfin) → Native Lossless (Monochrome) → JioSaavn → YouTube Music. Lossless / Hi-Res FLAC when available, automatic fallback and track matching.</p>
+              <h3>Lossless sources</h3>
+              <p>Connect OpenSubsonic, Jellyfin or another compatible add-on. Obsidian matches tracks across enabled sources and plays lossless FLAC when available.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 12a7 7 0 0 1 14 0 7 7 0 0 1-14 0Zm7-5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+              </div>
+              <h3>AutoMix and crossfade</h3>
+              <p>Set how tracks blend, shuffle without repeats in a cycle, adjust playback speed, or stop listening on a sleep timer.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 7a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z"/></svg>
+              </div>
+              <h3>Playlists and imports</h3>
+              <p>Import playlists from YouTube, Spotify, local folders or an Obsidian Music backup. Make playlists of your own and give them custom covers.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+              </div>
+              <h3>Discover and Reel</h3>
+              <p>Find recommendations based on what you play. In Reel view, jump to a track’s best part and export a story card.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 5h18v12H3V5Zm2 2v8h14V7H5Zm3 1h8v2H8V8Zm0 4h5v2H8v-2Zm-3 7h14v2H5v-2Z"/></svg>
+              </div>
+              <h3>Windows controls</h3>
+              <p>Use keyboard media keys, the tray or taskbar controls to manage playback while another app is in focus.</p>
             </article>
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 10h11a4 4 0 1 1 0 8H7a1 1 0 1 1 0-2h7a2 2 0 1 0 0-4H3a1 1 0 1 1 0-2Zm14-5h4v2h-4V5Zm0 3h4v2h-4V8Z"/></svg>
               </div>
               <h3>Dolby Atmos audio</h3>
-              <p>E-AC-3 / AC-3 / AC-4 &quot;Dolby Atmos&quot; streams from sources that offer them are decoded through a local ffmpeg transcode path, so they actually play on Windows.</p>
+              <p>Play compatible Dolby Atmos streams from sources that offer them. Obsidian decodes these streams locally for playback.</p>
             </article>
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5Zm3 3v2h2V8H7Zm0 4v2h2v-2H7Zm0 4v2h2v-2H7Zm8-8-5 5 5 5V8Z"/></svg>
               </div>
-              <h3>HLS &amp; DASH playback</h3>
-              <p>Addon sources that return HLS (.m3u8) or DASH (.mpd) manifests are decoded through the same ffmpeg transcode proxy instead of being skipped.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 4v2h10V8H7Zm0 4v2h10v-2H7Zm0 4v2h6v-2H7Z"/></svg>
-              </div>
-              <h3>Synced lyrics, word by word</h3>
-              <p>16 providers (lrc.red, BiniLyrics, BetterLyrics, PaxSenix, LyricsPlus, Unison, YouTube captions, YouTube Music, KuGou, LRCLIB, Musixmatch, Genius and more) with LRC / enhanced LRC / TTML / karaoke parsing, ISRC matching, 133-language translation and sidecar <code>.lrc</code> support. Four visual styles.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 14a8 8 0 0 1 16 0h-2a6 6 0 0 0-12 0H4Zm-1 3h18v2H3v-2Z"/></svg>
-              </div>
-              <h3>DSP: 15-band EQ + 16-band PEQ</h3>
-              <p>15-band equalizer with 8 presets and custom presets, 16-band parametric EQ, Pultec-style bass boost/cut, DBFB, device/earbud profiles, 8D audio, 6 stereo reverbs, spatial audio, crossfeed, Surround+, tube warmth, harmonic exciter, HDR dynamics, loudness contour, Hi-Res mode, Bluetooth SBC conditioning and bit-perfect bypass.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
-              </div>
-              <h3>Local library + downloads</h3>
-              <p>Scan folders of mp3, m4a, flac, ogg, opus, wav, aac and webm with artwork and tags. Download tracks or whole playlists with embedded title/artist/album/cover (FLAC, MP3, M4A, Opus) and play them offline from disk.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 7a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h8a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z"/></svg>
-              </div>
-              <h3>Playlists, Liked Songs, favorite artists</h3>
-              <p>Create, rename and sort playlists, pick custom covers, keep Liked Songs, download folders and a favorite artists collection. Import from YouTube links, Spotify links (multiple at once), local folders, drag &amp; drop, or an Android-compatible JSON backup.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 12a7 7 0 0 1 14 0 7 7 0 0 1-14 0Zm7-5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
-              </div>
-              <h3>AutoMix, crossfade, sleep timer</h3>
-              <p>Deterministic no-repeat shuffle cycles, repeat modes, queue management, crossfade (1–12 s), AutoMix equal-power transitions with cue and tempo matching, sleep timer (duration / end of track) and 0.5×–2× playback speed.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
-              </div>
-              <h3>Discover &amp; Reel</h3>
-              <p>A recommendation page driven by YouTube Music's up-next list, with a vertical Reel view, best-part detection (YouTube &quot;Most replayed&quot; heatmap → lyric chorus → fallback), 3-line lyric previews, best-part playback and 1080×1920 story-card PNG export.</p>
+              <h3>HLS and DASH</h3>
+              <p>Play compatible HLS and DASH streams supplied by add-ons.</p>
             </article>
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 4h16v16H4V4Zm2 2v12h12V6H6Zm2 2h8v2H8V8Zm0 4h8v2H8v-2Z"/></svg>
               </div>
-              <h3>Spotify Canvas &amp; artist shows</h3>
-              <p>Connect a Spotify account to fetch looping Canvas video artwork for the full player (needs Spotify's <code>sp_dc</code> cookie), and see upcoming concerts for artists from Songkick on the artist page.</p>
-            </article>
-            <article class="feature">
-              <div class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 5h18v12H3V5Zm2 2v8h14V7H5Zm3 1h8v2H8V8Zm0 4h5v2H8v-2Zm-3 7h14v2H5v-2Z"/></svg>
-              </div>
-              <h3>Native Windows shell</h3>
-              <p>System tray with now-playing tooltip and controls, global media keys, taskbar thumbnail buttons, Windows notifications, close-to-tray, launch at login, custom title bar, collapsible sidebar (Spotify-style icon rail, Ctrl+B), <code>obsidian://</code> deep links, audio file associations, Jump List tasks and Media Session API support.</p>
+              <h3>Canvas and artist shows</h3>
+              <p>Connect Spotify to see available Canvas loops in the player, or check upcoming shows on an artist’s page.</p>
             </article>
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Zm0 2.2 6 3V12c0 3.8-2.5 6.7-6 7.9-3.5-1.2-6-4.1-6-7.9V7.2l6-3Z"/></svg>
               </div>
-              <h3>Self-reliant &amp; private</h3>
-              <p>First run creates the data folders, Liked Songs, Downloads folder, detects your Music folder, warms the Home cache and auto-syncs your YouTube library when signed in. Everything is stored locally in SQLite; no telemetry. Uninstall offers to remove all app data and downloads.</p>
+              <h3>Local storage</h3>
+              <p>Your settings and library data live on your device. Obsidian Music has no telemetry.</p>
             </article>
             <article class="feature">
               <div class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 4V2l5 4-5 4V8a6 6 0 1 0 6 6h2a8 8 0 1 1-8-10Z"/></svg>
               </div>
-              <h3>Auto-update</h3>
-              <p>Built-in updates via GitHub Releases (electron-updater): checks after startup, downloads in the background and shows a “Restart &amp; install” banner. The portable build works without installation.</p>
+              <h3>Automatic updates</h3>
+              <p>The Windows installer supports updates through GitHub Releases. The portable version runs without installing.</p>
             </article>
           </div>
         </div>
@@ -200,48 +206,68 @@
       <!-- ── 02 Screenshots ─────────────────────────────────────────── -->
       <section id="screenshots" class="section section-alt">
         <div class="section-inner">
-          <div class="section-label"><span>02</span> Screenshots</div>
-          <h2 class="section-title">See it in action.</h2>
-          <p class="section-lead">Real screenshots of the Windows app. Click any image to enlarge.</p>
+          <div class="section-label">Screenshots</div>
+          <h2 class="section-title">See the desktop app.</h2>
+          <p class="section-lead">Select any screenshot to view it at full size.</p>
           <div class="shot-grid">
             <figure class="shot">
-              <img src="assets/screenshots/home.png" alt="Home page with YouTube Music shelves" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/home.png">
+                <img src="assets/screenshots/home-800.webp" alt="Home page with YouTube Music shelves" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Home — YouTube Music shelves, library stats and recently played</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/search.png" alt="YouTube Music search results" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/search.png">
+                <img src="assets/screenshots/search-800.webp" alt="YouTube Music search results" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Search — top match, songs and browse results</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/library.png" alt="Library page" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/library.png">
+                <img src="assets/screenshots/library-800.webp" alt="Library page" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Library — playlists, downloads, local folders and tracks</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/player.png" alt="Full player with synced lyrics" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/player.png">
+                <img src="assets/screenshots/player-800.webp" alt="Full player with synced lyrics" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Full player — artwork, transport, quality chip and word-synced lyrics</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/discover.png" alt="Discover page" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/discover.png">
+                <img src="assets/screenshots/discover-800.webp" alt="Discover page" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Discover — recommendations from YouTube Music up-next</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/reel.png" alt="Discovery reel" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/reel.png">
+                <img src="assets/screenshots/reel-800.webp" alt="Discovery reel" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Reel — best-part chip, lyric preview and story-card export</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/equalizer.png" alt="Equalizer page" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/equalizer.png">
+                <img src="assets/screenshots/equalizer-800.webp" alt="Equalizer page" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Equalizer — 15-band EQ, presets, effects, device profile and 16-band PEQ</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/sources.png" alt="Sources page" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/sources.png">
+                <img src="assets/screenshots/sources-800.webp" alt="Sources page" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Sources — Addon, Native Lossless (Monochrome), JioSaavn and YouTube Music</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/account.png" alt="Account dialog" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/account.png">
+                <img src="assets/screenshots/account-800.webp" alt="Account dialog" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Account dialog — optional Google sign-in</figcaption>
             </figure>
             <figure class="shot">
-              <img src="assets/screenshots/profile.png" alt="Data and storage manager" width="1603" height="1028" loading="lazy" decoding="async" />
+              <a class="screenshot-link" href="assets/screenshots/profile.png">
+                <img src="assets/screenshots/profile-800.webp" alt="Data and storage manager" width="1603" height="1028" loading="lazy" decoding="async" />
+              </a>
               <figcaption>Profile &amp; Settings — data &amp; storage manager</figcaption>
             </figure>
           </div>
@@ -251,7 +277,7 @@
       <!-- ── 03 Download ─────────────────────────────────────────────── -->
       <section id="download" class="section">
         <div class="section-inner">
-          <div class="section-label"><span>03</span> Download</div>
+          <div class="section-label">Download</div>
           <h2 class="section-title">Get Obsidian Music for Windows.</h2>
           <p class="section-lead">
             Latest release <strong>v3.7.1</strong> · Windows 10 / 11 (x64) · GPL-3.0 ·
@@ -312,8 +338,8 @@
       <!-- ── 04 Release information ─────────────────────────────────── -->
       <section id="releases" class="section section-alt">
         <div class="section-inner">
-          <div class="section-label"><span>04</span> Release information</div>
-          <h2 class="section-title">Every update, one click away.</h2>
+          <div class="section-label">Release information</div>
+          <h2 class="section-title">Release downloads.</h2>
           <p class="section-lead">
             Releases are published on GitHub Releases and consumed by the built-in auto-updater
             (<code>electron-updater</code>). Installed copies check after startup, download in the background and show a
@@ -404,7 +430,7 @@
       <!-- ── 05 Changelog ──────────────────────────────────────────── -->
       <section id="changelog" class="section">
         <div class="section-inner">
-          <div class="section-label"><span>05</span> Changelog</div>
+          <div class="section-label">Changelog</div>
           <h2 class="section-title">What changed.</h2>
           <p class="section-lead">
             The complete history lives in
@@ -485,7 +511,7 @@
       <!-- ── 06 FAQ ─────────────────────────────────────────────────── -->
       <section id="faq" class="section section-alt">
         <div class="section-inner">
-          <div class="section-label"><span>06</span> FAQ</div>
+          <div class="section-label">FAQ</div>
           <h2 class="section-title">Questions &amp; answers.</h2>
           <div class="faq">
             <details open>
@@ -561,7 +587,7 @@
     <footer class="footer">
       <div class="footer-inner">
         <div class="footer-brand">
-          <img src="assets/logo.png" alt="" width="26" height="26" />
+          <img src="assets/marketing/mark.png" alt="" width="26" height="26" />
           <span>Obsidian Music for Windows</span>
         </div>
         <p>
@@ -582,9 +608,9 @@
       </div>
     </footer>
 
-    <dialog id="lightbox" class="lightbox">
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged app screenshot">
       <img id="lightbox-img" alt="" width="1603" height="1028" />
-      <button id="lightbox-close" aria-label="Close">✕</button>
+      <button id="lightbox-close" type="button" aria-label="Close screenshot" autofocus>✕</button>
     </dialog>
 
     <script src="script.js"></script>

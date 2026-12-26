@@ -41,7 +41,7 @@ def run_desktop(browser, failures):
 
     check("Obsidian Music" in page.title(), "desktop: title mentions Obsidian Music", failures)
     h1 = page.locator("h1").first.inner_text()
-    check("Obsidian Music" in h1, f"desktop: hero h1 is '{h1.strip()[:40]}'", failures)
+    check("Listen on your terms." == " ".join(h1.split()), "desktop: main headline is present", failures)
     check(page.locator("nav.nav-links a").count() >= 6, "desktop: nav links exist", failures)
     check(page.locator(".plus-grid").count() == 1, "desktop: plus-mark background present", failures)
 
@@ -50,11 +50,12 @@ def run_desktop(browser, failures):
     screenshot_count = page.locator(".shot img").count()
     check(screenshot_count == 10, f"desktop: {screenshot_count} screenshot figures", failures)
 
-    # every image with a src loads (scrolling to the bottom triggers loading="lazy" images)
-    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-    page.wait_for_timeout(800)
-    page.wait_for_load_state("networkidle")
-    page.evaluate("window.scrollTo(0, 0)")
+    # Decode lazy thumbnails before checking each resource.
+    page.evaluate("""async () => {
+      const images = [...document.querySelectorAll('img[src]')]
+      images.forEach((image) => image.loading = 'eager')
+      await Promise.allSettled(images.map((image) => image.decode()))
+    }""")
     broken = page.evaluate(
         """() => Array.from(document.querySelectorAll('img')).filter((i) => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map((i) => i.getAttribute('src'))"""
     )
@@ -92,13 +93,21 @@ def run_desktop(browser, failures):
     second.locator("summary").click()
     check(second.evaluate("(el) => el.open"), "desktop: FAQ opens on click", failures)
 
-    # Lightbox opens when a screenshot is clicked and closes
-    page.locator(".shot img").first.scroll_into_view_if_needed()
-    page.locator(".shot img").first.click()
-    page.wait_for_timeout(300)
-    check(page.locator("#lightbox[open]").count() == 1, "desktop: lightbox dialog opens", failures)
+    preview = page.get_by_role("group", name="Choose a product screenshot")
+    equalizer = preview.get_by_role("button", name="Equalizer")
+    equalizer.focus()
+    equalizer.press("Enter")
+    check(equalizer.get_attribute("aria-pressed") == "true", "desktop: preview changes from the keyboard", failures)
+    hero_image = page.get_by_role("link", name="Enlarge 15-band equalizer screenshot")
+    hero_image.press("Enter")
+    check(page.locator("#lightbox-img").get_attribute("src").endswith("/equalizer.png"), "desktop: hero preview enlarges the selected screenshot", failures)
+    page.keyboard.press("Escape")
+    check(hero_image.evaluate("(link) => document.activeElement === link"), "desktop: lightbox returns focus to the preview", failures)
+
+    gallery_link = page.locator(".shot .screenshot-link").first
+    gallery_link.click()
+    check(page.locator("#lightbox[open]").count() == 1, "desktop: gallery lightbox opens", failures)
     page.locator("#lightbox-close").click()
-    page.wait_for_timeout(200)
     check(page.locator("#lightbox[open]").count() == 0, "desktop: lightbox closes", failures)
 
     # No horizontal overflow
@@ -107,6 +116,9 @@ def run_desktop(browser, failures):
 
     print(f"desktop: console errors = {console_errors}")
     check(len(console_errors) == 0, f"desktop: no console errors ({console_errors[:2]})", failures)
+    if SHOT_DIR:
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        preview.get_by_role("button", name="Player").click()
     take_shot(page, "site-desktop-hero.png")
     page.evaluate("document.getElementById('features').scrollIntoView()")
     page.wait_for_timeout(900)
@@ -137,12 +149,12 @@ def run_mobile(browser, failures):
 
     nav = page.locator("#nav-links")
     check(not nav.is_visible(), "mobile: nav links hidden by default", failures)
-    page.locator("#nav-toggle").click()
-    page.wait_for_timeout(200)
-    check(nav.is_visible(), "mobile: nav toggles open", failures)
+    toggle = page.locator("#nav-toggle")
+    toggle.click()
+    check(nav.is_visible() and toggle.get_attribute("aria-expanded") == "true", "mobile: nav toggles open", failures)
     page.locator("#nav-links a[href='#features']").click()
     page.wait_for_timeout(300)
-    check(not nav.is_visible(), "mobile: nav closes after clicking a link", failures)
+    check(not nav.is_visible() and toggle.get_attribute("aria-expanded") == "false", "mobile: nav closes after clicking a link", failures)
 
     overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
     check(overflow <= 1, f"mobile: no horizontal overflow ({overflow}px)", failures)
@@ -153,6 +165,7 @@ def run_mobile(browser, failures):
     check(fcols == 1, f"mobile: feature grid is single column ({fcols})", failures)
 
     check(len(console_errors) == 0, f"mobile: no console errors ({console_errors[:2]})", failures)
+    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
     take_shot(page, "site-mobile-hero.png")
     context.close()
 

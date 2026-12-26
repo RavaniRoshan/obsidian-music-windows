@@ -119,16 +119,16 @@ typography:
     letterSpacing: 0.18em
   web-display:
     fontFamily: "SF Pro Display"
-    fontSize: 156px
+    fontSize: 106px
     fontWeight: 700
-    lineHeight: 0.92
-    letterSpacing: -0.035em
+    lineHeight: 0.87
+    letterSpacing: -0.065em
   web-headline:
     fontFamily: "SF Pro Display"
-    fontSize: 68px
+    fontSize: 88px
     fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: -0.025em
+    lineHeight: 0.98
+    letterSpacing: -0.05em
   web-body:
     fontFamily: "SF Pro UI"
     fontSize: 16px
@@ -259,7 +259,7 @@ components:
 # Obsidian Glass
 
 ## Overview
-Obsidian Music for Windows presents as a dark, cinematic music studio: a pure-black canvas with layered charcoal surfaces, a warm neutral "Molten" accent (`#aea69b`) used sparingly, and SF Pro type that ranges from 10.5 px micro-labels to 68 px display statements. Depth comes from artwork-tinted gradients, hairline borders (`rgba(255,255,255,0.07)`) and frosted-glass overlays rather than heavy shadows. The interface is desktop-first: a persistent left sidebar, a wide scrollable content stage, a fixed 86 px now-playing bar, and a full-screen player with a lyrics panel and a queue drawer. The marketing website continues the brand with a deeper violet-black surface, a vivid `#a238ff` accent and oversized editorial typography, borrowing the hairline-and-numbers rhythm of f13.com.
+Obsidian Music for Windows presents as a dark, cinematic music studio: a pure-black canvas with layered charcoal surfaces, a warm neutral "Molten" accent (`#aea69b`) used sparingly, and SF Pro type that ranges from 10.5 px micro-labels to 68 px display statements. Depth comes from artwork-tinted gradients, hairline borders (`rgba(255,255,255,0.07)`) and frosted-glass overlays rather than heavy shadows. The interface is desktop-first: a persistent left sidebar, a wide scrollable content stage, a fixed 86 px now-playing bar, and a full-screen player with a lyrics panel and a queue drawer. The marketing website continues the brand with a deeper violet-black surface, a vivid `#a238ff` accent and oversized editorial typography, with section rules and open spacing inspired by f13.com.
 
 ## Colors
 - **Primary / Molten (`#aea69b`)** is the single accent: active navigation, switch "on" state, selected chips, progress fill, active lyric line and focus rings. It is deliberately desaturated so artwork remains the color source.
@@ -270,7 +270,7 @@ Obsidian Music for Windows presents as a dark, cinematic music studio: a pure-bl
 - **Website:** surface `#0f0d13`, cards `#1a1622`, elevated `#221c2e`, purple `#a238ff` (hover `#b95cff`, deep `#6b1fb8`), text `#fdfcfe`, muted `#a7a1b0`, border `rgba(253,252,254,0.12)`.
 
 ## Typography
-Two bundled fonts from the upstream project power the app: **SF Pro Display** (`obsidian_display_*`, weights 400–900) for headings, stats, lyrics and album titles, and **SF Pro UI** (`obsidian_sans.ttf`) for body text. **SF Pro Rounded** is available for friendly display moments. Marketing website: the same fonts, with a 156 px max display size, 0.92 line-height and −0.035 em tracking for the hero; section titles clamp 34–68 px; body 16 px / 1.6.
+Two bundled fonts from the upstream project power the app: **SF Pro Display** (`obsidian_display_*`, weights 400–900) for headings, stats, lyrics and album titles, and **SF Pro UI** (`obsidian_sans.ttf`) for body text. **SF Pro Rounded** is available for friendly display moments. The marketing site uses the same fonts as subset WOFF2 files. The hero scales up to 106 px with a 0.87 line height and −0.065 em tracking. Section titles scale from 44 to 88 px.
 
 Small labels are uppercase with 0.12–0.22 em tracking; numbers use `font-variant-numeric: tabular-nums`; headings use `text-wrap: balance`.
 
@@ -319,12 +319,14 @@ Implementation (`src/renderer/src/components/Sidebar.tsx`):
 - Every collapsed item has a Radix Tooltip on the right and keeps its `aria-label`; `aria-current="page"` marks the active route.
 
 ## Marketing website
-The static site in `website/` is the distribution page (GitHub Pages).
-- **Design:** inspired by the **Deezer Light Pulse** design spec (dark cinematic stage `#0f0d13`, vivid purple `#a238ff`, oversized editorial headlines, generous spacing scale 8/20/28/56/140, rounded 8–20 px) and the editorial layout of **f13.com** (centered hairline nav, tiny plus-mark grid background, numbered sections "01 Capabilities", "02 Screenshots", giant centered headlines, hairline-ruled tables, generous whitespace).
-- **Sections:** hero with installers, 14 feature cards, 10 real app screenshots (lightbox), download cards with file names/sizes/SHA-256, release information (asset table, release facts, all releases), changelog (6 versions), 9-item FAQ, footer.
-- **Files:** `website/index.html`, `website/styles.css`, `website/script.js`, `website/assets/` (logo, fonts, screenshots).
-- **Deployment:** `.github/workflows/pages.yml` → GitHub Pages at https://ravaniroshan.github.io/obsidian-music-windows/.
-- **Test:** `tests/site/test_site.py` (Python Playwright; `npm run test:site`) checks desktop 1440×1000 and mobile 390×844: nav links, 14 feature cards, 10 screenshots loaded with dimensions, v3.7.1 download links, SHA-256 strings, 6 changelog entries, 6 releases, 4 asset rows, 6 release facts, FAQ toggle, lightbox open/close, no horizontal overflow, no console errors, mobile nav toggle, single-column grids.
+
+The GitHub Pages site introduces the Windows player and offers a direct installer and portable download. Start with a two-column hero on desktop: product copy and downloads on the left, an actual app preview on the right. Stack them on small screens. Follow with capabilities, the full screenshot gallery, downloads, release information, changelog, and FAQ.
+
+- **Palette and type:** violet-black `#0f0d13`, elevated `#221c2e`, off-white `#fdfcfe`, muted `#a7a1b0`, and purple `#af50ff` for the primary download. Use the project's display and body typefaces in WOFF2. Let large headlines, fine rules, and open spacing define the layout.
+- **Images:** use the original record-groove backdrop and the real app window. The hero switches between the full player, discovery feed, and equalizer. The gallery uses 800 px WebP previews and links to the full-size PNGs for inspection. The player's demo cover and the 1200 × 630 social card are in `website/assets/marketing/`.
+- **Motion:** focus entry motion on the player, with a short dissolve when changing previews. The background moves with scroll on supported desktop browsers. Follow the system reduced-motion preference for all motion.
+- **Capture:** After building the app, run `node scripts/capture-screenshots.mjs --local-only` on a display that can fit a 1603 × 1028 window. Omit `--local-only` to refresh the catalog screenshots as well.
+- **Release and verification:** GitHub Pages serves `website/` using `.github/workflows/pages.yml`. Use `python3 tests/site/run_site_test.py` for desktop and mobile browser checks.
 
 ## Interaction patterns
 - Track rows: hover actions + right-click context menu + "⋯" dropdown (Play, Play next, Add to queue, Add to playlist, Download, Add/Remove from Liked Songs, Remove).
