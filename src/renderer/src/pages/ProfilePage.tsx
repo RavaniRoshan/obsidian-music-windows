@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CircleAlert, Download, FolderOpen, Info, Languages, LogIn, Mic2, Monitor, Moon, RefreshCw, RotateCcw, Save, SlidersHorizontal, Sun, Upload, User } from 'lucide-react';
+import { CircleAlert, Download, FolderOpen, Info, Languages, LogIn, Mic2, Monitor, Moon, RefreshCw, RotateCcw, Save, SlidersHorizontal, Sun, Upload, User, Video } from 'lucide-react';
 import type { DbStats } from '@shared/types';
 import type { SettingsMap } from '@shared/settings';
 import { OFFERED_LYRICS_SOURCES } from '@shared/lyrics';
@@ -81,10 +81,15 @@ export function ProfilePage() {
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<{ tagName: string; name: string; htmlUrl: string; publishedAt: string; body: string } | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [spotifyStatus, setSpotifyStatus] = useState<{ connected: boolean; canvasEnabled: boolean } | null>(null);
 
   useEffect(() => {
     api.dbStats().then(setStats).catch(() => undefined);
   }, [settings]);
+
+  useEffect(() => {
+    api.spotify.status().then(setSpotifyStatus).catch(() => undefined);
+  }, [settings?.spotify_spdc_token, settings?.show_canvas]);
 
   if (!settings || !info) {
     return <div className="flex h-full items-center justify-center text-[13px] text-[var(--text-muted)]">Loading settings…</div>;
@@ -122,6 +127,27 @@ export function ProfilePage() {
       if (!picked) return;
       await setSetting('download_directory', picked);
       pushToast(`Download folder set to ${picked}`, 'success');
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error');
+    }
+  };
+
+  const onSpotifyConnect = async (): Promise<void> => {
+    try {
+      const connected = await api.spotify.connect();
+      const st = await api.spotify.status();
+      setSpotifyStatus(st);
+      if (connected) pushToast('Spotify connected for Canvas', 'success');
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error');
+    }
+  };
+
+  const onSpotifyDisconnect = async (): Promise<void> => {
+    try {
+      await api.spotify.disconnect();
+      setSpotifyStatus(await api.spotify.status());
+      pushToast('Spotify disconnected');
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error');
     }
@@ -475,6 +501,50 @@ export function ProfilePage() {
             <FolderOpen size={14} /> Add local folder
           </button>
         </div>
+      </SettingsGroup>
+
+      <SettingsGroup title="Spotify Canvas" icon={<Video size={13} />}>
+        <SettingsRow
+          title="Spotify account"
+          subtitle={
+            spotifyStatus?.connected
+              ? 'Connected — looping Canvas videos are fetched with your Spotify session.'
+              : 'Connect a Spotify account to fetch looping Canvas artwork for tracks.'
+          }
+        >
+          {spotifyStatus?.connected ? (
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-[#2ecc71]/15 px-3 py-1.5 text-[12px] font-medium text-[#7ee2a8]">Connected</span>
+              <button
+                type="button"
+                onClick={() => void onSpotifyDisconnect()}
+                className="rounded-full bg-white/8 px-4 py-2 text-[12.5px] font-semibold text-[#ff6b6d] hover:bg-[#ff4d4f]/15"
+              >
+                Disconnect
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void onSpotifyConnect()}
+              className="rounded-full bg-[var(--accent)] px-4 py-2 text-[12.5px] font-semibold text-black hover:opacity-90"
+            >
+              Connect Spotify
+            </button>
+          )}
+        </SettingsRow>
+        <SettingsRow title="Animated cover art" subtitle="Show Spotify Canvas videos as animated artwork in the full player.">
+          <ToggleButton checked={settings.show_canvas} onChange={() => void setSetting('show_canvas', !settings.show_canvas)} />
+        </SettingsRow>
+        <SettingsRow title="Canvas in lyrics" subtitle="Keep the Canvas video visible while viewing lyrics.">
+          <ToggleButton checked={settings.show_canvas_in_lyrics} onChange={() => void setSetting('show_canvas_in_lyrics', !settings.show_canvas_in_lyrics)} />
+        </SettingsRow>
+        <SettingsRow title="Prioritize video canvas" subtitle="Prefer Spotify Canvas over other animated artwork.">
+          <ToggleButton checked={settings.prioritize_spotify_canvas} onChange={() => void setSetting('prioritize_spotify_canvas', !settings.prioritize_spotify_canvas)} />
+        </SettingsRow>
+        <SettingsRow title="Auto-hide canvas" subtitle="Hide the Canvas video after a few seconds.">
+          <ToggleButton checked={settings.spotify_canvas_auto_hide} onChange={() => void setSetting('spotify_canvas_auto_hide', !settings.spotify_canvas_auto_hide)} />
+        </SettingsRow>
       </SettingsGroup>
 
       <SettingsGroup title="Windows integration" icon={<Monitor size={13} />}>

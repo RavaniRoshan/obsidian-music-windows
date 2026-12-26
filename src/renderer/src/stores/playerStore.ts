@@ -45,6 +45,7 @@ interface PlayerStore {
   playbackSpeed: number
   historyRecorded: boolean
   crossfadeActive: boolean
+  canvasUrl: string | null
   sleepTimerActive: boolean
   sleepTimerRemainingMs: number
   sleepTimerEndOfTrack: boolean
@@ -69,6 +70,7 @@ interface PlayerStore {
   toggleQueue: (open?: boolean) => void
   toggleLyrics: (open?: boolean) => void
   clearError: () => void
+  refreshCanvas: () => Promise<void>
   startSleepTimer: (durationMs: number) => void
   startSleepTimerEndOfTrack: () => void
   cancelSleepTimer: () => void
@@ -226,6 +228,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       historyRecorded: false,
       crossfadeActive: false
     })
+    void refreshCanvasForTrack(track)
     playedMs = 0
     lastTickAt = 0
     pendingResumeMs = startAtMs
@@ -291,6 +294,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     playbackSpeed: 1,
     historyRecorded: false,
     crossfadeActive: false,
+    canvasUrl: null,
     sleepTimerActive: false,
     sleepTimerRemainingMs: 0,
     sleepTimerEndOfTrack: false,
@@ -564,6 +568,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       set({ error: null })
     },
 
+    refreshCanvas: async (): Promise<void> => {
+      await refreshCanvasForTrack(get().currentTrack)
+    },
+
     startSleepTimer: (durationMs: number): void => {
       if (sleepTimerHandle) clearInterval(sleepTimerHandle)
       sleepTimerEndsAt = Date.now() + durationMs
@@ -629,6 +637,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       const seq = ++loadSeq
       const track = checkpoint.queue[checkpoint.index]
       if (!track) return
+      void refreshCanvasForTrack(track)
       try {
         const resolved = await api.stream.resolve(track)
         if (seq !== loadSeq) {
@@ -653,6 +662,31 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     }
   }
 })
+
+// ── Spotify Canvas artwork ────────────────────────────────────────────────
+
+let canvasSeq = 0
+
+async function refreshCanvasForTrack(track: Track | null): Promise<void> {
+  const seq = ++canvasSeq
+  const settings = useAppStore.getState().settings
+  if (!track || settings?.show_canvas !== true) {
+    usePlayerStore.setState({ canvasUrl: null })
+    return
+  }
+  usePlayerStore.setState({ canvasUrl: null })
+  try {
+    const res = await api.spotify.canvas({
+      videoId: track.videoId,
+      title: track.title,
+      artist: track.artist,
+      album: track.album ?? null
+    })
+    if (seq === canvasSeq) usePlayerStore.setState({ canvasUrl: res?.url ?? null })
+  } catch {
+    if (seq === canvasSeq) usePlayerStore.setState({ canvasUrl: null })
+  }
+}
 
 // ── Crossfade orchestration ───────────────────────────────────────────────
 

@@ -6,6 +6,7 @@ import { getDbPath, getUserDataDir } from './paths'
 import { registerArtworkProtocolHandler, registerArtworkScheme } from './protocols/artworkProtocol'
 import { SettingsStore } from './settings/SettingsStore'
 import { initYouTubeAccount } from './account/YouTubeAccountManager'
+import { initSpotifyCanvasService } from './spotify/SpotifyCanvasService'
 import { initMonochromeSessionManager } from './sources/monochrome/MonochromeSessionManager'
 import { streamProxy } from './stream/StreamProxy'
 import { createMainWindow, getMainWindow, markQuitting } from './windows/mainWindow'
@@ -62,6 +63,7 @@ if (!gotLock) {
         await streamProxy.start()
         registerArtworkProtocolHandler()
         initMonochromeSessionManager(settings)
+        initSpotifyCanvasService(settings)
         registerIpc({ settings, getMainWindow })
         createMainWindow(settings)
         createTray(() => {

@@ -113,6 +113,12 @@ export const api = {
     remove: (videoId: string) => invoke<boolean>(IPC.searchHistoryRemove, { videoId }),
     clear: () => invoke<boolean>(IPC.searchHistoryClear)
   },
+  spotify: {
+    status: () => invoke<{ connected: boolean; canvasEnabled: boolean }>(IPC.spotifyStatus),
+    connect: () => invoke<boolean>(IPC.spotifyConnect),
+    disconnect: () => invoke<boolean>(IPC.spotifyDisconnect),
+    canvas: (track: { videoId?: string; title: string; artist: string; album?: string | null }) => invoke<{ url: string | null }>(IPC.spotifyCanvas, { track })
+  },
   youtube: {
     account: () => invoke<YouTubeAccountPublic>(IPC.youtubeAccount),
     signIn: () => invoke<YouTubeAccountPublic | null>(IPC.youtubeSignIn),

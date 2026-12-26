@@ -29,7 +29,8 @@ export default defineConfig({
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'src/preload/index.ts'),
-          challenge: resolve(__dirname, 'src/preload/challenge.ts')
+          challenge: resolve(__dirname, 'src/preload/challenge.ts'),
+          spotifyCanvas: resolve(__dirname, 'src/preload/spotifyCanvas.ts')
         }
       }
     }

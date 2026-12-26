@@ -6,6 +6,7 @@ import { EVENTS } from '@shared/ipc'
 import type { YouTubeAccountPublic, YouTubeSyncResult } from '@shared/account'
 import type { UpdateStatus } from '@shared/updater'
 import { useLibraryStore } from './libraryStore'
+import { usePlayerStore } from './playerStore'
 
 function errorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error)
@@ -161,8 +162,12 @@ export const useAppStore = create<AppStore>((set, get) => ({
     })
     api.events.on(EVENTS.settingsChanged, () => {
       void api.settings.getAll().then((next) => {
+        const wasCanvas = get().settings?.show_canvas === true
         set({ settings: next })
         get().applyTheme()
+        if (wasCanvas !== (next.show_canvas === true)) {
+          void usePlayerStore.getState().refreshCanvas().catch(() => undefined)
+        }
       })
     })
   },

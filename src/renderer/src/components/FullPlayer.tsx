@@ -39,6 +39,7 @@ export function FullPlayer() {
   const positionMs = usePlayerStore((s) => s.positionMs)
   const durationMs = usePlayerStore((s) => s.durationMs)
   const stream = usePlayerStore((s) => s.stream)
+  const canvasUrl = usePlayerStore((s) => s.canvasUrl)
   const shuffle = usePlayerStore((s) => s.shuffle)
   const repeat = usePlayerStore((s) => s.repeat)
   const volume = usePlayerStore((s) => s.volume)
@@ -143,7 +144,19 @@ export function FullPlayer() {
           <div className="flex w-[46%] max-w-[520px] flex-col items-center justify-center gap-6">
             <div className="relative aspect-square w-full max-w-[380px]">
               <div className="absolute inset-0 rounded-[28px] bg-[var(--accent)]/20 blur-3xl" />
-              <Artwork track={currentTrack} className="relative h-full w-full rounded-[28px] shadow-2xl ring-1 ring-white/10" iconSize={64} />
+              {canvasUrl ? (
+                <video
+                  src={canvasUrl}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  data-testid="canvas-video"
+                  className="relative h-full w-full rounded-[28px] object-cover shadow-2xl ring-1 ring-white/10"
+                />
+              ) : (
+                <Artwork track={currentTrack} className="relative h-full w-full rounded-[28px] shadow-2xl ring-1 ring-white/10" iconSize={64} />
+              )}
             </div>
             <div className="w-full max-w-[420px] text-center">
               <div className="truncate text-[24px] font-bold leading-tight" style={{ fontFamily: 'var(--font-display)' }}>

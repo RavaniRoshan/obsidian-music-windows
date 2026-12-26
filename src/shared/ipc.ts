@@ -95,6 +95,12 @@ export const IPC = {
   monochromeStatus: 'monochrome:status',
   monochromeVerify: 'monochrome:verify',
 
+  // Spotify Canvas
+  spotifyStatus: 'spotify:status',
+  spotifyConnect: 'spotify:connect',
+  spotifyDisconnect: 'spotify:disconnect',
+  spotifyCanvas: 'spotify:canvas',
+
   // Downloads
   downloadsEnqueue: 'downloads:enqueue',
   downloadsCancel: 'downloads:cancel',

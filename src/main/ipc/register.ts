@@ -42,6 +42,7 @@ import {
   updateAddonConfig
 } from '../sources/SourceRegistry'
 import { getMonochromeSessionStatus, verifyMonochromeSession } from '../sources/monochrome/MonochromeSessionManager'
+import { connectSpotify, disconnectSpotify, getCanvasUrl, getSpotifyStatus } from '../spotify/SpotifyCanvasService'
 import { scanAllFolders, type ScanProgress } from '../library/LocalScanner'
 import { resolveStream } from '../playback/StreamResolver'
 import { getDiscoverTracks } from '../sources/youtube/YouTubeDiscover'
@@ -641,6 +642,16 @@ export function registerIpc(deps: IpcDeps): void {
     const result = await translateLyrics(lines, language)
     if (!result) return { lines, error: 'Translation unavailable' }
     return { lines: result.lines, sourceLanguage: result.sourceLanguage }
+  })
+
+  // ── Spotify Canvas ─────────────────────────────────────────────────────
+  handle(IPC.spotifyStatus, () => getSpotifyStatus())
+  handle(IPC.spotifyConnect, () => connectSpotify(getMainWindow()))
+  handle(IPC.spotifyDisconnect, () => disconnectSpotify())
+  handle(IPC.spotifyCanvas, ({ track }: { track: { videoId?: string; title: string; artist: string; album?: string | null } }) => {
+    requireString(track?.title, 'track.title', 1000)
+    requireString(track?.artist, 'track.artist', 1000)
+    return getCanvasUrl(track)
   })
 
   // ── Streams ────────────────────────────────────────────────────────────
