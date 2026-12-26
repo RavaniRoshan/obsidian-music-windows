@@ -1,10 +1,13 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { app } from 'electron'
 import { isLocalId } from '../db/repositories/playlists'
 import { getLocalTrack } from '../db/repositories/localTracks'
 import { getDownload } from '../db/repositories/misc'
 import { log } from '../logging/logger'
 import { resolveBestStream } from '../sources/SourceResolver'
+import { isManifestUrl } from '../sources/addon/AddonSource'
 import { streamProxy } from '../stream/StreamProxy'
 import type { ResolvedStream, Track } from '../../shared/types'
 import type { SettingsStore } from '../settings/SettingsStore'
@@ -82,15 +85,52 @@ function resolveLocal(track: Track): ResolvedStream {
   }
 }
 
+/**
+ * Writes an embedded `data:` HLS/DASH manifest to a temp file so ffmpeg can read it.
+ */
+export function materializeDataManifest(dataUrl: string): string | null {
+  try {
+    const match = /^data:([^;,]*)(;base64)?,([\s\S]*)$/i.exec(dataUrl)
+    if (!match) return null
+    const mime = (match[1] ?? '').toLowerCase()
+    const isBase64 = !!match[2]
+    const payload = isBase64 ? Buffer.from(match[3], 'base64') : Buffer.from(decodeURIComponent(match[3]), 'utf8')
+    if (payload.length === 0) return null
+    const ext = mime.includes('mpegurl') || mime.includes('hls') ? '.m3u8' : '.mpd'
+    const dir = path.join(app.getPath('userData'), 'tmp')
+    fs.mkdirSync(dir, { recursive: true })
+    const file = path.join(dir, `manifest-${crypto.randomBytes(6).toString('hex')}${ext}`)
+    fs.writeFileSync(file, payload)
+    return file
+  } catch {
+    return null
+  }
+}
+
 async function resolveOnline(settings: SettingsStore, track: Track): Promise<ResolvedStream> {
   try {
     const resolved = await resolveBestStream(settings, track)
     const codec = (resolved.format.codec ?? '').toLowerCase()
+    const isManifest = isManifestUrl(resolved.url)
     const needsTranscode =
-      resolved.format.isDolbyAtmos === true || codec === 'eac3' || codec === 'eac3-joc' || codec === 'ac3' || codec === 'ac4'
-    const token = needsTranscode
-      ? streamProxy.registerTranscode(resolved.url, resolved.headers, 'wav')
-      : streamProxy.registerRemote(resolved.url, resolved.headers)
+      isManifest || resolved.format.isDolbyAtmos === true || codec === 'eac3' || codec === 'eac3-joc' || codec === 'ac3' || codec === 'ac4'
+    let token: string
+    if (isManifest) {
+      // HLS/DASH are decoded by ffmpeg in the stream proxy (data: manifests are written to a temp file)
+      let inputUrl = resolved.url
+      let inputHeaders = resolved.headers
+      if (inputUrl.startsWith('data:')) {
+        const materialized = materializeDataManifest(inputUrl)
+        if (!materialized) throw new Error('The source returned an embedded manifest that could not be read')
+        inputUrl = materialized
+        inputHeaders = {}
+      }
+      token = streamProxy.registerTranscode(inputUrl, inputHeaders, 'wav')
+    } else if (needsTranscode) {
+      token = streamProxy.registerTranscode(resolved.url, resolved.headers, 'wav')
+    } else {
+      token = streamProxy.registerRemote(resolved.url, resolved.headers)
+    }
     return {
       proxyUrl: `${streamProxy.baseUrl}/audio/${token}`,
       token,

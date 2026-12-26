@@ -63,7 +63,8 @@ export async function validateCandidateStream(
   source: MusicSource,
   candidate: SourceCandidate,
   target: TrackTarget,
-  request: StreamRequest
+  request: StreamRequest,
+  options: { allowManifests?: boolean } = {}
 ): Promise<SourceStream | null> {
   const stream = await source.stream(candidate.trackId, request)
   if (!stream) return null
@@ -71,8 +72,8 @@ export async function validateCandidateStream(
     log.warn(TAG, `${source.displayName} returned a preview URL for '${target.title}'; skipping`)
     return null
   }
-  if (isManifestUrl(stream.url)) {
-    log.warn(TAG, `${source.displayName} returned a manifest stream for '${target.title}'; skipping`)
+  if (isManifestUrl(stream.url) && options.allowManifests !== true) {
+    log.warn(TAG, `${source.displayName} returned a manifest stream for '${target.title}'; skipping for download`)
     return null
   }
   const streamDuration = stream.durationSec ?? candidate.durationSec ?? null
@@ -105,7 +106,8 @@ export async function matchAndStream(
   source: MusicSource,
   target: TrackTarget,
   request: StreamRequest,
-  maxCandidates: number = 3
+  maxCandidates: number = 3,
+  allowManifests: boolean = true
 ): Promise<SourceStream | null> {
   const queryList = queries(target)
   const tried = new Set<string>()
@@ -123,7 +125,7 @@ export async function matchAndStream(
       .filter((c) => !tried.has(c.trackId))
     if (cands.length === 0) continue
     cands.forEach((c) => tried.add(c.trackId))
-    const settled = await Promise.allSettled(cands.map((c) => validateCandidateStream(source, c, target, request)))
+    const settled = await Promise.allSettled(cands.map((c) => validateCandidateStream(source, c, target, request, { allowManifests })))
     let best: SourceStream | null = null
     for (const outcome of settled) {
       if (outcome.status !== 'fulfilled' || !outcome.value) continue
@@ -142,11 +144,12 @@ export async function resolveFromSources(
   sources: MusicSource[],
   target: TrackTarget,
   request: StreamRequest,
-  options: { graceMs?: number; perSourceBudgetMs?: number } = {}
+  options: { graceMs?: number; perSourceBudgetMs?: number; allowManifests?: boolean } = {}
 ): Promise<ResolvedSourceStream | null> {
   if (sources.length === 0) return null
   const graceMs = options.graceMs ?? HIGHER_RANK_GRACE_MS
   const budgetMs = options.perSourceBudgetMs ?? SUBSTITUTION_SOURCE_BUDGET_MS
+  const allowManifests = options.allowManifests !== false
 
   return await new Promise<ResolvedSourceStream | null>((resolve) => {
     const results: (ResolvedSourceStream | null)[] = new Array(sources.length).fill(null)
@@ -187,7 +190,7 @@ export async function resolveFromSources(
         let timer: NodeJS.Timeout | null = null
         try {
           return await Promise.race([
-            matchAndStream(source, target, request),
+            matchAndStream(source, target, request, 3, allowManifests),
             new Promise<null>((res) => {
               timer = setTimeout(() => res(null), budgetMs)
             })
@@ -238,7 +241,7 @@ export async function resolveBestStream(settings: SettingsStore, track: Track, o
   const active = options.forDownload === true ? activeForDownloads(settings) : activeForPlayback(settings)
   const nonYouTube = active.filter((s) => s.kind !== 'youtube')
   if (shouldAttemptSubstitution(all, nonYouTube.length)) {
-    const substituted = await resolveFromSources(nonYouTube, target, request)
+    const substituted = await resolveFromSources(nonYouTube, target, request, { allowManifests: options.forDownload !== true })
     if (substituted) return substituted
   }
 

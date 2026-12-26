@@ -142,8 +142,7 @@ export class AddonSource implements MusicSource {
         return null
       }
       if (isManifestUrl(url)) {
-        log.warn(TAG, `Addon ${this.displayName} returned a manifest stream (not playable in the Windows port) for ${trackId}`)
-        return null
+        log.info(TAG, `Addon ${this.displayName} returned an HLS/DASH manifest for ${trackId}; it will be decoded through ffmpeg`)
       }
       const format = addonStreamFormat(ans)
       const belowRequest = request.kind === 'lossless' ? !format.isLossless && !format.isDolbyAtmos : false

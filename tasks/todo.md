@@ -1,12 +1,12 @@
 # Task checklist
 
 ## Phase 1: Release infrastructure
-- [ ] Task 1: CI workflow + release workflow
-- [ ] Task 2: Auto-update via electron-updater + GitHub publish config + update UI
-- [ ] Task 3: Shell hardening: protocol/deep links, file associations, jump list, permission handler, media session, crash logging, IPC validation
+- [x] Task 1: CI workflow + release workflow
+- [x] Task 2: Auto-update via electron-updater + GitHub publish config + update UI
+- [x] Task 3: Shell hardening: protocol/deep links, file associations, jump list, permission handler, media session, crash logging, IPC validation
 
 ## Phase 2: Remaining features
-- [ ] Task 4: HLS/DASH playback through the ffmpeg transcode proxy + tests
+- [x] Task 4: HLS/DASH playback through the ffmpeg transcode proxy + tests
 - [ ] Task 5: DSP extras: PEQ, Analog Bass Pultec, DBFB, loudness phon, Hi-Res, device profiles, PCM mode + tests
 - [ ] Task 6: Playlist extras: sorting, custom cover, favourite artists + tests
 - [ ] Task 7: AutoMix: main-process analysis (BPM/energy), planner, renderer integration + tests
