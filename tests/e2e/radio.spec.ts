@@ -6,6 +6,7 @@ import path from 'node:path'
 const projectRoot = path.resolve(__dirname, '../..')
 
 test.describe('Radio continuation (live)', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('a continuous session (SEARCH) appends YouTube Music up-next tracks when the queue ends', async () => {
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-radio-'))
     const electronApp = await electron.launch({

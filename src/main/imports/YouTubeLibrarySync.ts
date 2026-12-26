@@ -10,6 +10,7 @@ import type { YouTubeSyncResult } from '../../shared/account'
 export type { YouTubeSyncResult }
 import { getActiveCookie, hasValidSessionCookie } from '../account/YouTubeAccountManager'
 import { log } from '../logging/logger'
+import { isDataRemovalInProgress } from '../data/dataLifecycle'
 import { getInnertube, getPlaylist as getYouTubePlaylist, normalizeItem } from '../sources/youtube/YouTubeMusicClient'
 import { addTracks, clearTracks, createPlaylist, ensureLikedSongs, listPlaylists, updatePlaylistCover } from '../db/repositories/playlists'
 
@@ -165,6 +166,7 @@ let lastSyncAt = 0
  * user playlists (created or refreshed, tagged `yt:<playlistId>`).
  */
 export async function syncYouTubeLibrary(options: { force?: boolean } = {}): Promise<YouTubeSyncResult> {
+  if (isDataRemovalInProgress()) throw new Error('App data is being removed')
   if (!hasValidSessionCookie() || !getActiveCookie()) {
     throw new Error('Sign in to YouTube Music first (Profile & Settings → Sign in with YouTube)')
   }
@@ -187,6 +189,7 @@ export async function syncYouTubeLibrary(options: { force?: boolean } = {}): Pro
     const liked = await getUserLikedSongs()
     result.likedTotal = liked.length
     if (liked.length > 0) {
+      if (isDataRemovalInProgress()) throw new Error('App data is being removed')
       const likedId = ensureLikedSongs()
       result.likedAdded = addTracks(
         likedId,
@@ -213,6 +216,7 @@ export async function syncYouTubeLibrary(options: { force?: boolean } = {}): Pro
 
   log.info(TAG, `User YouTube Music playlists found: ${userPlaylists.length}${userPlaylists.length ? ' (' + userPlaylists.map((p) => p.title).join(', ') + ')' : ''}`)
   for (const pl of userPlaylists) {
+    if (isDataRemovalInProgress()) break
     const cleanId = pl.videoId.replace(/^VL/, '')
     try {
       const remote = await getYouTubePlaylist(pl.videoId)

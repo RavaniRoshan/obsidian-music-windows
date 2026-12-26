@@ -11,6 +11,7 @@ const fixtures = path.join(projectRoot, 'tests', 'fixtures')
 const ffmpegStatic = path.join(projectRoot, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe')
 
 test.describe('Packaged application', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test.skip(!fs.existsSync(packagedExe), 'dist/win-unpacked is not built (run npm run package first)')
 
   test('packaged exe: boots, scans/plays local files, resolves YouTube, and downloads with embedded tags', async () => {
@@ -69,7 +70,7 @@ test.describe('Packaged application', () => {
       await window.waitForLoadState('domcontentloaded')
       await expect(window.getByText('What would you like to listen to?')).toBeVisible({ timeout: 30_000 })
       const info = (await window.evaluate(() => window.obsidian.invoke('app:info', undefined))) as { version: string; userDataPath: string }
-      expect(info.version).toBe('3.6.1')
+      expect(info.version).toBe('3.6.2')
       expect(info.userDataPath).toBe(userData)
 
       // Local scan + play inside the packaged app

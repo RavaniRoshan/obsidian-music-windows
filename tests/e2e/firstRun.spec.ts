@@ -6,6 +6,7 @@ import path from 'node:path'
 const projectRoot = path.resolve(__dirname, '../..')
 
 test.describe('First run (self-reliant bootstrap)', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('seeds library, defaults and caches automatically without any manual setup', async () => {
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-firstrun-'))
     const electronApp = await electron.launch({

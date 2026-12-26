@@ -26,6 +26,7 @@ async function sendOpenRequest(electronApp: ElectronApplication, payload: unknow
 }
 
 test.describe('Keyboard shortcuts and deep links', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('keyboard controls playback and obsidian:// links / opened files are handled', async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-keys-'))
     generateTone(folder, 'Key One.mp3', 60, 440)

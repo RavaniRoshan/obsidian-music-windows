@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseFile } from 'music-metadata'
 import { log } from '../logging/logger'
+import { isDataRemovalInProgress } from '../data/dataLifecycle'
 import {
   deleteLocalTracksNotUnder,
   getLocalTrack,
@@ -135,10 +136,40 @@ export async function scanFile(filePath: string, force: boolean = false): Promis
   }
 }
 
+let activeScan: Promise<ScanResult> | null = null
+
+/** Waits for an in-flight scanAllFolders() run (used before removing all app data). */
+export async function waitForActiveScan(): Promise<void> {
+  if (!activeScan) return
+  try {
+    await activeScan
+  } catch {
+    // ignore scan errors
+  }
+}
+
+export function isScanActive(): boolean {
+  return activeScan !== null
+}
+
 export async function scanAllFolders(
   onProgress?: (progress: ScanProgress) => void,
   force: boolean = false
 ): Promise<ScanResult> {
+  const run = runScanAllFolders(onProgress, force)
+  activeScan = run
+  try {
+    return await run
+  } finally {
+    if (activeScan === run) activeScan = null
+  }
+}
+
+async function runScanAllFolders(
+  onProgress?: (progress: ScanProgress) => void,
+  force: boolean = false
+): Promise<ScanResult> {
+  if (isDataRemovalInProgress()) return { total: 0, added: 0, skipped: 0, removed: 0, errors: 0 }
   const folders = listLocalFolders()
   const result: ScanResult = { total: 0, added: 0, skipped: 0, removed: 0, errors: 0 }
   for (const folder of folders) {

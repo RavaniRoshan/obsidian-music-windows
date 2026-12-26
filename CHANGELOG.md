@@ -2,6 +2,13 @@
 
 All notable changes to Obsidian Music for Windows.
 
+## [3.6.2] — 2026-12-26
+
+### Fixed
+- "Remove all app data" now cancels pending background warm-up tasks (YouTube Music home cache prefetch, YouTube Music library auto-sync, periodic Monochrome renewal) and waits for running ones to settle before deleting anything, so no data is rewritten after removal.
+- `probeWithFfmpeg` falls back to parsing `ffmpeg -i` output when `ffprobe` is unavailable (the bundled ffmpeg-static binary has no ffprobe sibling; CI runners have no system ffprobe).
+- CI: live-network E2E specs are skipped on GitHub runners with `OBSIDIAN_SKIP_LIVE_E2E=1` (YouTube blocks datacenter IPs); CI/release workflows ensure the bundled ffmpeg is installed; ESLint ignores the static website.
+
 ## [3.6.1] — 2026-12-26
 
 ### Fixed

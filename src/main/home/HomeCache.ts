@@ -4,8 +4,10 @@
  */
 import type { YTHomeFeed, YTSection } from '../../shared/youtube'
 import { loadHomeShelves, replaceHomeShelves } from '../db/repositories/misc'
+import { isDataRemovalInProgress } from '../data/dataLifecycle'
 
 export function cacheHomeFeed(feed: YTHomeFeed): void {
+  if (isDataRemovalInProgress()) return
   replaceHomeShelves(
     feed.sections.map((sec) => ({
       id: sec.id,

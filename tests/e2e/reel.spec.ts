@@ -6,6 +6,7 @@ import path from 'node:path'
 const projectRoot = path.resolve(__dirname, '../..')
 
 test.describe('Discovery reel (live)', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('shows reel cards with best-part info, plays a best part and exports a story card', async () => {
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-reel-'))
     const electronApp = await electron.launch({

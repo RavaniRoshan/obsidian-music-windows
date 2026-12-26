@@ -16,8 +16,10 @@ import type { SettingsStore } from '../settings/SettingsStore'
 import { SPOTIFY_LOGIN_PARTITION } from '../spotify/SpotifyCanvasService'
 import { YOUTUBE_LOGIN_PARTITION } from '../windows/youtubeLogin'
 import { ensureDir } from '../paths'
-import { scanAllFolders } from '../library/LocalScanner'
+import { scanAllFolders, waitForActiveScan } from '../library/LocalScanner'
 import { listLocalFolders } from '../db/repositories/localTracks'
+import { cancelStartupWarmup } from '../bootstrap/firstRunBootstrap'
+import { setDataRemovalInProgress } from './dataLifecycle'
 
 const TAG = 'DataManagement'
 
@@ -185,6 +187,11 @@ export async function removeAllAppData(settings: SettingsStore, options: { inclu
   const includeDownloads = options.includeDownloads === true
   const removed: string[] = []
 
+  // Stop background warm-up writes (home cache, YouTube auto-sync, scans) before clearing
+  setDataRemovalInProgress(true)
+  await cancelStartupWarmup()
+  await waitForActiveScan()
+
   // 1) Database rows
   const db = getDb()
   try {
@@ -248,6 +255,7 @@ export async function removeAllAppData(settings: SettingsStore, options: { inclu
   ensureDir(path.join(userDataPath, 'covers'))
   ensureDir(path.join(userDataPath, 'tmp'))
   log.info(TAG, `All app data removed (${removed.length} targets, includeDownloads=${includeDownloads})`)
+  // Keep suppressing background writes for a moment so in-flight requests cannot repopulate data
   return { ok: true, removed, includeDownloads }
 }
 
@@ -255,6 +263,6 @@ export function getAppVersion(): string {
   try {
     return app.getVersion()
   } catch {
-    return '3.6.1'
+    return '3.6.2'
   }
 }

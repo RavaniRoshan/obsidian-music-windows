@@ -1,6 +1,8 @@
 # Obsidian Music for Windows
 
-**Latest release:** [v3.6.1](https://github.com/RavaniRoshan/obsidian-music-windows/releases/latest) — download `ObsidianMusic-3.6.1-x64.exe` (installer) or `ObsidianMusic-3.6.1-portable.exe` (portable).
+**Website (download & showcase):** https://ravaniroshan.github.io/obsidian-music-windows/
+
+**Latest release:** [v3.6.2](https://github.com/RavaniRoshan/obsidian-music-windows/releases/latest) — download `ObsidianMusic-3.6.2-x64.exe` (installer) or `ObsidianMusic-3.6.2-portable.exe` (portable).
 
 A Windows desktop port of **[Obsidian Music](https://github.com/Varun7009/Obsidian-Music)** (Android, Kotlin / Jetpack Compose, GPL-3.0) — for personal use.
 
@@ -36,7 +38,7 @@ Production build and packaging:
 
 ```bash
 npm run build               # builds main / preload / renderer into out/
-npm run package             # build + dist/ObsidianMusic-3.6.1-x64.exe (installer) + dist/ObsidianMusic-3.6.1-portable.exe
+npm run package             # build + dist/ObsidianMusic-3.6.2-x64.exe (installer) + dist/ObsidianMusic-3.6.2-portable.exe
 ```
 
 The built app lives in `dist/win-unpacked/Obsidian Music.exe` after packaging.

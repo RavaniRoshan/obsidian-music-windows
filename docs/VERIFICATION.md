@@ -71,7 +71,7 @@ Note: these tests depend on third-party services and can flake under rate limiti
 
 Command: `npm run test:e2e` (real app process, production build, Electron 45.8.2)
 
-Result: **29 tests passed** (including the packaged-app test when `dist/win-unpacked` exists).
+Result: **29 tests passed** (including the packaged-app test when `dist/win-unpacked` exists). On GitHub Actions the live-network specs are skipped via `OBSIDIAN_SKIP_LIVE_E2E=1` (YouTube blocks datacenter IPs); CI runs the 18 offline/mock E2E tests.
 
 | Spec | What it proves |
 |---|---|
@@ -106,8 +106,8 @@ Command: `npm run package`
 
 Outputs:
 
-- `dist/ObsidianMusic-3.5.4-x64.exe` — NSIS installer (per-user, selectable install directory, desktop + start menu shortcuts)
-- `dist/ObsidianMusic-3.5.4-portable.exe` — portable executable
+- `dist/ObsidianMusic-3.6.2-x64.exe` — NSIS installer, 188,746,464 bytes (per-user, selectable install directory, desktop + start menu shortcuts)
+- `dist/ObsidianMusic-3.6.2-portable.exe` — portable executable, 169,097,510 bytes
 - `dist/win-unpacked/Obsidian Music.exe` — unpacked app (includes `resources/bin/yt-dlp.exe` and `resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe`)
 - `dist/latest.yml` + blockmap for `electron-updater`
 
@@ -120,19 +120,19 @@ Command: `npm run verify:installer` (`scripts/verify-installer.mjs`)
 Result: **INSTALLER VERIFICATION PASSED**
 
 ```
-Installer: C:\Users\shiva\Obsidian-Music-Desktop\dist\ObsidianMusic-3.6.1-x64.exe
+Installer: C:\Users\shiva\Obsidian-Music-Desktop\dist\ObsidianMusic-3.6.2-x64.exe
 installer exit code: 0
 installed app exe: OK (251171328 bytes)
-installed app.asar: OK (56819081 bytes)
+installed app.asar: OK (56821427 bytes)
 installed yt-dlp.exe: OK (23676803 bytes)
 installed ffmpeg.exe: OK (82797568 bytes)
-installed app info: {"name":"Obsidian Music","version":"3.6.1","userDataPath":"…"}
+installed app info: {"name":"Obsidian Music","version":"3.6.2","userDataPath":"…"}
 uninstaller exit code: 0
 after waiting 4s: install dir exists = false , exe exists = false
 INSTALLER VERIFICATION PASSED
 ```
 
-The script silently installs `dist/ObsidianMusic-3.6.1-x64.exe` (the newest installer) to a temporary directory (`/S /D=<temp>`), verifies the installed
+The script silently installs `dist/ObsidianMusic-3.6.2-x64.exe` (the newest installer) to a temporary directory (`/S /D=<temp>`), verifies the installed
 files (exe, app.asar, bundled yt-dlp.exe, asar-unpacked ffmpeg.exe), launches the installed app with Playwright and checks
 `app:info` (name/version/userData path), then runs the uninstaller silently (`/S`) and waits until the installed exe is removed.
 

@@ -6,6 +6,7 @@ import path from 'node:path'
 const projectRoot = path.resolve(__dirname, '../..')
 
 test.describe('Discover page (live)', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('loads recommendations and plays the whole list', async () => {
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-discover-'))
     const electronApp = await electron.launch({

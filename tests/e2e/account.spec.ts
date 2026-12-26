@@ -22,6 +22,7 @@ const SAVED_ACCOUNT = {
 }
 
 test.describe('YouTube account UI', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('signed-out state, opening the embedded Google sign-in window, and cancelling', async () => {
     test.setTimeout(240_000)
     const userData = freshUserData('obsidian-e2e-account-')

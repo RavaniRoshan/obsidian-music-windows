@@ -53,5 +53,7 @@ jobs:
         run: npx playwright install --with-deps chromium
         continue-on-error: true
 
-      - name: End-to-end tests (Electron, excluding packaged app)
+      - name: End-to-end tests (Electron, offline/mock; excludes live YouTube and packaged app)
         run: npx playwright test --grep-invert "packaged exe"
+        env:
+          OBSIDIAN_SKIP_LIVE_E2E: '1'

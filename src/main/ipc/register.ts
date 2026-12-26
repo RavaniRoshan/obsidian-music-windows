@@ -89,7 +89,7 @@ function appVersion(): string {
   try {
     return app.getVersion()
   } catch {
-    return '3.6.1'
+    return '3.6.2'
   }
 }
 
@@ -218,6 +218,7 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IPC.appStorageInfo, () => getStorageInfo(settings))
   handle(IPC.appClearCache, () => clearAppCache(settings))
   handle(IPC.appRemoveAllData, async ({ includeDownloads, relaunch }: { includeDownloads?: boolean; relaunch?: boolean } = {}) => {
+    downloadManager.cancelAll()
     const result = await removeAllAppData(settings, { includeDownloads: includeDownloads === true })
     if (relaunch !== false) {
       setTimeout(() => {

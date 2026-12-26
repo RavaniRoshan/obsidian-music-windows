@@ -6,6 +6,7 @@ import path from 'node:path'
 const projectRoot = path.resolve(__dirname, '../..')
 
 test.describe('Home feed (live YouTube Music)', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('loads YouTube Music home shelves, caches them and plays a shelf track', async () => {
     const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-e2e-home-'))
     const electronApp = await electron.launch({

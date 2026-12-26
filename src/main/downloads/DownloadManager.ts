@@ -127,6 +127,16 @@ export class DownloadManager {
     return this.active.has(videoId)
   }
 
+  cancelAll(): void {
+    for (const controller of this.active.values()) {
+      try {
+        controller.abort()
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   cancelDownload(videoId: string): boolean {
     const controller = this.active.get(videoId)
     if (!controller) return false

@@ -10,6 +10,7 @@ function freshUserData(): string {
 }
 
 test.describe('YouTube Music catalogue and streaming (live)', () => {
+  test.skip(process.env.OBSIDIAN_SKIP_LIVE_E2E === '1', 'live network services are not reachable from CI')
   test('searches YouTube Music, plays a song, and browses artist/album/playlist pages', async () => {
     const electronApp = await electron.launch({
       args: ['.'],

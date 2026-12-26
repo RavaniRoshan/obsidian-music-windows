@@ -136,69 +136,113 @@ export function renewMonochromeIfNeeded(settings: SettingsStore): boolean {
 }
 
 let warmupStarted = false
+let warmupCancelled = false
 let monochromeTimer: ReturnType<typeof setInterval> | null = null
+let warmupTimers: ReturnType<typeof setTimeout>[] = []
+let warmupTasks: Promise<unknown>[] = []
+
+/**
+ * Cancels pending background warm-up tasks and waits for the running ones to settle.
+ * Called before removing all app data so nothing is written after the removal.
+ */
+export async function cancelStartupWarmup(): Promise<void> {
+  warmupCancelled = true
+  for (const timer of warmupTimers) clearTimeout(timer)
+  warmupTimers = []
+  if (monochromeTimer) {
+    clearInterval(monochromeTimer)
+    monochromeTimer = null
+  }
+  await Promise.allSettled(warmupTasks)
+  warmupTasks = []
+}
 
 /** Background warm-up; safe to call once after the window has been created. */
 export function scheduleStartupWarmup(settings: SettingsStore): void {
   if (warmupStarted) return
   warmupStarted = true
+  warmupCancelled = false
+  warmupTimers = []
+  warmupTasks = []
+
+  const track = (task: Promise<unknown>): void => {
+    warmupTasks.push(task.catch(() => undefined))
+  }
+
+  const later = (delayMs: number, fn: () => void): void => {
+    const timer = setTimeout(() => {
+      if (!warmupCancelled) fn()
+    }, delayMs)
+    warmupTimers.push(timer)
+  }
 
   // 1) Incremental scan of local folders
-  void (async () => {
-    try {
-      if (listLocalFolders().length > 0) {
-        const res = await scanAllFolders()
-        log.info(TAG, `Startup library scan: ${JSON.stringify(res)}`)
-      }
-    } catch (error) {
-      log.warn(TAG, `Startup library scan failed: ${error instanceof Error ? error.message : String(error)}`)
-    }
-  })()
-
-  // 2) Warm the YouTube Music home cache
-  setTimeout(() => {
-    void (async () => {
+  track(
+    (async () => {
       try {
-        const feed = await getHomeFeed()
-        cacheHomeFeed(feed)
-        log.info(TAG, `Warmed YouTube Music home cache (${feed.sections.length} shelves)`)
+        if (listLocalFolders().length > 0) {
+          const res = await scanAllFolders()
+          log.info(TAG, `Startup library scan: ${JSON.stringify(res)}`)
+        }
       } catch (error) {
-        log.debug(TAG, `Home warm-up failed: ${error instanceof Error ? error.message : String(error)}`)
+        log.warn(TAG, `Startup library scan failed: ${error instanceof Error ? error.message : String(error)}`)
       }
     })()
-  }, HOME_WARMUP_DELAY_MS)
+  )
+
+  // 2) Warm the YouTube Music home cache
+  later(HOME_WARMUP_DELAY_MS, () => {
+    track(
+      (async () => {
+        try {
+          const feed = await getHomeFeed()
+          if (warmupCancelled) return
+          cacheHomeFeed(feed)
+          log.info(TAG, `Warmed YouTube Music home cache (${feed.sections.length} shelves)`)
+        } catch (error) {
+          log.debug(TAG, `Home warm-up failed: ${error instanceof Error ? error.message : String(error)}`)
+        }
+      })()
+    )
+  })
 
   // 3) Monochrome renewal
-  setTimeout(() => {
+  later(MONOCHROME_WARMUP_DELAY_MS, () => {
     renewMonochromeIfNeeded(settings)
-  }, MONOCHROME_WARMUP_DELAY_MS)
+  })
 
   // 4) YouTube Music library auto-sync (signed in, last sync > 24h)
-  setTimeout(() => {
+  later(YOUTUBE_SYNC_WARMUP_DELAY_MS, () => {
     const all = settings.getAll()
     if (!hasValidSessionCookie()) return
     const last = all.last_youtube_sync_at ?? 0
     if (Date.now() - last < YOUTUBE_AUTO_SYNC_INTERVAL_MS) return
-    void syncYouTubeLibrary({ force: false })
-      .then((res) => {
-        settings.set('last_youtube_sync_at', Date.now())
-        log.info(TAG, `YouTube Music auto-sync: liked +${res.likedAdded}, playlists ${res.playlistsImported} imported / ${res.playlistsRefreshed} refreshed, ${res.totalTracks} tracks`)
-      })
-      .catch((error) => {
-        log.warn(TAG, `YouTube Music auto-sync failed: ${error instanceof Error ? error.message : String(error)}`)
-      })
-  }, YOUTUBE_SYNC_WARMUP_DELAY_MS)
+    track(
+      syncYouTubeLibrary({ force: false })
+        .then((res) => {
+          if (warmupCancelled) return
+          settings.set('last_youtube_sync_at', Date.now())
+          log.info(TAG, `YouTube Music auto-sync: liked +${res.likedAdded}, playlists ${res.playlistsImported} imported / ${res.playlistsRefreshed} refreshed, ${res.totalTracks} tracks`)
+        })
+        .catch((error) => {
+          log.warn(TAG, `YouTube Music auto-sync failed: ${error instanceof Error ? error.message : String(error)}`)
+        })
+    )
+  })
 
   // 5) Periodic Monochrome renewal check
   if (monochromeTimer) clearInterval(monochromeTimer)
   monochromeTimer = setInterval(() => {
-    renewMonochromeIfNeeded(settings)
+    if (!warmupCancelled) renewMonochromeIfNeeded(settings)
   }, MONOCHROME_RENEW_CHECK_INTERVAL_MS)
   monochromeTimer.unref?.()
 }
 
 export function resetStartupWarmupForTests(): void {
   warmupStarted = false
+  warmupCancelled = false
+  warmupTimers = []
+  warmupTasks = []
   if (monochromeTimer) clearInterval(monochromeTimer)
   monochromeTimer = null
 }
