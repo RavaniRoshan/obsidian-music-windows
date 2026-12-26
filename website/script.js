@@ -1,6 +1,7 @@
 // The static page works without JavaScript. Enhance the menu and image links when available.
 const navToggle = document.getElementById('nav-toggle')
 const navLinks = document.getElementById('nav-links')
+navToggle.hidden = false
 
 function setMenuOpen(open) {
   navLinks.classList.toggle('open', open)

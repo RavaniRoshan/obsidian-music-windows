@@ -18,9 +18,9 @@ is done, and the traps we already hit.
 | License | **GPL-3.0** (`LICENSE`). Attribution in `NOTICE.md`. Must stay GPL-3.0 with notices. |
 | Repo | https://github.com/RavaniRoshan/obsidian-music-windows (**public**, `main`, remote `git@github.com:RavaniRoshan/obsidian-music-windows.git`) |
 | Website | https://ravaniroshan.github.io/obsidian-music-windows/ (GitHub Pages, source in `website/`) |
-| Releases | https://github.com/RavaniRoshan/obsidian-music-windows/releases (latest: **v3.7.1**) |
+| Releases | https://github.com/RavaniRoshan/obsidian-music-windows/releases (latest: **v3.7.2**) |
 | Design system | `design.md` ("Obsidian Glass") |
-| App version | `3.7.1` in `package.json` (read with `app.getVersion()`; the IPC fallback reads the same package version) |
+| App version | `3.7.2` in `package.json` (read with `app.getVersion()`; the IPC fallback reads the same package version) |
 
 The Windows app is a **from-scratch TypeScript/Electron/React implementation** of the Android app's
 feature set (no Kotlin code was copied), but it is a derivative of its design/behaviour and keeps the
@@ -357,22 +357,10 @@ E2E specs: `smoke`, `localPlayback`, `account`, `animations`, `atmos`, `automix`
 
 ## 9. Release process
 
-1. Bump `version` in `package.json` (+ the IPC fallback reads the same package version, and `tests/e2e/packaged.spec.ts` expectation).
-2. Add a `CHANGELOG.md` entry and `docs/RELEASE_NOTES_v<version>.md`.
-3. Update `README.md` latest-release line and `website/index.html` version, asset names, sizes and SHA-256 hashes (hashes are computed after packaging: `sha256sum dist/ObsidianMusic-<ver>-x64.exe dist/ObsidianMusic-<ver>-portable.exe`).
-4. Ensure `tools/yt-dlp.exe` exists (`npm run fetch:ytdlp`).
-5. `npm run typecheck && npm run lint && npm run test && npm run test:live && npm run test:e2e && npm run test:site`
-6. `npm run package` → `dist/ObsidianMusic-<ver>-x64.exe`, `dist/ObsidianMusic-<ver>-portable.exe`, `dist/latest.yml`, `dist/…blockmap`, `dist/win-unpacked/`.
-7. `npm run verify:installer` and `npx playwright test tests/e2e/packaged.spec.ts`.
-8. Commit + push `main` (a website change triggers the `Deploy website to GitHub Pages` workflow).
-9. Tag and release:
-   ```bash
-   git tag -a v<ver> -m "Obsidian Music for Windows v<ver>"
-   git push origin v<ver>
-   gh release create v<ver> dist/ObsidianMusic-<ver>-x64.exe dist/ObsidianMusic-<ver>-portable.exe dist/latest.yml dist/ObsidianMusic-<ver>-x64.exe.blockmap \
-     --repo RavaniRoshan/obsidian-music-windows --title "Obsidian Music for Windows v<ver>" --notes-file docs/RELEASE_NOTES_v<ver>.md
-   ```
-10. Verify: `gh release view v<ver> --json assets`, `curl -4 -sL https://ravaniroshan.github.io/obsidian-music-windows/` and `curl -4 -sL https://github.com/…/releases/download/v<ver>/latest.yml`.
+1. Bump the version in `package.json` and `package-lock.json`. Add a `CHANGELOG.md` entry and `docs/RELEASE_NOTES_v<version>.md`.
+2. Run type checking, lint, unit tests, and the offline Electron and website browser checks. On Windows, run `npm run package` and `npm run verify:installer` to check packaging before tagging.
+3. Push the tested commit to `main`, then push an annotated `v<version>` tag on that commit. The Release workflow requires the tag and package versions to match. It builds the installer and portable EXE, verifies the installer, runs the packaged app against local fixtures, and publishes the files with `latest.yml`, the blockmap and `SHA256SUMS.txt`.
+4. Verify the published assets on GitHub Releases. Update `README.md`, the download links and actual asset metadata in `website/index.html`, and the expectations in `tests/site/test_site.py`. Push the website changes to `main` and verify the GitHub Pages deployment.
 
 The `electron-updater` config reads `latest.yml` from GitHub Releases (`publish: { provider: github, owner: RavaniRoshan, repo: obsidian-music-windows }` in `electron-builder.yml`).
 

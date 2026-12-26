@@ -11,8 +11,8 @@ from playwright.sync_api import sync_playwright
 BASE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8765/")
 SHOT_DIR = os.environ.get("SITE_SHOT_DIR", "")
 
-INSTALLER_HASH = "8cf83d574d570d4ccd6bee00b6c83bb11acf0fdd9a97b357b6578272be29e15c"
-PORTABLE_HASH = "3ebdf55d7cae19eea8e33093d0c78a22ab228c71c26006bd20e3917e11067ad8"
+INSTALLER_HASH = "2324b1ed46601e255c2edc8d1b483905fac9891f31e0db19bfc2fbf60da634f1"
+PORTABLE_HASH = "71b2fb7893ca3233a0f90467d29493b5fc1c9b38387ad5350fa4e8ed20237582"
 
 
 def check(condition, message, failures):
@@ -27,7 +27,7 @@ def take_shot(page, name):
     if not SHOT_DIR:
         return
     os.makedirs(SHOT_DIR, exist_ok=True)
-    page.screenshot(path=os.path.join(SHOT_DIR, name), full_page=False)
+    page.screenshot(path=os.path.join(SHOT_DIR, name), full_page=False, animations="disabled")
 
 
 def run_desktop(browser, failures):
@@ -43,7 +43,7 @@ def run_desktop(browser, failures):
     h1 = page.locator("h1").first.inner_text()
     check("Listen on your terms." == " ".join(h1.split()), "desktop: main headline is present", failures)
     check(page.locator("nav.nav-links a").count() >= 6, "desktop: nav links exist", failures)
-    check(page.locator(".plus-grid").count() == 1, "desktop: plus-mark background present", failures)
+    check(page.locator(".hero-preview").count() == 1, "desktop: product preview is present", failures)
 
     feature_count = page.locator(".feature").count()
     check(feature_count >= 12, f"desktop: {feature_count} feature cards", failures)
@@ -65,13 +65,13 @@ def run_desktop(browser, failures):
     )
     check(len(missing_dims) == 0, f"desktop: all images have width/height (missing: {missing_dims})", failures)
 
-    # download links point to the release assets (3.7.1)
+    # download links point to the release assets (3.7.2)
     hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href') || '')""")
     installer_links = [h for h in hrefs if h.endswith("-x64.exe")]
     portable_links = [h for h in hrefs if h.endswith("-portable.exe")]
     latest_yml = [h for h in hrefs if h.endswith("latest.yml")]
-    check(len(installer_links) >= 2 and all("/v3.7.1/" in h for h in installer_links), f"desktop: installer links use v3.7.1 ({len(installer_links)})", failures)
-    check(len(portable_links) >= 2 and all("/v3.7.1/" in h for h in portable_links), f"desktop: portable links use v3.7.1 ({len(portable_links)})", failures)
+    check(len(installer_links) >= 2 and all("/v3.7.2/" in h for h in installer_links), f"desktop: installer links use v3.7.2 ({len(installer_links)})", failures)
+    check(len(portable_links) >= 2 and all("/v3.7.2/" in h for h in portable_links), f"desktop: portable links use v3.7.2 ({len(portable_links)})", failures)
     check(len(latest_yml) >= 1, "desktop: latest.yml link present", failures)
 
     content = page.content()
@@ -81,7 +81,7 @@ def run_desktop(browser, failures):
     # changelog and release information
     check(page.locator(".changelog-entry").count() >= 6, f"desktop: {page.locator('.changelog-entry').count()} changelog entries", failures)
     check(page.locator(".release-list li").count() >= 6, f"desktop: {page.locator('.release-list li').count()} releases listed", failures)
-    check(page.locator(".release-table tbody tr").count() >= 4, "desktop: release asset table has 4 rows", failures)
+    check(page.locator(".release-table tbody tr").count() >= 5, "desktop: release asset table includes checksums", failures)
     check(page.locator("#releases .fact").count() >= 6, "desktop: release facts listed", failures)
     check(page.locator("#changelog").count() == 1 and page.locator("#releases").count() == 1, "desktop: changelog + releases sections present", failures)
 
@@ -117,8 +117,8 @@ def run_desktop(browser, failures):
     print(f"desktop: console errors = {console_errors}")
     check(len(console_errors) == 0, f"desktop: no console errors ({console_errors[:2]})", failures)
     if SHOT_DIR:
-        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         preview.get_by_role("button", name="Player").click()
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
     take_shot(page, "site-desktop-hero.png")
     page.evaluate("document.getElementById('features').scrollIntoView()")
     page.wait_for_timeout(900)

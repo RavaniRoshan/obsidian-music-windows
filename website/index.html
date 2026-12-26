@@ -8,7 +8,7 @@
       name="description"
       content="Play your local library and discover music on YouTube. Follow synced lyrics, tune playback with the built-in equalizer, and listen offline. Free and open source for Windows 10 and 11."
     />
-    <meta name="theme-color" content="#0f0d13" />
+    <meta name="theme-color" content="#0a090b" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Obsidian Music for Windows" />
     <meta
@@ -16,18 +16,17 @@
       content="Your YouTube Music library, local lossless files, synced lyrics and a full DSP chain — in a native Windows app. Free, open source (GPL-3.0)."
     />
     <meta property="og:url" content="https://ravaniroshan.github.io/obsidian-music-windows/" />
-    <meta property="og:image" content="https://ravaniroshan.github.io/obsidian-music-windows/assets/marketing/social.jpg" />
+    <meta property="og:image" content="https://ravaniroshan.github.io/obsidian-music-windows/assets/marketing/social.jpg?v=3.7.2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Obsidian Music for Windows with the full player and synced lyrics" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://ravaniroshan.github.io/obsidian-music-windows/" />
     <link rel="icon" type="image/png" href="assets/marketing/mark.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3.7.2" />
   </head>
   <body>
     <a class="skip-link" href="#top">Skip to content</a>
-    <div class="plus-grid" aria-hidden="true"></div>
 
     <header class="nav">
       <div class="nav-inner">
@@ -46,8 +45,8 @@
           <a href="#faq">FAQ</a>
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
-        <a class="nav-cta" href="#download">Download v3.7.1</a>
-        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav-links" aria-expanded="false"><span></span><span></span></button>
+        <a class="nav-cta" href="#download">Download v3.7.2</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav-links" aria-expanded="false" hidden><span></span><span></span></button>
       </div>
     </header>
 
@@ -57,14 +56,14 @@
         <div class="hero-inner">
           <div class="hero-copy">
             <p class="hero-platform">Obsidian Music for Windows</p>
-            <h1 class="hero-title" id="hero-title">Listen on<br />your terms.</h1>
-            <p class="hero-sub">Play your local collection and discover music on YouTube. Follow lyrics as they play, and fine-tune the sound to suit you.</p>
+            <h1 class="hero-title" id="hero-title">Listen on your terms.</h1>
+            <p class="hero-sub">A free Windows player for your local library, YouTube Music, and the way you like to listen.</p>
             <div class="hero-cta">
-              <a class="btn btn-primary btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-x64.exe">
+              <a class="btn btn-primary btn-large" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/ObsidianMusic-3.7.2-x64.exe">
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M2 4.5 11 3v8H2zm10-1.7 10-1.6V11H12zM2 12h9v8l-9-1.5zm10 0h10v9.8l-10-1.6z"/></svg>
                 Download for Windows
               </a>
-              <a class="btn btn-text" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-portable.exe">Portable version</a>
+              <a class="btn btn-text" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/ObsidianMusic-3.7.2-portable.exe">Portable version</a>
             </div>
             <p class="hero-meta">Windows 10 / 11 x64 <span></span> Free and open source</p>
           </div>
@@ -72,7 +71,7 @@
           <figure class="hero-preview">
             <a class="hero-shot screenshot-link" href="assets/screenshots/player.png" aria-label="Enlarge full player screenshot">
               <img src="assets/screenshots/player.png" srcset="assets/screenshots/player-800.webp 800w, assets/screenshots/player-1603.webp 1603w"
-                sizes="(max-width: 850px) 94vw, 55vw" alt="Obsidian Music full player with synced lyrics"
+                sizes="(max-width: 1000px) 94vw, 980px" alt="Obsidian Music full player with synced lyrics"
                 width="1603" height="1028" fetchpriority="high" />
             </a>
             <figcaption class="preview-caption">
@@ -85,20 +84,17 @@
             </figcaption>
           </figure>
         </div>
-        <div class="hero-bottom">
-          <a href="#features">Explore the features <span aria-hidden="true">↓</span></a>
-          <a href="#releases">Current release <strong>v3.7.1</strong></a>
-        </div>
+        <a class="hero-next" href="#features">Explore Obsidian <span aria-hidden="true">↓</span></a>
       </section>
 
       <!-- ── 01 Features ─────────────────────────────────────────────── -->
       <section id="features" class="section">
         <div class="section-inner">
-          <div class="section-label">Capabilities</div>
-          <h2 class="section-title">From your library to your next favorite.</h2>
-          <p class="section-lead">
-            Listen to your own files or search YouTube Music. Organize your collection, follow synced lyrics, and shape playback with the built-in equalizer.
-          </p>
+          <div class="feature-intro">
+            <h2 class="section-title">Your whole library.<br />Room to discover.</h2>
+            <p>Open your local files and build playlists alongside the music you find on YouTube. Follow the lyrics as they play, then shape the sound with a studio-style equalizer.</p>
+            <p>Listen offline with downloaded tracks, or bring your own lossless source.</p>
+          </div>
 
           <div class="feature-grid">
             <article class="feature">
@@ -206,69 +202,70 @@
       <!-- ── 02 Screenshots ─────────────────────────────────────────── -->
       <section id="screenshots" class="section section-alt">
         <div class="section-inner">
-          <div class="section-label">Screenshots</div>
-          <h2 class="section-title">See the desktop app.</h2>
-          <p class="section-lead">Select any screenshot to view it at full size.</p>
+          <div class="section-heading">
+            <h2 class="section-title">Inside the player.</h2>
+            <p class="section-lead">Select a screenshot for a closer look.</p>
+          </div>
           <div class="shot-grid">
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/home.png">
                 <img src="assets/screenshots/home-800.webp" alt="Home page with YouTube Music shelves" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Home — YouTube Music shelves, library stats and recently played</figcaption>
+              <figcaption><strong>Home</strong><span>YouTube Music shelves, library stats and recently played</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/search.png">
                 <img src="assets/screenshots/search-800.webp" alt="YouTube Music search results" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Search — top match, songs and browse results</figcaption>
+              <figcaption><strong>Search</strong><span>top match, songs and browse results</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/library.png">
                 <img src="assets/screenshots/library-800.webp" alt="Library page" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Library — playlists, downloads, local folders and tracks</figcaption>
+              <figcaption><strong>Library</strong><span>playlists, downloads, local folders and tracks</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/player.png">
                 <img src="assets/screenshots/player-800.webp" alt="Full player with synced lyrics" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Full player — artwork, transport, quality chip and word-synced lyrics</figcaption>
+              <figcaption><strong>Full player</strong><span>artwork, transport, quality chip and word-synced lyrics</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/discover.png">
                 <img src="assets/screenshots/discover-800.webp" alt="Discover page" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Discover — recommendations from YouTube Music up-next</figcaption>
+              <figcaption><strong>Discover</strong><span>recommendations from YouTube Music up-next</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/reel.png">
                 <img src="assets/screenshots/reel-800.webp" alt="Discovery reel" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Reel — best-part chip, lyric preview and story-card export</figcaption>
+              <figcaption><strong>Reel</strong><span>best-part chip, lyric preview and story-card export</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/equalizer.png">
                 <img src="assets/screenshots/equalizer-800.webp" alt="Equalizer page" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Equalizer — 15-band EQ, presets, effects, device profile and 16-band PEQ</figcaption>
+              <figcaption><strong>Equalizer</strong><span>15-band EQ, presets, effects, device profile and 16-band PEQ</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/sources.png">
                 <img src="assets/screenshots/sources-800.webp" alt="Sources page" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Sources — Addon, Native Lossless (Monochrome), JioSaavn and YouTube Music</figcaption>
+              <figcaption><strong>Sources</strong><span>Addon, Native Lossless (Monochrome), JioSaavn and YouTube Music</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/account.png">
                 <img src="assets/screenshots/account-800.webp" alt="Account dialog" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Account dialog — optional Google sign-in</figcaption>
+              <figcaption><strong>Account dialog</strong><span>optional Google sign-in</span></figcaption>
             </figure>
             <figure class="shot">
               <a class="screenshot-link" href="assets/screenshots/profile.png">
                 <img src="assets/screenshots/profile-800.webp" alt="Data and storage manager" width="1603" height="1028" loading="lazy" decoding="async" />
               </a>
-              <figcaption>Profile &amp; Settings — data &amp; storage manager</figcaption>
+              <figcaption><strong>Profile &amp; Settings</strong><span>data &amp; storage manager</span></figcaption>
             </figure>
           </div>
         </div>
@@ -277,57 +274,55 @@
       <!-- ── 03 Download ─────────────────────────────────────────────── -->
       <section id="download" class="section">
         <div class="section-inner">
-          <div class="section-label">Download</div>
-          <h2 class="section-title">Get Obsidian Music for Windows.</h2>
+          <h2 class="section-title">Make it yours.</h2>
           <p class="section-lead">
-            Latest release <strong>v3.7.1</strong> · Windows 10 / 11 (x64) · GPL-3.0 ·
-            <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.7.1" target="_blank" rel="noreferrer">release page on GitHub</a>
+            Latest release <strong>v3.7.2</strong> · Windows 10 / 11 (x64) · GPL-3.0 ·
+            <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.7.2" target="_blank" rel="noreferrer">release page on GitHub</a>
           </p>
 
           <div class="download-grid">
             <article class="download-card download-card-primary">
               <div class="download-tag">Recommended</div>
               <h3>Windows installer</h3>
-              <p class="download-file">ObsidianMusic-3.7.1-x64.exe · 188.8 MB</p>
+              <p class="download-file">ObsidianMusic-3.7.2-x64.exe · 181.9 MB</p>
               <p>
-                NSIS installer (per-user, no admin needed). Choose the install folder, creates desktop and Start menu shortcuts,
-                registers <code>obsidian://</code> links and audio file associations, and supports automatic updates.
+                Install for your Windows user account. Includes Start menu shortcuts, audio file associations, and automatic updates.
               </p>
-              <a class="btn btn-primary btn-large btn-block" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-x64.exe">Download installer</a>
+              <a class="btn btn-primary btn-large btn-block" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/ObsidianMusic-3.7.2-x64.exe">Download installer</a>
               <div class="hash">
                 <span>SHA-256</span>
-                <code>8cf83d574d570d4ccd6bee00b6c83bb11acf0fdd9a97b357b6578272be29e15c</code>
+                <code>2324b1ed46601e255c2edc8d1b483905fac9891f31e0db19bfc2fbf60da634f1</code>
               </div>
             </article>
             <article class="download-card">
               <div class="download-tag download-tag-muted">No installation</div>
               <h3>Portable executable</h3>
-              <p class="download-file">ObsidianMusic-3.7.1-portable.exe · 169.1 MB</p>
+              <p class="download-file">ObsidianMusic-3.7.2-portable.exe · 166.4 MB</p>
               <p>
-                A single executable — no installation, no registry changes. Data is still stored in your user profile
-                (<code>%APPDATA%\Obsidian Music</code>) unless you remove it in Profile → Data &amp; storage.
+                Run the app from a single file. Settings and library data are saved in your Windows user profile.
               </p>
-              <a class="btn btn-outline btn-large btn-block" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/ObsidianMusic-3.7.1-portable.exe">Download portable</a>
+              <a class="btn btn-outline btn-large btn-block" href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/ObsidianMusic-3.7.2-portable.exe">Download portable</a>
               <div class="hash">
                 <span>SHA-256</span>
-                <code>3ebdf55d7cae19eea8e33093d0c78a22ab228c71c26006bd20e3917e11067ad8</code>
+                <code>71b2fb7893ca3233a0f90467d29493b5fc1c9b38387ad5350fa4e8ed20237582</code>
               </div>
             </article>
           </div>
 
-          <div class="install-steps">
-            <h3 class="block-title">How to install</h3>
+          <details class="install-steps">
+            <summary>How to install</summary>
             <ol>
-              <li>Download <strong>ObsidianMusic-3.7.1-x64.exe</strong> (or the portable exe).</li>
+              <li>Download <strong>ObsidianMusic-3.7.2-x64.exe</strong> (or the portable exe).</li>
               <li>Windows SmartScreen may show “Windows protected your PC” because the build is unsigned — click <em>More info</em> → <em>Run anyway</em>.</li>
-              <li>Follow the installer (per-user install, choose any folder). Launch <strong>Obsidian Music</strong> from the Start menu or desktop.</li>
-              <li>On first launch the app creates its data, Liked Songs, Downloads folder, adds your <code>Music</code> folder if it has audio, warms the YouTube Music Home cache and starts playing right away.</li>
+              <li>Follow the installer and open <strong>Obsidian Music</strong> from the Start menu. If you chose the portable build, open the file directly.</li>
+              <li>Import a music folder or search for something to play. Sign-in is optional.</li>
             </ol>
-          </div>
+          </details>
 
           <div class="download-links">
             <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases" target="_blank" rel="noreferrer">All releases</a>
-            <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.1/latest.yml" target="_blank" rel="noreferrer">latest.yml (update manifest)</a>
+            <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/latest.yml" target="_blank" rel="noreferrer">latest.yml (update manifest)</a>
+            <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/SHA256SUMS.txt">SHA-256 file</a>
             <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">Source code</a>
             <a href="https://github.com/RavaniRoshan/obsidian-music-windows/issues" target="_blank" rel="noreferrer">Report an issue</a>
             <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Full CHANGELOG.md</a>
@@ -338,12 +333,9 @@
       <!-- ── 04 Release information ─────────────────────────────────── -->
       <section id="releases" class="section section-alt">
         <div class="section-inner">
-          <div class="section-label">Release information</div>
-          <h2 class="section-title">Release downloads.</h2>
+          <h2 class="section-title">Release files.</h2>
           <p class="section-lead">
-            Releases are published on GitHub Releases and consumed by the built-in auto-updater
-            (<code>electron-updater</code>). Installed copies check after startup, download in the background and show a
-            “Restart &amp; install” banner. You can also check manually in <strong>Profile &amp; Settings → Check for updates</strong>.
+            Check file sizes and release details before you install. Installed copies can also check for updates in <strong>Profile &amp; Settings</strong>.
           </p>
 
           <div class="release-table-wrap">
@@ -357,13 +349,13 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><code>ObsidianMusic-3.7.1-x64.exe</code></td>
-                  <td class="num">188,753,539 B</td>
+                  <td><code>ObsidianMusic-3.7.2-x64.exe</code></td>
+                  <td class="num">181,946,162 B</td>
                   <td>NSIS installer for Windows x64 (also the auto-update payload)</td>
                 </tr>
                 <tr>
-                  <td><code>ObsidianMusic-3.7.1-portable.exe</code></td>
-                  <td class="num">169,100,804 B</td>
+                  <td><code>ObsidianMusic-3.7.2-portable.exe</code></td>
+                  <td class="num">166,401,628 B</td>
                   <td>Portable single executable (no installation)</td>
                 </tr>
                 <tr>
@@ -372,54 +364,64 @@
                   <td>electron-updater manifest (version, sha512, size, release date)</td>
                 </tr>
                 <tr>
-                  <td><code>ObsidianMusic-3.7.1-x64.exe.blockmap</code></td>
-                  <td class="num">196,980 B</td>
+                  <td><code>ObsidianMusic-3.7.2-x64.exe.blockmap</code></td>
+                  <td class="num">191,047 B</td>
                   <td>Differential update block map</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/download/v3.7.2/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a></td>
+                  <td class="num">377 B</td>
+                  <td>Checksums for the Windows release files</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="release-facts">
-            <div class="fact"><span class="fact-label">Current version</span><span class="fact-value">3.7.1</span></div>
+            <div class="fact"><span class="fact-label">Current version</span><span class="fact-value">3.7.2</span></div>
             <div class="fact"><span class="fact-label">Released</span><span class="fact-value">2026-12-26</span></div>
             <div class="fact"><span class="fact-label">Platform</span><span class="fact-value">Windows 10 / 11 · x64</span></div>
             <div class="fact"><span class="fact-label">License</span><span class="fact-value">GPL-3.0</span></div>
             <div class="fact"><span class="fact-label">Data folder</span><span class="fact-value"><code>%APPDATA%\Obsidian Music</code></span></div>
             <div class="fact"><span class="fact-label">Downloads</span><span class="fact-value"><code>%USERPROFILE%\Music\Obsidian</code></span></div>
-            <div class="fact"><span class="fact-label">Auto-update</span><span class="fact-value">GitHub Releases · `latest.yml`</span></div>
+            <div class="fact"><span class="fact-label">Auto-update</span><span class="fact-value">GitHub Releases · <code>latest.yml</code></span></div>
             <div class="fact"><span class="fact-label">Source</span><span class="fact-value"><a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">RavaniRoshan/obsidian-music-windows</a></span></div>
           </div>
 
-          <h3 class="block-title">All releases</h3>
+          <h3 class="block-title">Version history</h3>
           <ul class="release-list">
             <li>
-              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.7.1" target="_blank" rel="noreferrer"><strong>v3.7.1</strong></a>
+              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.7.2"><strong>v3.7.2</strong></a>
               <span class="release-date">2026-12-26</span>
-              <span class="release-note">Latest — suggestions request timeout, live E2E retry, final v3.7.1 build</span>
+              <span class="release-note">Windows downloads restored, clearer playback errors, and verified installer checks</span>
             </li>
             <li>
-              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.7.0" target="_blank" rel="noreferrer"><strong>v3.7.0</strong></a>
+              <a href="#notes-3.7.1"><strong>v3.7.1</strong></a>
+              <span class="release-date">2026-12-26</span>
+              <span class="release-note">Search suggestion timeout and live test retries</span>
+            </li>
+            <li>
+              <a href="#notes-3.7.0"><strong>v3.7.0</strong></a>
               <span class="release-date">2026-12-26</span>
               <span class="release-note">Collapsible Spotify-style sidebar (Ctrl+B), sidebar E2E</span>
             </li>
             <li>
-              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.6.2" target="_blank" rel="noreferrer"><strong>v3.6.2</strong></a>
+              <a href="#notes-3.6.2"><strong>v3.6.2</strong></a>
               <span class="release-date">2026-12-26</span>
               <span class="release-note">Background writers guarded during “Remove all app data”</span>
             </li>
             <li>
-              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.6.1" target="_blank" rel="noreferrer"><strong>v3.6.1</strong></a>
+              <a href="#notes-3.6.1"><strong>v3.6.1</strong></a>
               <span class="release-date">2026-12-26</span>
               <span class="release-note">Pure-JS DES for JioSaavn in Electron, GitHub Pages website</span>
             </li>
             <li>
-              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.6.0" target="_blank" rel="noreferrer"><strong>v3.6.0</strong></a>
+              <a href="#notes-3.6.0"><strong>v3.6.0</strong></a>
               <span class="release-date">2026-12-26</span>
               <span class="release-note">Self-reliant bootstrap, Google sign-in dialog, data manager, uninstall cleanup, custom DNS, SBC/PCM, HLS/DASH, AutoMix, Spotify Canvas, Discovery reel</span>
             </li>
             <li>
-              <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases/tag/v3.5.4" target="_blank" rel="noreferrer"><strong>v3.5.4</strong></a>
+              <a href="#notes-3.5.4"><strong>v3.5.4</strong></a>
               <span class="release-date">2026-12-26</span>
               <span class="release-note">First public Windows release</span>
             </li>
@@ -430,20 +432,28 @@
       <!-- ── 05 Changelog ──────────────────────────────────────────── -->
       <section id="changelog" class="section">
         <div class="section-inner">
-          <div class="section-label">Changelog</div>
-          <h2 class="section-title">What changed.</h2>
+          <h2 class="section-title">What’s new.</h2>
           <p class="section-lead">
-            The complete history lives in
-            <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">CHANGELOG.md</a>.
-            Highlights of each Windows release:
+            Changes to the Windows player, from the first release to today. <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Read the full changelog</a>.
           </p>
 
           <div class="changelog">
-            <article class="changelog-entry">
+            <article class="changelog-entry" id="notes-3.7.2">
+              <header>
+                <h3>3.7.2</h3>
+                <span class="changelog-date">2026-12-26</span>
+                <span class="changelog-tag">Latest</span>
+              </header>
+              <ul>
+                <li>Windows update checks show the correct release notes.</li>
+                <li>Failed transcodes return playback errors instead of empty audio.</li>
+                <li>Windows packaging verifies install, launch, uninstall, playback, and tag writing before publish.</li>
+              </ul>
+            </article>
+            <article class="changelog-entry" id="notes-3.7.1">
               <header>
                 <h3>3.7.1</h3>
                 <span class="changelog-date">2026-12-26</span>
-                <span class="changelog-tag">Latest</span>
               </header>
               <ul>
                 <li>YouTube Music suggestions request now times out after 10 s instead of hanging.</li>
@@ -451,7 +461,7 @@
                 <li>Verified: 30 Electron E2E tests, 395 unit tests, 23 live tests, installer verification.</li>
               </ul>
             </article>
-            <article class="changelog-entry">
+            <article class="changelog-entry" id="notes-3.7.0">
               <header>
                 <h3>3.7.0</h3>
                 <span class="changelog-date">2026-12-26</span>
@@ -462,7 +472,7 @@
                 <li>Website and <code>design.md</code> updated.</li>
               </ul>
             </article>
-            <article class="changelog-entry">
+            <article class="changelog-entry" id="notes-3.6.2">
               <header>
                 <h3>3.6.2</h3>
                 <span class="changelog-date">2026-12-26</span>
@@ -473,7 +483,7 @@
                 <li>CI skips live-network E2E specs; workflows ensure bundled ffmpeg is installed; ESLint ignores the website.</li>
               </ul>
             </article>
-            <article class="changelog-entry">
+            <article class="changelog-entry" id="notes-3.6.1">
               <header>
                 <h3>3.6.1</h3>
                 <span class="changelog-date">2026-12-26</span>
@@ -484,7 +494,7 @@
                 <li>GitHub Pages website deployed from <code>website/</code>.</li>
               </ul>
             </article>
-            <article class="changelog-entry">
+            <article class="changelog-entry" id="notes-3.6.0">
               <header>
                 <h3>3.6.0</h3>
                 <span class="changelog-date">2026-12-26</span>
@@ -495,7 +505,7 @@
                 <li>Radix UI + Motion primitives; <code>design.md</code> design system.</li>
               </ul>
             </article>
-            <article class="changelog-entry">
+            <article class="changelog-entry" id="notes-3.5.4">
               <header>
                 <h3>3.5.4</h3>
                 <span class="changelog-date">2026-12-26</span>
@@ -511,8 +521,7 @@
       <!-- ── 06 FAQ ─────────────────────────────────────────────────── -->
       <section id="faq" class="section section-alt">
         <div class="section-inner">
-          <div class="section-label">FAQ</div>
-          <h2 class="section-title">Questions &amp; answers.</h2>
+          <h2 class="section-title">Good to know.</h2>
           <div class="faq">
             <details open>
               <summary>Do I have to sign in with Google?</summary>
@@ -588,21 +597,17 @@
       <div class="footer-inner">
         <div class="footer-brand">
           <img src="assets/marketing/mark.png" alt="" width="26" height="26" />
-          <span>Obsidian Music for Windows</span>
+          <span>Obsidian Music</span>
         </div>
-        <p>
+        <p class="footer-note">
           A Windows desktop port of <a href="https://github.com/Varun7009/Obsidian-Music" target="_blank" rel="noreferrer">Obsidian Music</a> by Varun7009 (GPL-3.0).
           Built with Electron, React, TypeScript and Radix UI. Not affiliated with YouTube, Google or Spotify.
         </p>
         <p class="footer-links">
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows" target="_blank" rel="noreferrer">GitHub repository</a>
-          <span>·</span>
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows/releases" target="_blank" rel="noreferrer">Releases</a>
-          <span>·</span>
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
-          <span>·</span>
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/LICENSE" target="_blank" rel="noreferrer">GPL-3.0 License</a>
-          <span>·</span>
           <a href="https://github.com/RavaniRoshan/obsidian-music-windows/blob/main/NOTICE.md" target="_blank" rel="noreferrer">Notices</a>
         </p>
       </div>
@@ -613,6 +618,6 @@
       <button id="lightbox-close" type="button" aria-label="Close screenshot" autofocus>✕</button>
     </dialog>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=3.7.2"></script>
   </body>
 </html>

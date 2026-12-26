@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Obsidian Glass
-description: 'A dark cinematic music-player system for Windows: pure-black canvas, warm "Molten" neutral accent, artwork-tinted surfaces, oversized SF Pro display typography, frosted-glass overlays and a quiet, dense desktop layout. The marketing website uses a companion "Light Pulse editorial" treatment (deep violet surface, vivid purple accent, oversized editorial type).'
+description: 'A dark cinematic music-player system for Windows: pure-black canvas, warm "Molten" neutral accent, artwork-tinted surfaces, oversized SF Pro display typography, frosted-glass overlays and a quiet, dense desktop layout. The marketing website uses a companion design with centered typography, near-black surfaces, and record-groove photography.'
 colors:
   # ── App: brand / accents
   primary: "#aea69b"
@@ -41,11 +41,11 @@ colors:
   error: "#ff4d4f"
   success: "#2ecc71"
   liked: "#ff5c7a"
-  # ── Marketing website (Deezer Light Pulse inspired)
-  web-surface: "#0f0d13"
-  web-surface-2: "#16131c"
-  web-surface-3: "#1a1622"
-  web-surface-4: "#221c2e"
+  # ── Marketing website
+  web-surface: "#0a090b"
+  web-surface-2: "#100f12"
+  web-surface-3: "#161418"
+  web-surface-4: "#232026"
   web-primary: "#a238ff"
   web-primary-bright: "#b95cff"
   web-primary-deep: "#6b1fb8"
@@ -238,8 +238,8 @@ components:
     rounded: "{rounded.md}"
     padding: "10px 12px"
   web-button-primary:
-    backgroundColor: "{colors.web-primary}"
-    textColor: "{colors.tertiary}"
+    backgroundColor: "#f1eef4"
+    textColor: "#151117"
     typography: "{typography.body-sm}"
     rounded: "{rounded.lg}"
     padding: "12px 32px"
@@ -259,7 +259,7 @@ components:
 # Obsidian Glass
 
 ## Overview
-Obsidian Music for Windows presents as a dark, cinematic music studio: a pure-black canvas with layered charcoal surfaces, a warm neutral "Molten" accent (`#aea69b`) used sparingly, and SF Pro type that ranges from 10.5 px micro-labels to 68 px display statements. Depth comes from artwork-tinted gradients, hairline borders (`rgba(255,255,255,0.07)`) and frosted-glass overlays rather than heavy shadows. The interface is desktop-first: a persistent left sidebar, a wide scrollable content stage, a fixed 86 px now-playing bar, and a full-screen player with a lyrics panel and a queue drawer. The marketing website continues the brand with a deeper violet-black surface, a vivid `#a238ff` accent and oversized editorial typography, with section rules and open spacing inspired by f13.com.
+Obsidian Music for Windows presents as a dark, cinematic music studio: a pure-black canvas with layered charcoal surfaces, a warm neutral "Molten" accent (`#aea69b`) used sparingly, and SF Pro type that ranges from 10.5 px micro-labels to 68 px display statements. Depth comes from artwork-tinted gradients, hairline borders (`rgba(255,255,255,0.07)`) and frosted-glass overlays rather than heavy shadows. The interface is desktop-first: a persistent left sidebar, a wide scrollable content stage, a fixed 86 px now-playing bar, and a full-screen player with a lyrics panel and a queue drawer. The marketing website uses a centered product reveal, record-groove photography, and generous space between sections.
 
 ## Colors
 - **Primary / Molten (`#aea69b`)** is the single accent: active navigation, switch "on" state, selected chips, progress fill, active lyric line and focus rings. It is deliberately desaturated so artwork remains the color source.
@@ -267,7 +267,7 @@ Obsidian Music for Windows presents as a dark, cinematic music studio: a pure-bl
 - **Text:** `#ffffff` primary, `#b0b8c8` secondary, `#6b7280` muted, `#3a3d50` disabled.
 - **Semantics:** danger `#ff4d4f`, success `#2ecc71`, liked `#ff5c7a`.
 - **Light theme:** canvas `#f7f7fa`, cards `#ffffff`, text `#0e0e14`; toggled via `data-theme="light"` (follow system via `appearance_theme_mode`).
-- **Website:** surface `#0f0d13`, cards `#1a1622`, elevated `#221c2e`, purple `#a238ff` (hover `#b95cff`, deep `#6b1fb8`), text `#fdfcfe`, muted `#a7a1b0`, border `rgba(253,252,254,0.12)`.
+- **Website:** surface `#0a090b`, panels `#161418`, elevated `#232026`, text `#fdfcfe`, muted `#a7a1b0`, and pale violet accents.
 
 ## Typography
 Two bundled fonts from the upstream project power the app: **SF Pro Display** (`obsidian_display_*`, weights 400–900) for headings, stats, lyrics and album titles, and **SF Pro UI** (`obsidian_sans.ttf`) for body text. **SF Pro Rounded** is available for friendly display moments. The marketing site uses the same fonts as subset WOFF2 files. The hero scales up to 106 px with a 0.87 line height and −0.065 em tracking. Section titles scale from 44 to 88 px.
@@ -320,13 +320,13 @@ Implementation (`src/renderer/src/components/Sidebar.tsx`):
 
 ## Marketing website
 
-The GitHub Pages site introduces the Windows player and offers a direct installer and portable download. Start with a two-column hero on desktop: product copy and downloads on the left, an actual app preview on the right. Stack them on small screens. Follow with capabilities, the full screenshot gallery, downloads, release information, changelog, and FAQ.
+The site takes inspiration from the centered product reveal and spacing of [Simeon](https://simeon.sh/). Obsidian's own record-groove artwork sits behind an actual app window. The feature introduction is set in large type, followed by an image gallery with two larger lead screenshots. The download section reprises the record artwork. Release files use a compact table, the changelog reads in chronological rows, and the FAQ uses native disclosure controls.
 
-- **Palette and type:** violet-black `#0f0d13`, elevated `#221c2e`, off-white `#fdfcfe`, muted `#a7a1b0`, and purple `#af50ff` for the primary download. Use the project's display and body typefaces in WOFF2. Let large headlines, fine rules, and open spacing define the layout.
-- **Images:** use the original record-groove backdrop and the real app window. The hero switches between the full player, discovery feed, and equalizer. The gallery uses 800 px WebP previews and links to the full-size PNGs for inspection. The player's demo cover and the 1200 × 630 social card are in `website/assets/marketing/`.
-- **Motion:** focus entry motion on the player, with a short dissolve when changing previews. The background moves with scroll on supported desktop browsers. Follow the system reduced-motion preference for all motion.
+- **Palette and type:** near-black `#0a090b`, raised neutral `#161418`, off-white `#fdfcfe`, muted `#a7a1b0`, and a light `#f1eef4` download button. Use the project's subset WOFF2 display and body fonts.
+- **Images:** the hero switches between the full player, Discover, and Equalizer. The gallery uses 800 px WebP thumbnails and links to the full-size PNGs. The original demo cover and the 1200 × 630 social card are in `website/assets/marketing/`.
+- **Motion:** the app window enters once, and switching previews uses a short dissolve. The record-groove backdrop drifts with scroll on supported desktop browsers. The system reduced-motion setting disables these effects.
 - **Capture:** After building the app, run `node scripts/capture-screenshots.mjs --local-only` on a display that can fit a 1603 × 1028 window. Omit `--local-only` to refresh the catalog screenshots as well.
-- **Release and verification:** GitHub Pages serves `website/` using `.github/workflows/pages.yml`. Use `python3 tests/site/run_site_test.py` for desktop and mobile browser checks.
+- **Verification:** GitHub Pages serves `website/`. Run `python3 tests/site/run_site_test.py` for desktop and mobile browser checks.
 
 ## Interaction patterns
 - Track rows: hover actions + right-click context menu + "⋯" dropdown (Play, Play next, Add to queue, Add to playlist, Download, Add/Remove from Liked Songs, Remove).
@@ -373,7 +373,7 @@ The GitHub Pages site introduces the Windows player and offers a direct installe
 - Do keep surfaces within the 4-step dark ladder and use hairline borders for separation.
 - Do keep every icon-only control labelled and every list row keyboard/context-menu reachable.
 - Do respect `prefers-reduced-motion` and the in-app reduced-effects setting.
-- Do use the website's purple (`#a238ff`) only for its primary CTA and active accents; everything else is white/grey on `#0f0d13`.
+- Do use the light website button for the primary download and reserve violet for artwork, focus, and active states.
 - Don't mix the app's Molten palette with the website's purple accent in the same surface.
 - Don't introduce bright secondary hues that compete with the accent.
 - Don't use `transition-all`; list properties explicitly (`transition-colors`, `transition-[transform,opacity]`).
