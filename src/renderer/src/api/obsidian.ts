@@ -62,6 +62,8 @@ export const api = {
   },
   checkUpdate: () => invoke<ReleaseInfo>(IPC.appCheckUpdate),
   consumeOpenRequests: () => invoke<import('@shared/openRequests').OpenRequest[]>(IPC.appConsumeOpenRequests),
+  saveImage: (dataUrl: string, defaultName?: string, saveToDownloads?: boolean) =>
+    invoke<string | null>(IPC.appSaveImage, { dataUrl, defaultName, saveToDownloads: saveToDownloads === true }),
   setLaunchAtLogin: (enabled: boolean) => invoke<boolean>(IPC.appSetLaunchAtLogin, { enabled }),
   update: {
     status: () => invoke<UpdateStatus>(IPC.appUpdateStatus),
@@ -136,6 +138,8 @@ export const api = {
     lyrics: (videoId: string) => invoke<string | null>(IPC.ytLyrics, { videoId }),
     upNext: (videoId: string, limit?: number) => invoke<Track[]>(IPC.ytUpNext, { videoId, limit }),
     resolveArtist: (name: string) => invoke<Track | null>(IPC.ytResolveArtist, { name }),
+    heatmap: (videoId: string) => invoke<import('@shared/bestPart').Heatmap | null>(IPC.ytHeatmap, { videoId }),
+    bestPart: (track: Track) => invoke<import('@shared/bestPart').BestPartStart>(IPC.ytBestPart, { track }),
     discover: (options: { seedVideoId?: string | null; seedTitle?: string | null; seedArtist?: string | null; seedThumbnailUrl?: string | null; limit?: number } = {}) => invoke<DiscoverResult>(IPC.ytDiscover, options),
     shows: (artistName: string) => invoke<import('@shared/shows').ArtistShowsResult | null>(IPC.showsForArtist, { artistName })
   },

@@ -1,4 +1,5 @@
 import { getCurrentDspConfig, getDspGraph, getDspRms } from '../audio/DspChain'
+import { buildStoryCardDataUrl } from '../lib/storyCard'
 import { useAppStore } from './appStore'
 import { useDownloadStore } from './downloadStore'
 import { useLibraryStore } from './libraryStore'
@@ -17,6 +18,7 @@ export function installDebugStores(): void {
     lyrics: useLyricsStore,
     downloads: useDownloadStore
   }
+  ;(window as unknown as { __obsidianDebug?: unknown }).__obsidianDebug = { buildStoryCardDataUrl }
   ;(window as unknown as { __obsidianAudio?: unknown }).__obsidianAudio = {
     getEngine,
     getDspGraph,

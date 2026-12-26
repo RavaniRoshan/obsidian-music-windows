@@ -8,8 +8,9 @@ import { useLibraryStore } from '../stores/libraryStore'
 import { usePlayerStore } from '../stores/playerStore'
 import { Artwork } from '../components/Artwork'
 import { EmptyState, SectionTitle, Spinner } from '../components/ui'
+import { DiscoveryReel } from '../components/DiscoveryReel'
 import { enqueueTracks, playTracks, toggleTrackLike } from '../lib/actions'
-import { formatSeconds } from '../lib/format'
+import { classNames, formatSeconds } from '../lib/format'
 
 const VIDEO_ID_REGEX = /^[A-Za-z0-9_-]{11}$/
 
@@ -22,6 +23,7 @@ export function DiscoverPage() {
   const [result, setResult] = useState<DiscoverResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [view, setView] = useState<'list' | 'reel'>('list')
 
   const load = useCallback(async (fromCurrent: boolean): Promise<void> => {
     setLoading(true)
@@ -87,6 +89,27 @@ export function DiscoverPage() {
         </div>
       </div>
 
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 rounded-full bg-black/40 p-1">
+          {(['list', 'reel'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              className={classNames(
+                'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-semibold transition-colors',
+                view === v ? 'bg-[var(--accent)] text-black' : 'text-[var(--text-secondary)] hover:text-white'
+              )}
+            >
+              {v === 'list' ? 'List' : 'Reel'}
+            </button>
+          ))}
+        </div>
+        <span className="text-[11.5px] text-[var(--text-muted)]">
+          {view === 'reel' ? 'Swipe through recommendations with lyric previews and best-part playback' : 'Browse all recommendations'}
+        </span>
+      </div>
+
       {result?.seed ? (
         <div className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-black/25 px-4 py-3">
           <Artwork track={result.seed} className="h-11 w-11 shrink-0 rounded-lg" iconSize={18} />
@@ -118,6 +141,13 @@ export function DiscoverPage() {
           icon={<Compass size={32} />}
           title="No recommendations yet"
           subtitle="Play a song or two and Discover will suggest similar tracks from YouTube Music."
+        />
+      ) : view === 'reel' ? (
+        <DiscoveryReel
+          tracks={tracks}
+          onNotInterested={(track) =>
+            setResult((prev) => (prev ? { ...prev, tracks: prev.tracks.filter((t) => t.videoId !== track.videoId) } : prev))
+          }
         />
       ) : (
         <>

@@ -46,6 +46,8 @@ import { connectSpotify, disconnectSpotify, getCanvasUrl, getSpotifyStatus } fro
 import { scanAllFolders, type ScanProgress } from '../library/LocalScanner'
 import { resolveStream } from '../playback/StreamResolver'
 import { getDiscoverTracks } from '../sources/youtube/YouTubeDiscover'
+import { getHeatmapForVideo } from '../sources/youtube/YouTubeHeatmap'
+import { getBestPartForTrack } from '../discovery/BestPartService'
 import { artistFavoriteTag } from '../../shared/playlists'
 import { searchYouTubeMusic as searchArtistCatalog } from '../sources/youtube/YouTubeMusicClient'
 import { checkForUpdates, getUpdateStatus, installUpdate } from '../updater/autoUpdater'
@@ -492,6 +494,42 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IPC.ytLyrics, ({ videoId }: { videoId: string }) => getLyricsFromYouTubeMusic(videoId))
   handle(IPC.ytUpNext, ({ videoId, limit }: { videoId: string; limit?: number }) => getUpNextTracks(videoId, limit ?? 25))
   handle(IPC.ytDiscover, (options: { seedVideoId?: string | null; seedTitle?: string | null; seedArtist?: string | null; seedThumbnailUrl?: string | null; limit?: number } = {}) => getDiscoverTracks(options))
+  handle(IPC.ytHeatmap, ({ videoId }: { videoId: string }) => {
+    requireString(videoId, 'videoId', 100)
+    return getHeatmapForVideo(videoId)
+  })
+  handle(IPC.ytBestPart, ({ track }: { track: Track }) => {
+    const obj = requireObject(track, 'track')
+    requireString(obj.videoId, 'track.videoId', 300)
+    requireString(obj.title, 'track.title', 1000)
+    requireString(obj.artist, 'track.artist', 1000)
+    return getBestPartForTrack(track, settings)
+  })
+  handle(IPC.appSaveImage, async ({ dataUrl, defaultName, saveToDownloads }: { dataUrl: string; defaultName?: string; saveToDownloads?: boolean }) => {
+    requireString(dataUrl, 'dataUrl', 30_000_000)
+    const match = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl)
+    if (!match) throw new Error('Expected a PNG data URL')
+    const buf = Buffer.from(match[1], 'base64')
+    const safeName = (defaultName ?? `obsidian-story-${Date.now()}.png`).replace(/[\\/:*?"<>|]/g, '_')
+    const dir = path.join(getDownloadsDir(settings.getAll()), 'Stories')
+    let filePath: string
+    if (saveToDownloads === true) {
+      fs.mkdirSync(dir, { recursive: true })
+      filePath = path.join(dir, safeName)
+    } else {
+      const win = getMainWindow()
+      const result = await dialog.showSaveDialog(win ?? undefined!, {
+        title: 'Save story card',
+        defaultPath: path.join(dir, safeName),
+        filters: [{ name: 'PNG image', extensions: ['png'] }]
+      })
+      if (result.canceled || !result.filePath) return null
+      filePath = result.filePath
+    }
+    fs.mkdirSync(path.dirname(filePath), { recursive: true })
+    fs.writeFileSync(filePath, buf)
+    return filePath
+  })
   handle(IPC.ytResolveArtist, async ({ name }: { name: string }) => {
     requireString(name, 'name', 300)
     const res = await searchArtistCatalog(name.trim(), 'artist')

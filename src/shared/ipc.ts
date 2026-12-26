@@ -79,6 +79,9 @@ export const IPC = {
   ytUpNext: 'yt:upNext',
   ytDiscover: 'yt:discover',
   ytResolveArtist: 'yt:resolveArtist',
+  ytHeatmap: 'yt:heatmap',
+  ytBestPart: 'yt:bestPart',
+  appSaveImage: 'app:saveImage',
 
   // External data
   showsForArtist: 'shows:forArtist',

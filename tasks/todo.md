@@ -11,7 +11,7 @@
 - [x] Task 6: Playlist extras: sorting, custom cover, favourite artists + tests
 - [x] Task 7: AutoMix: main-process analysis (BPM/energy), planner, renderer integration + tests
 - [x] Task 8: Spotify Canvas: sp_dc connect, token harvest, canvas lookup, video artwork + tests
-- [ ] Task 9: Discovery reel: vertical feed, best-part, lyric preview, story card export + tests
+- [x] Task 9: Discovery reel: vertical feed, best-part, lyric preview, story card export + tests
 - [ ] Task 10: Lyrics animations: fluid/kinetic animated styles + tests
 
 ## Phase 3: Documentation, verification, publishing

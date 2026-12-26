@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 /**
  * Port of Android core/data/canvas/SpotifyToken.kt and SpotifyCanvas.kt.
  *
