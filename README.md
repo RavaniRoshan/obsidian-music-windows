@@ -51,6 +51,11 @@ The SQLite schema mirrors the Android Room database v15 tables (`playlists`, `pl
 
 The JSON backup format (Profile → Your data → Export/Import) is the same `version: 1` schema the Android app writes, so an Android backup can be imported here and vice versa.
 
+## First run (self-reliant)
+On install/first launch the app automatically creates and saves its initial data: the data folders, the **Liked Songs** playlist, the **Downloads** download folder, the default settings (JioSaavn enabled, Lossless quality), a scan of your `Music` folder if it contains audio, a warmed YouTube Music Home cache, and (when signed in) a YouTube Music library sync. Signing in is optional.
+
+You can inspect or remove this data any time in **Profile & Settings → Data & storage** (storage breakdown, Clear cache, Remove all app data, optionally including downloads). Uninstalling also offers to remove `%APPDATA%\Obsidian Music` and `%USERPROFILE%\Music\Obsidian`.
+
 ## Sources
 
 Configure under **Sources** in the sidebar:
@@ -69,7 +74,7 @@ When playing a song, non-YouTube sources are tried in rank order for lossless / 
 ```bash
 npm run typecheck            # tsc for main/preload/renderer
 npm run lint                 # eslint
-npm run test                 # 23 unit/integration suites (293 tests), no network needed (local mock servers)
+npm run test                 # 32 unit/integration suites (391 tests), no network needed (local mock servers)
 npm run test:live            # live network tests (23 tests: YouTube Music, JioSaavn, Monochrome catalogue, lyrics, imports, Songkick shows)
 npm run test:e2e             # 24 Playwright Electron E2E tests (some live; includes the packaged-app test if dist/ is built)
 ```
@@ -84,6 +89,7 @@ Note: live network tests depend on third-party services (YouTube, JioSaavn, Mono
 - [docs/FEATURE_MAP_FULL.md](docs/FEATURE_MAP_FULL.md) — second-wave, exhaustive H2H feature map with Android evidence paths.
 - [docs/SOURCES.md](docs/SOURCES.md) — source protocols and endpoint reference.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md) — final verification evidence.
+- [design.md](design.md) — the Obsidian Glass design system (palette, type, layout, components, motion).
 - [NOTICE.md](NOTICE.md) — upstream attribution and third-party components.
 
 ## Known limitations

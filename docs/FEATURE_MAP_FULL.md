@@ -19,7 +19,7 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | A4 | Top match | `features/search/SearchViewModel.kt` (`resolvedTopMatch`), `SearchRanking.kt` | `pickTopResult()` + Top match card | Ported (heuristic scoring) |
 | A5 | Search history ("recently opened from search") | `search_history` table, `SearchHistoryDao` | same table; `searchHistory:*` IPC; `SearchPage.tsx` | Ported |
 | A6 | Recent query list | — (Android only stores tracks) | localStorage `obsidian.recentQueries.v1` | Added |
-| A7 | Voice search | `features/search/VoiceSearchManager.kt` | — | Not ported (Android `SpeechRecognizer`) |
+| A7 | Voice search | `features/search/VoiceSearchManager.kt` | — | Not available: Electron/Chromium has no speech recognition engine (Android `SpeechRecognizer`) |
 | A8 | Home feed (YouTube Music shelves) with offline cache | `features/home/HomeScreen.kt`, `HomeNetworkService.kt`, `HomeRepository.kt`, `home_shelves`/`home_tracks` | `HomePage.tsx`, `yt:home` handler caches to the same tables, falls back to cache | Ported |
 | A9 | Home category chips | `HomeCategoryChips` in `HomeScreen.kt` | Chips run a catalogue search | Simplified |
 | A10 | Downloaded playlists row on Home | `OfflineDownloadedPlaylistsRow` | `HomePage.tsx` "Downloaded Playlists" | Ported |
@@ -78,6 +78,7 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | C3 | Download folders as playlists (`isDownloadFolder=1`) | `DownloadRepository`, `PlaylistDao.getDownloadFolders` | same table structure; download folders listed on Library and Home | Ported |
 | C4 | Local-folder playlists vs online playlists separation | `PlaylistDao.getOnlinePlaylists/getLocalPlaylists` | `listOnlinePlaylists()` / `listLocalPlaylists()` | Ported |
 | C5 | Downloads: Standard / High / Lossless / Native Lossless | `DownloadQuality.kt`, `DownloadManager.kt` | `DownloadManager.ts` + `requestForDownloadQuality` | Ported |
+| C5a | Download over Wi-Fi only | `download_wifi_only` pref, `downloadsAllowedNow` | `NetworkCost.ts` reads Windows WinRT network cost via PowerShell (cached 60 s); `DownloadManager.downloadTrack` blocks on metered/roaming/limited connections with a clear error; Profile toggle. Unit tests in `networkCost.test.ts` and `downloadManager.test.ts` | Ported |
 | C6 | Download tagging + cover art (FLAC, MP3 ID3v2.3, MP4/M4A, OGG/Opus, WebM→Opus) | `AudioTagWriter.kt` (1,559) | `TagWriter.ts` + ffmpeg (`-c copy`, metadata, attached picture, explicit muxer) | Ported (replaced with ffmpeg) |
 | C7 | Embedded lyrics in downloads | `AudioTagWriter.formatLyricsForTag`, DownloadManager lyrics fetch | `TagMetadata.lyrics` supported by TagWriter; DownloadManager does not fetch lyrics | Simplified |
 | C8 | File naming `Title - Artist.ext`, 120-char cap, sanitization | `DownloadManager.buildOutputFileName` (line 1338) | `buildOutputFileName()` | Ported |
@@ -148,8 +149,8 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | E13e | Hi-Res Mode | `hi_res_enabled` + `DspEngine` Hi-Res MBC bands | +2.5 dB high shelf above 12 kHz scaled by device treble extension | Ported (mapped) |
 | E13b | HDR Dynamics (Pure / Restoration) | `HdrMode.kt`, `DspEngine.kt` | Extra DynamicsCompressorNode with Pure / Restoration presets | Ported (mapped) |
 | E13c | Loudness contour | `LoudnessContour.kt` (224) | Low-shelf 120 Hz + high-shelf 8 kHz scaled by `loudness_amount` | Simplified |
-| E13d | SBC (spectral bass conditioning) | `SbcEngine.kt` (190) | — | Not ported |
-| E14 | Output PCM mode (16-bit / float32) | `OutputPcmMode.kt`, `PrecisionAudioSink.kt` | setting kept; Web Audio is float32 internally | Not ported |
+| E13d | SBC (spectral bass conditioning) | `SbcEngine.kt` (190) | 15-band pre-EQ conditioning curve (25 Hz–16 kHz), Hi-Res air scaling (×0.7), band-split HF crest compressor (fs/4, attack 1.5 ms, release 60 ms, ratio 3.2, threshold −26 dB, knee 6 dB), −1 dB headroom trim (`SBC` constants in `src/shared/dsp.ts`, wired in `DspChain.ts`) | Ported |
+| E14 | Output PCM mode (16-bit / float32) | `OutputPcmMode.kt`, `PrecisionAudioSink.kt` | `output_pcm_mode` selectable in the Equalizer page and shown in the Audio pipeline modal and DSP config (`pcmMode`); Web Audio processes in 32-bit float internally, so the selection is informational | Adapted |
 | E15 | Dolby Atmos preference | `dolby_atmos` setting | `dolby_atmos` setting used in requests + playback transcode | Ported |
 | E16 | EQ backup/restore JSON | `core/audio/dsp/BackupCodec.kt` | custom presets in settings; no dedicated backup dialog | Simplified |
 
@@ -230,7 +231,7 @@ local folders, window bounds, playlist sort map.
 
 | # | Capability | Android evidence | Windows implementation | Status |
 |---|---|---|---|---|
-| J1 | Custom DNS (IPv4-first, DoH fallback) | `core/network/NetworkModule.kt` `ObsidianDns` | OS DNS | Not ported |
+| J1 | Custom DNS (IPv4-first, DoH fallback) | `core/network/NetworkModule.kt` `ObsidianDns` (34-190) | `src/main/network/ObsidianDns.ts`: IPv4-first ordering, 5 min fresh cache + 15 min stale fallback, in-flight dedupe, 5 s negative cooldown, DoH fallback (1.1.1.1 / 1.0.0.1 / 8.8.8.8 JSON API), loopback sinkhole detection; patched into `dns.lookup` / `dns.promises.lookup` for the whole main process plus `dns.setDefaultResultOrder('ipv4first')`. Unit tests in `tests/unit/obsidianDns.test.ts` | Ported |
 | J2 | Chunked bounded range reads for CDNs | `core/playback/ChunkedDataSource.kt` (439) | StreamProxy forwards client ranges; yt-dlp/youtubei URLs support full ranges | Adapted |
 | J3 | Retry/backoff/cooldowns | `SourceResolver`, `AddonClient`, `JioSaavnService`, `StreamHealthProber` | `SourceResolver.ts`, `AddonClient.ts`, `JioSaavnService.ts`, `YouTubeStreamResolver.ts` | Ported |
 | J4 | Sandboxed renderer | Android app sandbox | `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, CSP in `index.html`, allow-listed IPC channels in `preload/index.ts`, `will-navigate`/`setWindowOpenHandler` guards | Added |
@@ -240,15 +241,29 @@ local folders, window bounds, playlist sort map.
 
 ## K. Remaining not-ported items (summary)
 
-Everything that can meaningfully exist on Windows has been implemented; these remain:
+Everything that can meaningfully exist on Windows is implemented. What remains:
 
-1. **Android-only surfaces** (no Windows equivalent): home-screen widgets, Android Auto, lock-screen/notification shade controls, Instagram story share intent, APK self-update, haptics, storage-permission flows, battery-optimisation prompt, Wi-Fi-only downloads, custom DNS (OS resolver used), deep-link intent filters beyond `obsidian://` and file associations, Android speech voice search.
-2. **SBC (spectral bass conditioning)** DSP stage and **Output PCM 16/32-bit mode** (Web Audio is 32-bit float internally).
-3. **Spotify Canvas live lookup** is implemented but needs a real Spotify account (sp_dc) and could not be live-tested here; Spotify's `/api/token` endpoint also currently rejects plain HTTP requests (only the embedded web player in the login window is expected to succeed).
-4. **Monochrome verification** still depends on Cloudflare Turnstile (see L below).
-5. The Android app's fluid/kinetic **canvas-rendered lyric effects** are reproduced in CSS/DOM rather than the canvas shaders.
+1. **Android-only surfaces with no Windows equivalent**: home-screen widgets, Android Auto, lock-screen/notification shade controls, Instagram story share intent, APK self-update, haptics, storage-permission flows, battery-optimisation prompt, Android speech voice search, Android intent filters beyond `obsidian://` + file associations. Windows equivalents already present: tray, media keys, taskbar thumbnail buttons, notifications, Media Session API, Jump List, `obsidian://` deep links, audio file associations, electron-updater auto-update, story card PNG export.
+2. **Spotify Canvas live lookup** is implemented but needs a real Spotify login (`sp_dc` cookie) and Spotify's web-player token; not automatable here.
+3. **Monochrome verification** depends on Cloudflare Turnstile (may ask to click "Verify you are human").
+4. The Android app's **fluid/kinetic canvas-rendered lyric effects** are reproduced as DOM/CSS animations (word-level karaoke, four styles), not the original canvas shaders.
 
-Features ported in the final wave: YouTube account sign-in + Liked Songs / playlists sync, Spotify Canvas, AutoMix, HLS/DASH playback, 16-band PEQ, DBFB, Hi-Res mode, device profiles, Surround+, Crossfeed, Tube Warmth, HDR Dynamics, Loudness contour, playback speed, four lyrics styles with word-level animation, Discovery reel with best-part detection / lyric preview / story card export, playlist sorting, custom playlist covers, favorite artists, multi-link imports, deep links, file associations, Jump List, auto-update, CI/release workflows.
+Not yet implemented from the last report and now done in the final wave: SBC DSP stage, output PCM mode UI, custom DNS, Wi-Fi-only download enforcement, first-run self-reliance bootstrap, data storage manager, uninstall data-removal option, optional Google sign-in dialog, design system (`design.md`).
+
+## N. Self-reliance, data lifecycle and Windows packaging
+
+| # | Capability | Windows implementation | Status |
+|---|---|---|---|
+| N1 | First-run bootstrap ("generate and save data automatically") | `src/main/bootstrap/firstRunBootstrap.ts`: creates `artwork/`, `covers/`, `tmp/`, download dir; seeds the **Liked Songs** playlist and the **Downloads** download folder; auto-detects `%USERPROFILE%\Music` (skipping the downloads folder) and adds it as a local folder when it contains audio; records `bootstrap_version`. Background warm-up: incremental local scan, YouTube Music home cache prefetch (Home works offline after the first run), Monochrome session renewal, YouTube Music library auto-sync when signed in and last sync is > 24 h old, periodic Monochrome renewal check every 10 min. Tested in `tests/e2e/firstRun.spec.ts` | Ported/Added |
+| N2 | Defaults that work without setup | YouTube Music on; JioSaavn **enabled by default** (320 kbps AAC substitution); Native Lossless available after one verification; Lossless quality; crossfade on; Wi-Fi-only downloads on; queue checkpoint persisted | Added |
+| N3 | Sign-in is optional | Google sign-in lives in the Account dialog (`AccountDialog.tsx`): "Sign in with Google" + "Continue without an account". Nothing in the app requires an account; anonymous YouTube Music works | Ported |
+| N4 | Saved sessions survive restarts | `youtube-session.json` + `persist:youtube-login` cookies; `persist:spotify-canvas` session; SQLite/prefs in userData | Ported |
+| N5 | Data & storage manager | `src/main/data/DataManagement.ts` + `components/StorageManager.tsx`: size breakdown (database, artwork, covers, cache, logs, downloads), library counts, open data folder, **Clear cache** (lyrics/stream cache rows, artwork reset + rescan, tmp, Chromium HTTP cache), **Remove all app data** (DB rows, Electron storage, settings, YouTube session, artwork/covers/tmp/logs, optionally downloads; relaunches). Tested in `tests/e2e/dataManagement.spec.ts` | Added |
+| N6 | Uninstall option to remove all data | `build/installer.nsh` (`nsis.include`): on interactive uninstall asks "Remove Obsidian Music app data?" (`%APPDATA%\Obsidian Music`) and "Also delete downloaded music?" (`%USERPROFILE%\Music\Obsidian`); defaults to No; skipped during auto-update (`--updated`) and silent uninstall. Tested in `tests/unit/uninstallScript.test.ts` | Added |
+| N7 | Auto-update | `electron-updater` with electron-builder GitHub `publish` config (`RavaniRoshan/obsidian-music-windows`); checks 6 s after startup, shows a banner while downloading and a "Restart & install" button; Profile shows update status; `.github/workflows/release.yml` builds and publishes | Added |
+| N8 | Deep links, file associations, Jump List | `obsidian://play?v=…`, `obsidian://search?q=…`, `obsidian://library`, `obsidian://discover`, audio file associations, Jump List tasks; queued until the renderer is ready (`src/main/windows/deepLinks.ts`). Tested in `keyboardDeepLinks.spec.ts` + `deepLinks.test.ts` | Added |
+| N9 | Release engineering | `.github/workflows/ci.yml` (typecheck, lint, unit tests, build, E2E) and `release.yml` (tag-triggered build + GitHub Release assets); `electronDist` uses the local Electron distribution | Added |
+| N10 | Design system | `design.md` ("Obsidian Glass", inspired by Spotify + YouTube Music); tokens in `src/renderer/src/index.css`; Radix UI components in `components/ui.tsx` | Added |
 
 ## L. YouTube account (sign in once, like YouTube Music)
 - Sign in: Profile & Settings → Account → "Sign in with YouTube" opens `https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F` in an embedded window (clean Chrome UA, persistent `persist:youtube-login` session).

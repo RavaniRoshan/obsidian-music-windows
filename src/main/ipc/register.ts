@@ -85,7 +85,13 @@ export interface IpcDeps {
   getMainWindow: () => BrowserWindow | null
 }
 
-const APP_VERSION = '3.5.4'
+function appVersion(): string {
+  try {
+    return app.getVersion()
+  } catch {
+    return '3.6.0'
+  }
+}
 
 function formatHistoryTimestamp(ms: number): string {
   const d = new Date(ms)
@@ -120,7 +126,7 @@ export function registerIpc(deps: IpcDeps): void {
   // ── App & window ────────────────────────────────────────────────────────
   handle(IPC.appInfo, (): AppInfo => ({
     name: 'Obsidian Music',
-    version: APP_VERSION,
+    version: appVersion(),
     platform: process.platform,
     userDataPath: getUserDataDir(),
     dbPath: getDbPath(),

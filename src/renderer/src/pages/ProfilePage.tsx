@@ -203,7 +203,7 @@ export function ProfilePage() {
           Profile &amp; Settings
         </h1>
         <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-          Obsidian Music {info.version} · {info.androidVersion}
+          Obsidian Music {info.version} · based on Obsidian Music for Android {info.androidVersion}
         </p>
       </div>
 

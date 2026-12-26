@@ -149,7 +149,7 @@ export class AddonSource implements MusicSource {
       return {
         url,
         format,
-        headers: { ...(ans.headers ?? {}), 'User-Agent': ans.headers?.['User-Agent'] ?? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ObsidianMusic/3.5.4' },
+        headers: { ...(ans.headers ?? {}), 'User-Agent': ans.headers?.['User-Agent'] ?? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ObsidianMusic/3.6.0' },
         belowRequest,
         durationSec: null,
         sourceConfigId: this.configId

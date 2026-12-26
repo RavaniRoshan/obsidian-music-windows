@@ -14,7 +14,7 @@ on 2026-12-26. Commands are run from the project root.
 
 Command: `npm run test` (Vitest, `tests/unit/**/*.test.ts`)
 
-Result: **29 test files, 361 tests passed**.
+Result: **32 test files, 391 tests passed**.
 
 | Suite | Tests | Covers |
 |---|---:|---|
@@ -37,7 +37,7 @@ Result: **29 test files, 361 tests passed**.
 | `lyrics.test.ts` | 37 | TTML/enhanced LRC/karaoke/provider parsers (ported from `LyricsEngineTest.kt`), gaps, word runs, background vocals, translation batching, repository priority/cache/sidecar |
 | `bestPart.test.ts` | 12 | Port of `BestPart.kt`: heatmap validation, trend-relative peak, chorus detection, lyric snapping, fallback, pick |
 | `tagWriter.test.ts` | 7 | ffmpeg tagging mp3/flac/m4a, WebM→Opus fallback, ffprobe verification |
-| `downloadManager.test.ts` | 11 | Full download from mock addon (file, tags, cover, DB, folder, events), idempotency, opus remux, cancel, playlist download, offline-first local playback, missing-file fallback |
+| `downloadManager.test.ts` | 13 | Full download from mock addon (file, tags, cover, DB, folder, events), idempotency, opus remux, cancel, playlist download, offline-first local playback, missing-file fallback |
 | `backup.test.ts` | 3 | Export/import round trip, Android backup import, error cases |
 | `importParsers.test.ts` | 13 | YouTube link parsing, Spotify target/embed/NextData parsing, token extraction |
 | `playlists.test.ts` | 8 | Playlist sort port (SongSort), favorite-artist tag helpers, custom cover persistence |
@@ -46,7 +46,10 @@ Result: **29 test files, 361 tests passed**.
 | `spotifyCanvas.test.ts` | 19 | Token payload parsing, canvas matching, pathfinder search URL/response, REST fallback, canvas response, hash lookup, appServerConfig, cookie header, canvaz protobuf, service guards |
 | `deepLinks.test.ts` | 9 | `obsidian://` URL + jump list action + audio file parsing, request queue, IPC validators |
 | `youtubeAccount.test.ts` | 18 | Cookie parsing (`hasApiSid`, `extractSapisid`), `SAPISIDHASH`, `parseAccountMenuJson`, ytcfg probe parsing, account persistence / expiry / sign-out, `collectMusicNodes` walker, `syncYouTubeLibrary` (liked songs + playlists + refresh, with a mocked YouTube Music client and real SQLite) |
-| `dspPresets.test.ts` (shared DSP extras) | included above | PEQ 16-band defaults/clamping, device profile ranges, DBFB modes, Surround/Tube/HDR/Loudness mapping |
+| `artistShows.test.ts` | 8 | Songkick HTML artist matching, JSON-LD MusicEvent parsing, date badges/times, past/cancelled/other-artist filtering, malformed JSON |
+| `obsidianDns.test.ts` | 19 | ObsidianDns port: public host check, IPv4-first ordering, DoH JSON parsing, literal parsing, fresh/stale caches, in-flight dedupe, DoH fallback + sinkhole detection, negative cooldown, family filter, `dns.lookup` callback interface |
+| `networkCost.test.ts` | 6 | Windows WinRT network cost output parsing (Unrestricted/Fixed/Variable/roaming/limits/NoProfile/malformed) and PowerShell script |
+| `uninstallScript.test.ts` | 3 | NSIS uninstall prompts (`build/installer.nsh`), `--updated` / silent guards, electron-builder `include` + `deleteAppDataOnUninstall: false` |
 
 ## Live network tests
 
@@ -67,7 +70,7 @@ Note: these tests depend on third-party services and can flake under rate limiti
 
 Command: `npm run test:e2e` (real app process, production build, Electron 45.8.2)
 
-Result: **24 tests passed** (including the packaged-app test when `dist/win-unpacked` exists).
+Result: **29 tests passed** (including the packaged-app test when `dist/win-unpacked` exists).
 
 | Spec | What it proves |
 |---|---|
@@ -88,6 +91,11 @@ Result: **24 tests passed** (including the packaged-app test when `dist/win-unpa
 | `equalizer.spec.ts` | Web Audio graph with 15 bands + 2 sources and non-zero RMS; bit-perfect banner; band +6 dB live AudioParam; Bass Boost preset gains; 8D LFO gain/frequency; reverb Hall; Surround+ / Crossfeed / Tube Warmth / HDR Dynamics / Loudness contour / Hi-Res / DBFB / device profile / Pultec cut / 16-band PEQ live values; bit-perfect neutralizes everything; audio pipeline modal; light/dark theme |
 | `discover.spec.ts` | Discover page loads 25 recommendations from YouTube Music up-next and "Play all" starts playback with source type `DISCOVER` |
 | `reel.spec.ts` | Discover → Reel: best-part chip loads, plays from the best part (position at best part), story card PNG rendered and saved, "Not interested" removes a card |
+| `firstRun.spec.ts` | First run with no setup: Liked Songs + Downloads folder seeded, JioSaavn on, bootstrap version 2, data folders created, YouTube Music Home cache warmed, Sources page shows the built-in sources |
+| `animations.spec.ts` | Page transition sample (opacity 0.001 → 1), equalizer bars animation, artwork `fade-in`, Radix dialog (`data-state=open`, `slide-up`) + Escape closing, Radix dropdown menu items + Escape, Radix tooltip, toast `slide-up` + auto-dismiss, full player `slide-up`, reduced-effects flag |
+| `keyboardDeepLinks.spec.ts` | Keyboard shortcuts (Space, ArrowRight, Shift+ArrowRight, ArrowLeft, ArrowUp/Down, N, P, L, F) and `obsidian://search`, `obsidian://play`, action routing and opening a local audio file |
+| `dataManagement.spec.ts` | Storage info via IPC, Profile storage manager rows, Clear cache (library kept, artwork rescanned), remove-all modal validation, full data removal (settings/session/downloads dirs/DB rows), fresh relaunch re-bootstraps |
+| `dspExtras.spec.ts` | SBC conditioning: 15-band curve applied, crest topology, −1 dB headroom, audio still flowing; output precision persists; Audio pipeline modal shows values; bit-perfect neutralizes SBC |
 | `shellIntegration.spec.ts` | Window title updates to track, tray/media-key command channel (`playPause`, `next`), tray created (log), GitHub release check returns V3.5.4, close-to-tray hides the window |
 | `packaged.spec.ts` | Packaged `dist/win-unpacked/Obsidian Music.exe`: boot, local scan/play, DSP RMS, YouTube stream resolution via bundled `resources/bin/yt-dlp.exe`, download + ffmpeg tagging with the asar-unpacked `ffmpeg.exe`, `obsidian://artwork` protocol, tray creation |
 
@@ -130,7 +138,15 @@ Note: `electronDist: node_modules/electron/dist` is set in `electron-builder.yml
 | 20 | AutoMix equal-power transition | `automix.test.ts`, `automix.spec.ts` |
 | 21 | Spotify Canvas lookup | `spotifyCanvas.test.ts` (live lookup needs a Spotify login) |
 | 22 | Discovery reel + best part + story card | `bestPart.test.ts`, `reel.spec.ts` |
-| 23 | Packaged exe works end to end | `packaged.spec.ts` |
+| 23 | First-run self-reliance (seeded data, dirs, warm cache, default sources) | `firstRun.spec.ts` |
+| 24 | UI/UX animations (page transition, equalizer bars, artwork fade, Radix dialog/menu/tooltip, toast, full player, reduced effects) | `animations.spec.ts` |
+| 25 | Keyboard shortcuts + deep links (`obsidian://search`, `obsidian://play`, opened audio file) | `keyboardDeepLinks.spec.ts` |
+| 26 | Data & storage manager, clear cache, remove all app data | `dataManagement.spec.ts` |
+| 27 | SBC conditioning + output precision | `dspExtras.spec.ts`, `dspPresets.test.ts` |
+| 28 | Custom DNS (IPv4-first, DoH fallback) | `obsidianDns.test.ts` |
+| 29 | Wi-Fi-only downloads (WinRT network cost) | `networkCost.test.ts`, `downloadManager.test.ts` |
+| 30 | Uninstall data-removal option | `uninstallScript.test.ts` + `build/installer.nsh` |
+| 31 | Packaged exe works end to end | `packaged.spec.ts` |
 
 ### Live provider findings (2026-12-26)
 

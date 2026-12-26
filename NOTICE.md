@@ -24,13 +24,12 @@ All reverse-engineering notes are in `docs/REVERSE_ENGINEERING.md`.
 | lucide-react | ISC | Icons |
 | youtubei.js 18.3.0 | MIT | YouTube Music catalogue and client fallback |
 | yt-dlp (`yt-dlp.exe`, 2026.12.12) | Unlicense | YouTube stream URL extraction |
-| bgutils-js 4.0.3 | MIT | BotGuard support (available, not required by default) |
-| jsdom | MIT | BotGuard DOM environment dependency |
 | music-metadata 13.8.0 | MIT | Local file tags and cover extraction |
 | ffmpeg-static 5.3.0 (ffmpeg) | GPL/LGPL (see ffmpeg license) | Download tagging / remuxing |
 | node:sqlite (Node 24) | MIT | SQLite database |
 | electron-builder 26 | MIT | Windows installer / portable packaging |
 | Vitest 5, Playwright 1.66 | MIT / Apache-2.0 | Tests |
+| Radix UI (`radix-ui` 1.10), Motion 15, clsx, tailwind-merge | MIT | UI primitives, transitions, class handling |
 
 ## Fonts
 

@@ -305,7 +305,7 @@ export class StreamProxy {
       const range = req.headers.range
       if (range) upstreamHeaders['Range'] = range
       if (!upstreamHeaders['User-Agent']) {
-        upstreamHeaders['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ObsidianMusic/3.5.4'
+        upstreamHeaders['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ObsidianMusic/3.6.0'
       }
       const upstream = await fetch(entry.url, {
         method: req.method === 'HEAD' ? 'HEAD' : 'GET',

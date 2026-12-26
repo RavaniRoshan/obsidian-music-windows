@@ -2,6 +2,43 @@
 
 All notable changes to Obsidian Music for Windows.
 
+## [3.6.0] — 2026-12-26
+
+Final wave: every remaining gap that can exist on Windows, self-reliant first-run data, data lifecycle, optional Google sign-in UI, custom DNS, SBC/PCM DSP, HLS/DASH, AutoMix, Spotify Canvas, Discovery reel, artist shows, playlist extras, auto-update, deep links and a design system.
+
+### Added
+- **Self-reliant first-run bootstrap** (`src/main/bootstrap/firstRunBootstrap.ts`): creates the data directories, the **Liked Songs** playlist and the **Downloads** folder; auto-detects `%USERPROFILE%\Music` when it contains audio and adds it as a local folder; records `bootstrap_version`. Background warm-up: incremental local scan, YouTube Music home cache prefetch, Native Lossless session renewal, YouTube Music library auto-sync (24 h), periodic Monochrome renewal check.
+- **JioSaavn enabled by default** so 320 kbps substitution works without any setup.
+- **Data & storage manager** (`DataManagement.ts`, `StorageManager.tsx`): storage breakdown and counts, open data folder, **Clear cache**, **Remove all app data** (including an optional download deletion) with confirmation.
+- **Uninstall data removal option** (`build/installer.nsh`): asks whether to remove `%APPDATA%\Obsidian Music` and `%USERPROFILE%\Music\Obsidian`; skipped during auto-update and silent uninstall.
+- **Account dialog** with optional Google sign-in ("Sign in with Google", "Continue without an account"), signed-in profile view, sync and sign-out.
+- **Custom DNS** (`src/main/network/ObsidianDns.ts`): IPv4-first, fresh/stale caches, in-flight dedupe, negative cooldown, DoH fallback (1.1.1.1 / 1.0.0.1 / 8.8.8.8), loopback sinkhole detection; installed process-wide via `dns.lookup` / `dns.promises.lookup` + `dns.setDefaultResultOrder('ipv4first')`.
+- **HLS and DASH playback** through the ffmpeg transcode proxy (including embedded `data:` manifests).
+- **DSP extras**: 16-band parametric EQ, Surround+ (Off / Traditional / Front Stage / Ultra Wide), Crossfeed, Tube Warmth, HDR Dynamics (Pure / Restoration), Loudness contour with reference phon, DBFB (Off / Normal / High), Hi-Res mode, 6 device profiles + driver quality tier, Pultec analog bass boost / cut / center frequency, Bluetooth SBC conditioning (15-band curve, HF crest compressor, −1 dB headroom, Hi-Res air scaling), output precision setting.
+- **AutoMix** equal-power transitions with the Android `TrackAnalyzer`/`AutomixPlanner`/`TransitionPolicy` port (cue, tempo match when beat grids agree, manual fallback time, dynamic analysis toggle).
+- **Spotify Canvas** video artwork: embedded Spotify connect window, hidden web-player token harvest, client-token minting, pathfinder search + canvas query with REST / canvaz-cache fallbacks, video artwork in the full player.
+- **Discovery reel**: vertical snap feed with best-part detection (YouTube "Most replayed" heatmap → lyric chorus → fallback), 3-line lyric preview, best-part playback, like/playlist/queue/download/artist, not interested, 1080×1920 story-card PNG export.
+- **Artist shows** from Songkick (JSON-LD MusicEvent) on the artist page.
+- **Radio continuation** for PLAYLIST and REMOTE_PLAYLIST sessions (in addition to SEARCH / HOME_FEED / SINGLE_TRACK / DISCOVER).
+- **Playlist extras**: sorting (Default, Title A–Z/Z–A, Date added newest/oldest), custom cover from an image file, favorite artists collection.
+- **Lyrics**: word-level karaoke animation (`[data-word-state]`), four styles (Dynamic, Classic, Kinetic, Timeline), translation, sidecar `.lrc`.
+- **Playback speed** 0.5×–2×; **sleep timer** menu; expanded **Audio pipeline** diagnostics.
+- **Auto-update** via `electron-updater` (GitHub Releases) with an update banner and "Restart & install".
+- **Windows integration**: `obsidian://` deep links (`play`, `search`, `library`, `discover`, …), audio file associations, Jump List tasks (Search / Library / Discover), launch at login, Media Session API metadata/actions, crash and child-process logging, IPC payload validation.
+- **CI and release workflows** (`.github/workflows/ci.yml`, `release.yml`); `design.md` ("Obsidian Glass" design system).
+- **Discover** page (List + Reel views) driven by YouTube Music up-next.
+
+### Changed
+- UI primitives are now Radix UI based (Dialog, Switch, Tooltip, DropdownMenu, ContextMenu) with Motion page transitions, keyboard shortcuts and context menus.
+- The app version is read from `package.json` (`app.getVersion()`).
+- `electron-builder.yml` uses `electronDist: node_modules/electron/dist`, adds GitHub `publish`, `obsidian://` protocol, audio file associations and the custom NSIS uninstall include.
+- The YouTube Music search client retries an empty/failed filtered search once.
+
+### Fixed
+- Queue panel was hidden behind the full player.
+- `installObsidianFetch` logged before the userData path was applied, sending logs to the default AppData folder.
+- E2E expectations for seeded playlists and the default JioSaavn state.
+
 ## [3.5.4] — 2026-12-26
 
 First public Windows release. Desktop port of [Obsidian Music for Android](https://github.com/Varun7009/Obsidian-Music) v3.5.4 (versionCode 18).
