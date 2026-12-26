@@ -214,13 +214,13 @@ Screenshots: `Preview/Player.jpg`, `Preview/Lyrics.jpg`, `Preview/Pill.jpg`, `Pr
 | Media3 `MediaSessionService` + notification + lock screen | HTMLAudioElement + Web Audio, tray, media keys, taskbar buttons, window title | Adapted |
 | WebView BotGuard PoToken | `yt-dlp` sidecar (primary), `youtubei.js` clients (verified fallback) | Replaced/adapted |
 | WebView Monochrome challenge | Hidden/visible BrowserWindow at `http://tauri.localhost` (intercepted) showing the iframe | Ported |
-| ExoPlayer HLS/DASH | Not supported (Chromium has no native HLS/DASH) — such streams are skipped with a log | Not ported |
+| ExoPlayer HLS/DASH | ffmpeg decodes HLS (.m3u8) and DASH (.mpd) manifests inside the local stream proxy (`StreamProxy.serveTranscode` → WAV) | Ported |
 | Room database v15 | SQLite via `node:sqlite`, same table names/columns | Ported |
 | SharedPreferences `UserPreferencesManager` | `settings.json` with the same key names | Ported |
 | `AudioTagWriter` (pure Kotlin) | ffmpeg (`-c copy` + metadata + attached picture) | Replaced (same result) |
 | `JadooDspManager` (native AudioTrack) | Web Audio graph: BiquadFilter ×15, low-shelf, StereoPanner LFO, ConvolverNode, WaveShaper, DynamicsCompressor | Ported (subset) |
-| `CrossfadeEngine` (dual ExoPlayer) | dual HTMLAudioElement with per-step volume fade | Ported (simplified) |
-| `TransitionPlanner` AutoMix (beat detection) | crossfade only | Not ported |
+| `CrossfadeEngine` (dual ExoPlayer) | dual HTMLAudioElement with per-step volume fade (linear crossfade, or AutoMix equal-power with cue + tempo match) | Ported (simplified) |
+| `TransitionPlanner` AutoMix | `src/shared/automix.ts`: TrackAnalyzer heuristic analysis, AutomixPlanner policy, equal-power curves, headroom, tempo match | Ported |
 | Widgets / Android Auto / lock screen | tray / media keys / taskbar | Replaced |
 | Instagram story export | — | Not ported |
 | APK updater | GitHub release check | Replaced |
