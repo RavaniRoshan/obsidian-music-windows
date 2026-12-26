@@ -6,13 +6,16 @@
  * back to DNS-over-HTTPS (Cloudflare 1.1.1.1 / Google 8.8.8.8) when the system resolver fails
  * or sinkholes a public hostname to loopback.
  *
- * `installObsidianFetch()` installs this resolver as the lookup of an undici Agent and routes the
- * main process's global fetch through it, and sets Node's default DNS result order to IPv4-first.
+ * `installObsidianDns()` patches Node's `dns.lookup` / `dns.promises.lookup` (used by the built-in
+ * fetch / net / http stack) with this resolver and sets Node's default DNS result order to IPv4-first.
  */
 import dns from 'node:dns'
 import type { LookupAddress } from 'node:dns'
-import { Agent, fetch as undiciFetch } from 'undici'
 import { log } from '../logging/logger'
+
+// Captured before any patching so our system resolver never recurses.
+const nativeCallbackLookup = dns.lookup.bind(dns)
+const nativePromiseLookup = dns.promises.lookup.bind(dns.promises)
 
 const TAG = 'ObsidianDns'
 
@@ -178,7 +181,7 @@ export interface DnsDeps {
 function defaultDeps(): DnsDeps {
   return {
     systemLookup: async (hostname) => {
-      const res = await dns.promises.lookup(hostname, { all: true, verbatim: true })
+      const res = await nativePromiseLookup(hostname, { all: true, verbatim: true })
       return res.map((r) => ({ address: r.address, family: r.family === 6 ? 6 : 4 }))
     },
     dohLookup: (hostname) => lookupViaDoh(hostname),
@@ -313,29 +316,53 @@ export function createObsidianLookup(deps: Partial<DnsDeps> = {}): typeof dns.lo
   return lookupFn as unknown as typeof dns.lookup
 }
 
-let fetchInstalled = false
+let dnsInstalled = false
 
-/** Installs the custom resolver as the main-process fetch dispatcher and sets IPv4-first DNS order. */
-export function installObsidianFetch(): void {
-  if (fetchInstalled) return
-  fetchInstalled = true
+/**
+ * Installs the ObsidianDns resolver for the whole main process by patching `dns.lookup` and
+ * `dns.promises.lookup` (the built-in fetch/net/http stack calls them), and sets IPv4-first order.
+ */
+export function installObsidianDns(): void {
+  if (dnsInstalled) return
+  dnsInstalled = true
   try {
     dns.setDefaultResultOrder('ipv4first')
   } catch {
     // ignore
   }
   try {
-    const lookup = createObsidianLookup();
-    const agent = new Agent({ connect: { lookup: lookup as never } });
-    (globalThis as unknown as { fetch: typeof fetch }).fetch = ((input: unknown, init?: unknown) =>
-      undiciFetch(input as never, { ...(init as Record<string, unknown>), dispatcher: agent } as never)) as typeof fetch
-    log.info(TAG, 'Obsidian DNS installed for the main-process fetch (IPv4-first, DoH fallback)')
+    const lookup = createObsidianLookup({
+      systemLookup: async (hostname) => {
+        const res = await new Promise<LookupAddress[]>((resolve, reject) => {
+          nativeCallbackLookup(hostname, { all: true, verbatim: true }, (err, addresses) => {
+            if (err) reject(err)
+            else resolve(addresses)
+          })
+        })
+        return res.map((r) => ({ address: r.address, family: r.family === 6 ? 6 : 4 }))
+      }
+    });
+    dns.lookup = lookup as typeof dns.lookup;
+    dns.promises.lookup = (async (hostname: string, options?: unknown) => {
+      const opts = (options && typeof options === 'object' ? options : {}) as { family?: number; all?: boolean };
+      const addresses = await lookupWithFallback(hostname, opts);
+      if (opts.all) return addresses.map((a) => ({ address: a.address, family: a.family }));
+      return { address: addresses[0].address, family: addresses[0].family };
+    }) as unknown as typeof dns.promises.lookup
+    log.info(TAG, 'Obsidian DNS installed process-wide (IPv4-first, DoH fallback)')
   } catch (error) {
-    log.warn(TAG, `Could not install Obsidian DNS fetch: ${error instanceof Error ? error.message : String(error)}`)
+    log.warn(TAG, `Could not install Obsidian DNS: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
 
-export function resetObsidianFetchForTests(): void {
-  fetchInstalled = false
+/** Backwards-compatible alias. */
+export const installObsidianFetch = installObsidianDns
+
+export function resetObsidianDnsForTests(): void {
+  dnsInstalled = false
   clearDnsCache()
+}
+
+export function resetObsidianFetchForTests(): void {
+  resetObsidianDnsForTests()
 }

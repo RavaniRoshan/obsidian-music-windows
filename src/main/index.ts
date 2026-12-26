@@ -19,12 +19,13 @@ import { createTray, destroyTray } from './windows/tray'
 
 app.setName('Obsidian Music')
 if (process.platform === 'win32') app.setAppUserModelId('com.varun.obsidian.windows')
-installObsidianFetch()
 registerArtworkScheme()
 
 if (process.env.OBSIDIAN_USER_DATA) {
   app.setPath('userData', process.env.OBSIDIAN_USER_DATA)
 }
+
+installObsidianFetch()
 
 process.on('uncaughtException', (error) => log.error('Main', 'uncaughtException', error))
 process.on('unhandledRejection', (reason) => log.warn('Main', 'unhandledRejection', reason))

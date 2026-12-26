@@ -3,7 +3,7 @@ import { usePlayerStore } from '../stores/playerStore'
 import { useLibraryStore } from '../stores/libraryStore'
 import { useAppStore } from '../stores/appStore'
 import { Artwork } from './Artwork'
-import { IconButton, Spinner } from './ui'
+import { IconButton, PlayPauseBars, Spinner } from './ui'
 import { formatTime, classNames } from '../lib/format'
 
 export function NowPlayingBar() {
@@ -51,7 +51,10 @@ export function NowPlayingBar() {
   }
 
   return (
-    <footer className="relative flex h-[86px] shrink-0 items-center gap-4 border-t border-[var(--border)] bg-[var(--bg-surface-1)]/80 px-4 backdrop-blur-xl">
+    <footer
+      data-testid="now-playing-bar"
+      className="relative flex h-[86px] shrink-0 items-center gap-4 border-t border-[var(--border)] bg-[var(--bg-surface-1)]/80 px-4 backdrop-blur-xl"
+    >
       {/* thin progress line on top edge */}
       <div className="absolute left-0 top-0 h-[2px] w-full bg-white/5">
         <div className="h-full bg-[var(--accent)] transition-[width] duration-150" style={{ width: `${progressPct}%` }} />
@@ -65,7 +68,10 @@ export function NowPlayingBar() {
       >
         <Artwork track={currentTrack} className="h-[54px] w-[54px] shrink-0 rounded-xl shadow-lg" iconSize={24} />
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold">{currentTrack?.title ?? 'Nothing playing'}</div>
+          <div className="flex items-center gap-2">
+            {isPlaying ? <PlayPauseBars playing /> : null}
+            <span className="truncate text-[14px] font-semibold">{currentTrack?.title ?? 'Nothing playing'}</span>
+          </div>
           <div className="truncate text-[12.5px] text-[var(--text-secondary)]">
             {currentTrack?.artist ?? 'Pick a song to start listening'}
           </div>

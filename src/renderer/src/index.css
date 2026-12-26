@@ -84,6 +84,11 @@
   --accent-dark: #8a8275;
   --danger: #ff4d4f;
   --success: #2ecc71;
+  --ease-obsidian: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+  --ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px rgba(174, 166, 155, 0.75);
   color-scheme: dark;
 }
 
@@ -129,6 +134,26 @@ textarea,
 
 button {
   font-family: inherit;
+}
+
+::selection {
+  background: rgba(174, 166, 155, 0.35);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(174, 166, 155, 0.85);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+img.artwork-img {
+  animation: fade-in 200ms ease both;
 }
 
 /* Thin, translucent scrollbars */
@@ -261,6 +286,53 @@ input[type='range'].obsidian-range:hover::-webkit-slider-thumb {
   }
   50% {
     transform: scaleY(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes soft-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.1) 37%, rgba(255, 255, 255, 0.04) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.glow-soft {
+  animation: soft-glow 3.2s ease-in-out infinite;
+}
+
+[data-reduced-effects='true'] *,
+[data-reduced-effects='true'] *::before,
+[data-reduced-effects='true'] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 }
 

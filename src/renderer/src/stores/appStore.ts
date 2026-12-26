@@ -208,6 +208,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
       resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
     }
     document.documentElement.dataset.theme = resolved
+    document.documentElement.dataset.reducedEffects =
+      get().settings?.reduced_effects === true || get().settings?.reduced_effects === undefined ? String(get().settings?.reduced_effects === true) : 'false'
     set({ resolvedTheme: resolved })
   }
 }))

@@ -34,7 +34,7 @@ export function Artwork({
       alt=""
       draggable={false}
       onError={() => setFailed(true)}
-      className={classNames('object-cover bg-[#141414]', className)}
+      className={classNames('artwork-img object-cover bg-[#141414]', className)}
     />
   )
 }
