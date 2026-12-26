@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Obsidian Glass
-description: A dark cinematic music-player system for Windows: pure-black canvas, warm "Molten" neutral accent, artwork-tinted surfaces, oversized SF Pro display typography, frosted-glass overlays and a quiet, dense desktop layout. The marketing website uses a companion "Light Pulse editorial" treatment (deep violet surface, vivid purple accent, oversized editorial type).
+description: 'A dark cinematic music-player system for Windows: pure-black canvas, warm "Molten" neutral accent, artwork-tinted surfaces, oversized SF Pro display typography, frosted-glass overlays and a quiet, dense desktop layout. The marketing website uses a companion "Light Pulse editorial" treatment (deep violet surface, vivid purple accent, oversized editorial type).'
 colors:
   # ── App: brand / accents
   primary: "#aea69b"
