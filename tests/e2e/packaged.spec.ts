@@ -101,7 +101,9 @@ test.describe('Packaged application', () => {
         { timeout: 15_000 }
       )
 
-      // YouTube stream resolution works in the packaged app (bundled resources/bin/yt-dlp.exe)
+      // YouTube stream resolution works in the packaged app (bundled resources/bin/yt-dlp.exe).
+      // JioSaavn is enabled by default, so turn it off to force the YouTube path.
+      await window.evaluate(() => window.obsidian.invoke('settings:set', { key: 'jiosaavn_enabled', value: false }))
       const ytResolved = (await window.evaluate(() =>
         window.obsidian.invoke('stream:resolve', {
           track: { videoId: 'JCf7lKL1UQ4', title: 'Big Dawgs', artist: 'Hanumankind', durationSec: 191 }

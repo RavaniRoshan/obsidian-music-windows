@@ -14,7 +14,7 @@ on 2026-12-26. Commands are run from the project root.
 
 Command: `npm run test` (Vitest, `tests/unit/**/*.test.ts`)
 
-Result: **32 test files, 391 tests passed**.
+Result: **33 test files, 395 tests passed**.
 
 | Suite | Tests | Covers |
 |---|---:|---|
@@ -36,7 +36,7 @@ Result: **32 test files, 391 tests passed**.
 | `queue.test.ts` | 11 | Seeded shuffle permutations, full-coverage cycles, session seeds, bounded/continuous types, radio continuation rules |
 | `lyrics.test.ts` | 37 | TTML/enhanced LRC/karaoke/provider parsers (ported from `LyricsEngineTest.kt`), gaps, word runs, background vocals, translation batching, repository priority/cache/sidecar |
 | `bestPart.test.ts` | 12 | Port of `BestPart.kt`: heatmap validation, trend-relative peak, chorus detection, lyric snapping, fallback, pick |
-| `tagWriter.test.ts` | 7 | ffmpeg tagging mp3/flac/m4a, WebM→Opus fallback, ffprobe verification |
+| `tagWriter.test.ts` | 8 | ffmpeg tagging mp3/flac/m4a, WebM→Opus fallback, ffprobe verification |
 | `downloadManager.test.ts` | 13 | Full download from mock addon (file, tags, cover, DB, folder, events), idempotency, opus remux, cancel, playlist download, offline-first local playback, missing-file fallback |
 | `backup.test.ts` | 3 | Export/import round trip, Android backup import, error cases |
 | `importParsers.test.ts` | 13 | YouTube link parsing, Spotify target/embed/NextData parsing, token extraction |
@@ -50,6 +50,7 @@ Result: **32 test files, 391 tests passed**.
 | `obsidianDns.test.ts` | 19 | ObsidianDns port: public host check, IPv4-first ordering, DoH JSON parsing, literal parsing, fresh/stale caches, in-flight dedupe, DoH fallback + sinkhole detection, negative cooldown, family filter, `dns.lookup` callback interface |
 | `networkCost.test.ts` | 6 | Windows WinRT network cost output parsing (Unrestricted/Fixed/Variable/roaming/limits/NoProfile/malformed) and PowerShell script |
 | `uninstallScript.test.ts` | 3 | NSIS uninstall prompts (`build/installer.nsh`), `--updated` / silent guards, electron-builder `include` + `deleteAppDataOnUninstall: false` |
+| `des.test.ts` | 3 | Pure-JS DES-ECB: FIPS test vector, PKCS#5 round trips, invalid input handling |
 
 ## Live network tests
 
@@ -119,21 +120,29 @@ Command: `npm run verify:installer` (`scripts/verify-installer.mjs`)
 Result: **INSTALLER VERIFICATION PASSED**
 
 ```
-Installer: C:\Users\shiva\Obsidian-Music-Desktop\dist\ObsidianMusic-3.6.0-x64.exe
+Installer: C:\Users\shiva\Obsidian-Music-Desktop\dist\ObsidianMusic-3.6.1-x64.exe
 installer exit code: 0
 installed app exe: OK (251171328 bytes)
-installed app.asar: OK (45836952 bytes)
+installed app.asar: OK (56819081 bytes)
 installed yt-dlp.exe: OK (23676803 bytes)
 installed ffmpeg.exe: OK (82797568 bytes)
-installed app info: {"name":"Obsidian Music","version":"3.6.0","userDataPath":"…"}
+installed app info: {"name":"Obsidian Music","version":"3.6.1","userDataPath":"…"}
 uninstaller exit code: 0
-after waiting 4s: install dir exists = true , exe exists = false
+after waiting 4s: install dir exists = false , exe exists = false
 INSTALLER VERIFICATION PASSED
 ```
 
-The script silently installs `dist/ObsidianMusic-3.6.0-x64.exe` to a temporary directory (`/S /D=<temp>`), verifies the installed
+The script silently installs `dist/ObsidianMusic-3.6.1-x64.exe` (the newest installer) to a temporary directory (`/S /D=<temp>`), verifies the installed
 files (exe, app.asar, bundled yt-dlp.exe, asar-unpacked ffmpeg.exe), launches the installed app with Playwright and checks
 `app:info` (name/version/userData path), then runs the uninstaller silently (`/S`) and waits until the installed exe is removed.
+
+## Website (GitHub Pages)
+
+- Source: `website/` (`index.html`, `styles.css`, `script.js`, `assets/` with 10 screenshots captured from the running app by `scripts/capture-screenshots.mjs`, bundled fonts, logo).
+- Deployment: `.github/workflows/pages.yml` (Deploy website to GitHub Pages — success, 20 s).
+- URL: https://ravaniroshan.github.io/obsidian-music-windows/
+- Verified: `curl -4 -sIL` → `HTTP/1.1 200 OK`, `Content-Length: 26783`, `Content-Type: text/html; charset=utf-8`; screenshot asset `assets/screenshots/home.png` → `HTTP/1.1 200 OK`, `Content-Length: 467232`.
+- GitHub Pages settings: `build_type: workflow`, `public: true`, `https_enforced: true`, source `main:/`.
 
 ## Step-by-step live acceptance checklist
 

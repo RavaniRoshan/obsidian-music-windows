@@ -31,6 +31,9 @@ jobs:
       - name: Download Electron binary
         run: node node_modules/electron/install.js
 
+      - name: Ensure bundled ffmpeg is installed
+        run: node node_modules/ffmpeg-static/install.js
+
       - name: Download yt-dlp
         run: npm run fetch:ytdlp
 

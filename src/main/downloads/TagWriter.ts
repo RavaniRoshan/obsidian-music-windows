@@ -192,18 +192,110 @@ export async function embedTags(
   return { ok: false, usedArtwork: false, error: result.stderr.slice(0, 300) }
 }
 
-/** Runs ffprobe (via ffmpeg's sibling or system ffprobe path) — used by tests/diagnostics. */
+/**
+ * Parses the stderr of `ffmpeg -hide_banner -i <file>` into an ffprobe-like JSON string
+ * (`{ format: { format_name, duration, tags }, streams: [{ codec_type, codec_name, tags }] }`).
+ * Used when ffprobe is not available next to the ffmpeg binary.
+ */
+export function parseFfmpegInputOutput(stderr: string): string {
+  const text = stderr ?? ''
+  const formatMatch = /Input #0,\s*(.+?),\s*from /.exec(text)
+  const formatName = formatMatch ? formatMatch[1].trim() : ''
+  const durationMatch = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(text)
+  const duration = durationMatch
+    ? Number(durationMatch[1]) * 3600 + Number(durationMatch[2]) * 60 + Number(durationMatch[3])
+    : undefined
+
+  const formatTags: Record<string, string> = {}
+  const streams: { codec_type: string; codec_name: string; tags: Record<string, string> }[] = []
+  let currentStream: number | null = null
+  let metadataOwner: 'format' | number | null = null
+  for (const rawLine of text.split(/\r?\n/)) {
+    const streamMatch = /^\s*Stream #0:\d+(?:\[0x[0-9a-fA-F]+\])?(?:\([^)]*\))?:\s*(Audio|Video|Subtitle|Data):\s*([A-Za-z0-9_]+)/.exec(rawLine)
+    if (streamMatch) {
+      streams.push({ codec_type: streamMatch[1].toLowerCase(), codec_name: streamMatch[2], tags: {} })
+      currentStream = streams.length - 1
+      metadataOwner = null
+      continue
+    }
+    if (/^\s*Metadata:\s*$/.test(rawLine)) {
+      metadataOwner = currentStream === null ? 'format' : currentStream
+      continue
+    }
+    if (metadataOwner !== null) {
+      const kv = /^\s+([^:]+?)\s*:\s?(.*)$/.exec(rawLine)
+      if (kv) {
+        const key = kv[1].trim()
+        const value = kv[2].trim()
+        if (metadataOwner === 'format') formatTags[key] = value
+        else streams[metadataOwner].tags[key] = value
+        continue
+      }
+      if (rawLine.trim() !== '') metadataOwner = null
+    }
+  }
+  return JSON.stringify({
+    format: { format_name: formatName, duration, tags: formatTags },
+    streams
+  })
+}
+
+function runCapture(binary: string, args: string[], timeoutMs: number = 60_000): Promise<string> {
+  return new Promise((resolve) => {
+    let child: ReturnType<typeof spawn>
+    try {
+      child = spawn(binary, args, { windowsHide: true })
+    } catch {
+      resolve('')
+      return
+    }
+    let stdout = ''
+    let stderr = ''
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      try {
+        child.kill()
+      } catch {
+        // ignore
+      }
+    }, timeoutMs)
+    child.stdout?.on('data', (d) => (stdout += String(d)))
+    child.stderr?.on('data', (d) => (stderr += String(d)))
+    child.on('error', () => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve('')
+    })
+    child.on('close', () => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(stdout || stderr)
+    })
+  })
+}
+
+/**
+ * Returns ffprobe-style JSON for a media file.
+ * Uses a sibling/system ffprobe when available and falls back to parsing `ffmpeg -i` output
+ * (the bundled ffmpeg-static binary has no ffprobe sibling).
+ */
 export async function probeWithFfmpeg(filePath: string): Promise<string> {
   const ffmpeg = getFfmpegPath()
   const ffprobe = path.join(path.dirname(ffmpeg), process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe')
-  const binary = fs.existsSync(ffprobe) ? ffprobe : 'ffprobe'
-  return await new Promise((resolve) => {
-    const child = spawn(binary, ['-v', 'error', '-show_entries', 'format=format_name,duration:format_tags:stream=codec_name,codec_type:stream_tags', '-of', 'json', filePath], { windowsHide: true })
-    let stdout = ''
-    let stderr = ''
-    child.stdout.on('data', (d) => (stdout += String(d)))
-    child.stderr.on('data', (d) => (stderr += String(d)))
-    child.on('error', (e) => resolve(JSON.stringify({ error: e.message })))
-    child.on('close', () => resolve(stdout || stderr))
-  })
+  if (fs.existsSync(ffprobe)) {
+    const out = await runCapture(ffprobe, [
+      '-v', 'error', '-show_entries', 'format=format_name,duration:format_tags:stream=codec_name,codec_type:stream_tags', '-of', 'json', filePath
+    ])
+    if (out.trim()) return out
+  }
+  // Try system ffprobe before falling back to ffmpeg -i
+  const systemProbe = await runCapture('ffprobe', [
+    '-v', 'error', '-show_entries', 'format=format_name,duration:format_tags:stream=codec_name,codec_type:stream_tags', '-of', 'json', filePath
+  ])
+  if (systemProbe.trim()) return systemProbe
+  const ffmpegOut = await runCapture(ffmpeg, ['-hide_banner', '-i', filePath])
+  return parseFfmpegInputOutput(ffmpegOut)
 }

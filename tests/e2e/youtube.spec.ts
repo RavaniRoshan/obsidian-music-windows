@@ -25,6 +25,9 @@ test.describe('YouTube Music catalogue and streaming (live)', () => {
     await window.waitForLoadState('domcontentloaded')
     await expect(window.getByText('What would you like to listen to?')).toBeVisible({ timeout: 20_000 })
 
+    // JioSaavn is enabled by default; disable it to force YouTube streaming in this test
+    await window.evaluate(() => window.obsidian.invoke('settings:set', { key: 'jiosaavn_enabled', value: false }))
+
     // Search
     await window.getByRole('navigation').getByRole('button', { name: 'Search', exact: true }).click()
     const input = window.getByPlaceholder('Search songs, artists, albums, playlists…')
@@ -115,6 +118,7 @@ test.describe('YouTube Music catalogue and streaming (live)', () => {
     const window = await electronApp.firstWindow()
     await window.waitForLoadState('domcontentloaded')
     await expect(window.getByText('What would you like to listen to?')).toBeVisible({ timeout: 20_000 })
+    await window.evaluate(() => window.obsidian.invoke('settings:set', { key: 'jiosaavn_enabled', value: false }))
     await window.getByRole('navigation').getByRole('button', { name: 'Search', exact: true }).click()
     const input = window.getByPlaceholder('Search songs, artists, albums, playlists…')
     await input.fill('big dawgs')
