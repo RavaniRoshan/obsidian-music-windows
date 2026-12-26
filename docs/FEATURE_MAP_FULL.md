@@ -52,13 +52,13 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | B9 | Background quality upgrade, manual "Upgrade Quality", "Original Audio" | `QualityUpgrade.kt` (642), `PlayerScreen.kt` | — | Not ported (best source is chosen before playback) |
 | B10 | Dolby Atmos (E-AC-3 JOC) | requested from addon/Monochrome; decoded by Android audio stack | Requested from sources; played via ffmpeg → WAV transcode in `StreamProxy.serveTranscode`; downloads fall back to YouTube | Ported (transcoded) |
 | B11 | Lossless FLAC (16-bit / 24-bit Hi-Res) | native libFLAC + `PrecisionAudioSink` | Chromium FLAC decoder + Web Audio; 24-bit/96 kHz verified via addon/mock tests | Adapted |
-| B12 | HLS / DASH streams | Media3 HLS/DASH | Chromium has no native HLS/DASH; such streams are skipped | Not ported |
+| B12 | HLS / DASH streams | Media3 HLS/DASH | Manifests are decoded by ffmpeg in the stream proxy (`StreamProxy.serveTranscode` → WAV), including embedded `data:` manifests; downloads still reject manifests. Tested with real local HLS and DASH fixtures | Ported |
 | B13 | Queue source types & bounded/continuous rules | `QueueContext.kt` | `src/shared/queue.ts` + `playerStore.ts` | Ported |
 | B14 | Deterministic no-repeat shuffle cycles | `QueueSession.shuffleOrder`, `seedFor` | `shuffleOrder`, `sessionSeed`, `buildShuffledQueue` | Ported |
 | B15 | Repeat off / all / one | `PlaybackController.toggleRepeatMode` | `playerStore.cycleRepeat` | Ported |
 | B16 | Queue reorder / remove / jump / add-to-queue / play-next | `PlaybackController` queue methods | `playerStore` + `QueuePanel.tsx` + TrackRow menu | Ported |
 | B17 | Crossfade (dual player) | `CrossfadeEngine.kt` (2,603) | `PlayerEngine.ts` dual `<audio>` + `runCrossfadeToNext()` | Ported (linear curve) |
-| B18 | AutoMix (beat/energy analysis, transition planner) | `AutomixPlanner.kt` (380), `TransitionPlanner.kt` (1,229), `TransitionPolicy.kt` | Setting stored only | Not ported |
+| B18 | AutoMix (analysis, transition planner, equal-power curves, cue, tempo match) | `TrackAnalyzer.kt` (190), `TrackAnalysis.kt` (129), `AutomixPlanner.kt` (380), `TransitionPlanner.kt` (1,229), `TransitionPolicy.kt` (286) | `src/shared/automix.ts`: Java hash, `synthesizeTrackAnalysis` port (BPM/downbeats/phrases/energy curves/mixIn/mixOut), `planAutomixTransition` (manual / short-track / DJ_ASSISTED / BEATMATCHED / PLAIN_CROSSFADE), equal-power gain curves, headroom trim, `mixRise`/`mixFall`; `PlayerEngine.fadeToStandby` equal-power + cue + tempo rate; `playerStore` uses the plan when `automix_enabled`. Settings: AutoMix, Dynamic analysis, Fallback transition time | Ported (same heuristic analysis the Android app uses) |
 | B19 | Sleep timer (duration / end of track) | `PlaybackController.startSleepTimer`, `startSleepTimerEndOfTrack` | `playerStore.ts` + FullPlayer menu | Ported |
 | B20 | Skip silence | Media3 skip-silence | Analyser RMS gate in `DspChain.ts` | Simplified |
 | B21 | Playback speed | `PlaybackState.playbackSpeed` | `playerStore.setPlaybackSpeed` + speed dropdown in the full player (0.5×–2×) | Ported |
@@ -114,8 +114,8 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | D13 | Translation via Google Translate (batched) | `core/music/lyrics/LyricsTranslation.kt` | `src/main/lyrics/translation.ts` | Ported |
 | D14 | Translation language list (133) | `TranslationLanguages.kt` | generated `src/shared/translationLanguages.ts` | Ported |
 | D15 | Provider pill + source picker + provider states | `features/player/LyricsProviderPill.kt` (569) | `LyricsPanel.tsx` Radix DropdownMenu | Ported |
-| D16 | Synced scrolling + active line + word/line sweep | `features/player/lyrics/dynamic/*`, `kinetic/*`, `timeline/*`, `fluid/*` | `LyricsPanel.tsx` (gradient text sweep, auto-scroll) | Simplified (one visual style) |
-| D17 | Lyrics styles Dynamic / Classic / Kinetic / Timeline | `LyricsStyleNormalizer` in `UserPreferencesManager.kt`, `features/player/lyrics/**`, `features/player/fluid/**` | `LyricsPanel.tsx` renders distinct Dynamic / Classic / Kinetic / Timeline layouts selected via `lyrics_style` (Profile → Lyrics style); the Android "Obsidian Style" maps to Dynamic | Ported (simplified visuals) |
+| D16 | Synced scrolling + active line + word/line sweep | `features/player/lyrics/dynamic/*`, `kinetic/*`, `timeline/*`, `fluid/*` | `LyricsPanel.tsx`: auto-scroll, active line, per-word karaoke fill from word timings (`[data-word-state]` sung/current/upcoming), line sweep when no word timings | Ported (CSS/DOM animation, not the Android canvas) |
+| D17 | Lyrics styles Dynamic / Classic / Obsidian Style / Kinetic / Timeline | `LyricsStyleNormalizer` in `UserPreferencesManager.kt`, `features/player/lyrics/**`, `features/player/fluid/**` | `LyricsPanel.tsx`: Dynamic (word sweep + scale), Classic (plain active line, no blur), Kinetic (large bold + word scale/line pop), Timeline (rail + dots + progress bar), selected via `lyrics_style` in Profile; Obsidian Style maps to Dynamic | Ported (CSS visuals) |
 | D18 | Blur unfocused lines | `lyrics_blur` setting | `lyrics_blur` applied in `LyricsPanel.tsx` | Ported |
 | D19 | Lyrics cache | memory | memory LRU + `lyrics_cache` table | Ported |
 | D20 | Sidecar `.lrc` for local files | (local scanning) | `readSidecarLyrics()` → `LOCAL` provider | Added |
@@ -132,18 +132,23 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | E3 | Custom presets (save/delete) | `JadooDspManager.saveCustomPreset` | `saved_custom_presets` setting + EqualizerPage | Ported |
 | E4 | Pre/post gain, headroom | `pre_gain`, `post_gain`, gain staging | preamp/master gain nodes + limiter | Ported |
 | E5 | Bit-perfect bypass | `bit_perfect_mode` | `dspConfigFromSettings()` neutralizes all nodes | Adapted |
-| E6 | Bass boost (Analog Bass / Pultec, Mobile Bass, DBFB) | `AnalogBassEngine.kt`, `DbfbMode`, `mobile_bass_*` | single low-shelf mapped from drive + Pultec frequency index | Simplified |
+| E6 | Bass boost (Analog Bass / Pultec, Mobile Bass) | `AnalogBassEngine.kt`, `mobile_bass_*` | Low-shelf boost from Pultec boost + drive, Pultec cut peaking filter, 4 Pultec center frequencies (20/30/60/100 Hz), all scaled by device bass extension | Ported |
+| E6a | Dynamic Bass (DBFB) | `DbfbMode.kt` (Off / Normal / High) | Extra low shelf (+3 / +6 dB × device bass extension) with mode selector | Ported |
 | E7 | 8D audio (speed 0.05–0.35 Hz, depth 0.2–1.0; defaults 0.125 / 0.88) | `Spatial8dReverbProcessor.kt` | `DspChain.ts` StereoPanner + LFO, same ranges/defaults | Ported |
 | E8 | Stereo reverb, 6 presets + room/damping/mix sliders | `ReverbPreset` in `Spatial8dReverbProcessor.kt` | `REVERB_PRESETS` (same numbers) + ConvolverNode generated IR | Ported |
 | E9 | Spatial Audio | `SpatialAudioProcessor.kt` (260) | 11 ms right-channel Haas delay (`SPATIAL_DELAY_MS`) | Ported (simplified) |
 | E10 | Crossfeed | `crossfeed_*` DSP, `SpatialAudioProcessor.crossfeedGain = 0.2f` | Low-passed (700 Hz) opposite channel mixed into each channel, amount = strength × 0.5 | Ported |
+| E10a | Surround+ (Off / Traditional / Front / Wide) | `SurroundMode.kt`, `DspEngine.kt` | Mid/side width matrix (1.0 / 1.3 / 1.5 / 1.8) in `DspChain.ts` | Ported |
+| E10b | Parametric EQ (16 bands, 20 Hz–20 kHz, ±15 dB, Q 0.1–18) | `DigitalFilterEngine.kt` (505), `PeqBandCodec.kt` | 16 peaking biquads with the Android default frequencies, 16-band editor in the Equalizer page (`peq_bands`, `peq_enabled`) | Ported |
+| E10c | Device / earbud profiles + driver quality tier | `DeviceType.kt` (General, Iem, OnEar, OverEar, CompactSpeaker, HomeSpeaker; quality 0..1) | Output type selector + driver quality tier; scales bass/treble extension of bass, DBFB, loudness, Hi-Res | Ported |
 | E11 | Harmonic Exciter | `harmonic_exciter_*` | WaveShaperNode tanh curve | Simplified |
 | E12 | Skip silence | Media3 skip silence | Analyser RMS gate | Simplified |
 | E13 | Surround+ | `DspEngine.kt` (2,158), `SurroundMode.kt` | Mid/side width matrix in `DspChain.ts` (Off / Traditional 1.3 / Front 1.5 / Wide 1.8) | Ported |
 | E13a | Tube Warmth | `DspEngine.configureTubeWarmthSaturation` | Asymmetric tanh waveshaper (`generateTubeWarmthCurve`) + intensity slider | Ported |
+| E13e | Hi-Res Mode | `hi_res_enabled` + `DspEngine` Hi-Res MBC bands | +2.5 dB high shelf above 12 kHz scaled by device treble extension | Ported (mapped) |
 | E13b | HDR Dynamics (Pure / Restoration) | `HdrMode.kt`, `DspEngine.kt` | Extra DynamicsCompressorNode with Pure / Restoration presets | Ported (mapped) |
 | E13c | Loudness contour | `LoudnessContour.kt` (224) | Low-shelf 120 Hz + high-shelf 8 kHz scaled by `loudness_amount` | Simplified |
-| E13d | SBC, PEQ, device/earbud profiles, Hi-Res toggle | `SbcEngine.kt`, `DigitalFilterEngine.kt` (505), `DeviceType.kt` | settings kept in `SettingsMap`, no effect/UI | Not ported |
+| E13d | SBC (spectral bass conditioning) | `SbcEngine.kt` (190) | — | Not ported |
 | E14 | Output PCM mode (16-bit / float32) | `OutputPcmMode.kt`, `PrecisionAudioSink.kt` | setting kept; Web Audio is float32 internally | Not ported |
 | E15 | Dolby Atmos preference | `dolby_atmos` setting | `dolby_atmos` setting used in requests + playback transcode | Ported |
 | E16 | EQ backup/restore JSON | `core/audio/dsp/BackupCodec.kt` | custom presets in settings; no dedicated backup dialog | Simplified |
@@ -176,9 +181,9 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | G3 | System notification / lock screen | Media3 media notification | OS notification on track change, tray, taskbar | Adapted |
 | G4 | In-app announcements | `core/notifications/NotificationManager.kt` (remote sync disabled upstream) | — | Not ported |
 | G5 | App self-update (APK download + SHA-256 + signer check) | `core/updater/*` (793) | GitHub release check in Profile | Adapted |
-| G6 | Spotify Canvas (video artwork) | `core/data/canvas/SpotifyCanvas.kt` (370), `SpotifyToken.kt` (366), `CanvasArtworkPlayer.kt` (987), `SpotifyIntegrationViewModel.kt` | — | Not ported |
-| G7 | Spotify Canvas auth dialog (sp_dc cookie) | `features/profile/SpotifyCanvasAuthDialog.kt`, `SpotifyIntegrationViewModel.kt` | `spotify_spdc_token` setting kept | Not ported |
-| G8 | Discovery reel (TikTok-style previews, best part, timeline, lyrics preview, search, story export) | `features/discovery/*` (~12,000 lines) | — | Not ported |
+| G6 | Spotify Canvas (video artwork) | `core/data/canvas/SpotifyCanvas.kt` (370), `SpotifyToken.kt` (366), `CanvasArtworkPlayer.kt` (987), `SpotifyIntegrationViewModel.kt` | `src/main/spotify/SpotifyCanvasService.ts`: sp_dc login window, hidden window `/api/token` harvest, client token, pathfinder searchTracks + REST fallback, canvas query + canvaz-cache fallback, cache; `<video>` artwork in the full player. Requires the user's Spotify login | Ported (live lookup requires a Spotify account) |
+| G7 | Spotify Canvas auth dialog (sp_dc cookie) | `features/profile/SpotifyCanvasAuthDialog.kt`, `SpotifyIntegrationViewModel.kt` | Profile → Spotify Canvas → Connect Spotify (embedded accounts.spotify.com login, captures `sp_dc`), Disconnect; settings for animated cover art, canvas in lyrics, prioritize canvas, auto-hide | Ported |
+| G8 | Discovery reel (TikTok-style previews, best part, timeline, lyrics preview, search, story export) | `features/discovery/*` (~12,000 lines), `BestPart.kt` (286) | Discover → Reel tab (`DiscoveryReel.tsx`): vertical snap cards, best-part chip (heatmap/chorus/fallback), 3-line lyric preview, play from best part, like/playlist/queue/download/artist, not interested, save story card (1080×1920 PNG via canvas). `shared/bestPart.ts` is a full port of BestPart.kt; heatmap comes from youtubei.js `heat_map`. No timeline scrubber/search overlay | Ported (simplified UI) |
 | G9 | Spotify sync worker | `core/workers/SpotifySyncWorker.kt` | — | Not ported |
 | G10 | Artist shows | `core/shows/*` | — | Not ported |
 | G11 | Instagram / WhatsApp share, story export | `DiscoveryStoryExporter.kt` | — | Not ported |
@@ -194,7 +199,7 @@ Status legend: **Ported** (same behaviour) · **Adapted** (equivalent Windows me
 | H2 | Dark / Light / Follow system | `AppThemeMode`, `ProfileScreen.kt` | `appearance_theme_mode` + `[data-theme]` CSS | Ported |
 | H3 | Full player overlay, mini player, queue drawer | `UnifiedPlayerOverlay.kt`, `BottomNavigationBar.kt` | `FullPlayer.tsx`, `NowPlayingBar.tsx`, `QueuePanel.tsx` | Ported (layout adapted for desktop) |
 | H4 | Bottom navigation (Home/Search/Library/Profile) | `MainActivity.kt` | `Sidebar.tsx` (Home, Search, Library, History, Equalizer, Sources, Profile) | Adapted |
-| H5 | Player animations (morph, shatter/sketch transitions, fluid warp background, animated mesh) | `features/player/fluid/*`, `core/components/ShatterArtworkTransition.kt`, `SketchArtworkTransition.kt` | blurred artwork backdrop + motion page transitions; no shatter/sketch transitions | Simplified |
+| H5 | Player animations (morph, shatter/sketch transitions, fluid warp background, animated mesh) | `features/player/fluid/*`, `core/components/ShatterArtworkTransition.kt`, `SketchArtworkTransition.kt` | blurred artwork backdrop, Motion page transitions, word-level lyric animation; no shatter/sketch transitions or fluid warp canvas | Simplified |
 | H6 | Glass / blur surfaces | Haze | CSS `backdrop-filter` glass | Adapted |
 | H7 | Artwork-based dynamic colors | `core/artwork/*` (ArtworkContourExtractor 790, ArtworkRepository 402, MotionArtistArt 439) | artwork image + gradient overlays (no color extraction) | Simplified |
 | H8 | Splash + onboarding | `SplashScreen.kt`, `OnboardingScreen.kt` | first-run welcome card on Home | Simplified |
@@ -233,18 +238,17 @@ local folders, window bounds, playlist sort map.
 | J6 | Log file | `ObsidianLog.kt` | `logs/obsidian.log` in userData | Ported |
 | J7 | Crash handler | `ObsidianCrashHandler.kt` | Electron default + `logger.ts` | Simplified |
 
-## K. Known gaps / not ported (summary)
+## K. Remaining not-ported items (summary)
 
-1. **Spotify Canvas** video artwork + its auth flow (requires a Spotify web-player session harvested from a login WebView).
-2. **Discovery reel extras** (vertical reel, best-part detection, lyric previews, story export) — a simplified Discover page is ported.
-3. **AutoMix beat-matched transitions** (crossfade works; AutoMix setting has no extra effect).
-4. **Advanced DSP**: SBC, PEQ, device/earbud profiles, Hi-Res toggle, PCM 16/32 output mode, loudness reference phon, analog-bass Pultec model, DBFB (Surround+, Tube Warmth, HDR Dynamics, Loudness contour and crossfeed are ported; bass boost is a mapped low shelf).
-5. **Lyrics visual styles**: four CSS styles exist (Dynamic, Classic, Kinetic, Timeline) but the Android fluid/kinetic canvas animations are not reproduced.
-6. **HLS/DASH** streams (Chromium has no native support; such streams are skipped and the app falls back to YouTube).
-7. **Android-only**: widgets, Android Auto, lock-screen controls, Instagram story export, APK updater, haptics, storage permissions, battery optimisation prompt, Wi-Fi-only downloads, WebDAV/SMB (dead code upstream), custom DNS, deep links / file-open intents, Android speech voice search.
-8. **Playlist extras**: favourite artists collections, playlist sort options, custom playlist cover from gallery.
+Everything that can meaningfully exist on Windows has been implemented; these remain:
 
-Fixed in the second wave: YouTube account sign-in + library sync, radio continuation for PLAYLIST/REMOTE_PLAYLIST sessions, Dolby Atmos (E-AC-3) playback, offline-first download playback, Surround+/Crossfeed/Tube Warmth/HDR Dynamics/Loudness, playback speed, four lyrics styles, Discover page, Songkick artist shows, multi-link imports.
+1. **Android-only surfaces** (no Windows equivalent): home-screen widgets, Android Auto, lock-screen/notification shade controls, Instagram story share intent, APK self-update, haptics, storage-permission flows, battery-optimisation prompt, Wi-Fi-only downloads, custom DNS (OS resolver used), deep-link intent filters beyond `obsidian://` and file associations, Android speech voice search.
+2. **SBC (spectral bass conditioning)** DSP stage and **Output PCM 16/32-bit mode** (Web Audio is 32-bit float internally).
+3. **Spotify Canvas live lookup** is implemented but needs a real Spotify account (sp_dc) and could not be live-tested here; Spotify's `/api/token` endpoint also currently rejects plain HTTP requests (only the embedded web player in the login window is expected to succeed).
+4. **Monochrome verification** still depends on Cloudflare Turnstile (see L below).
+5. The Android app's fluid/kinetic **canvas-rendered lyric effects** are reproduced in CSS/DOM rather than the canvas shaders.
+
+Features ported in the final wave: YouTube account sign-in + Liked Songs / playlists sync, Spotify Canvas, AutoMix, HLS/DASH playback, 16-band PEQ, DBFB, Hi-Res mode, device profiles, Surround+, Crossfeed, Tube Warmth, HDR Dynamics, Loudness contour, playback speed, four lyrics styles with word-level animation, Discovery reel with best-part detection / lyric preview / story card export, playlist sorting, custom playlist covers, favorite artists, multi-link imports, deep links, file associations, Jump List, auto-update, CI/release workflows.
 
 ## L. YouTube account (sign in once, like YouTube Music)
 - Sign in: Profile & Settings → Account → "Sign in with YouTube" opens `https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F` in an embedded window (clean Chrome UA, persistent `persist:youtube-login` session).

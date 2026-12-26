@@ -3,13 +3,8 @@
 Legend: **Ported** (same behaviour), **Adapted** (Windows equivalent), **Simplified** (subset of behaviour),
 **Not ported** (with reason). Every "Ported" item has a matching Windows file and, where possible, a test.
 
-> **Second-wave update:** the exhaustive H2H map is in [FEATURE_MAP_FULL.md](FEATURE_MAP_FULL.md).
-> Since the first wave, these items were added: YouTube account sign-in (embedded Google login, SAPISIDHASH account menu,
-> cookie-backed youtubei.js session), YouTube Music library sync (Liked Songs + all user playlists), radio continuation for
-> PLAYLIST / REMOTE_PLAYLIST sessions, Dolby Atmos (E-AC-3) playback via ffmpeg transcode, offline-first playback of
-> downloads, Concord/Radix UI tray menus, Radix UI + Motion UI primitives, Surround+ / Crossfeed / Tube Warmth / HDR Dynamics /
-> Loudness contour, Surround+ width modes, 0.5×–2× playback speed, four lyrics styles (Dynamic / Classic / Kinetic / Timeline), multi-link imports,
-> a Discover page driven by YouTube Music recommendations, Songkick artist shows on the artist page, and continuation paging for large playlists.
+> **Final wave update:** the exhaustive H2H map is in [FEATURE_MAP_FULL.md](FEATURE_MAP_FULL.md).
+> Added after the first wave: YouTube account sign-in (embedded Google login, SAPISIDHASH account menu, cookie-backed youtubei.js session) and YouTube Music library sync (Liked Songs + all user playlists); Spotify Canvas video artwork (connect window, token harvest, canvas lookup, video in the full player); AutoMix equal-power transitions (TrackAnalyzer/AutomixPlanner/TransitionPolicy port); HLS/DASH playback via ffmpeg transcode; Dolby Atmos (E-AC-3) playback; offline-first download playback; radio continuation for SEARCH/HOME_FEED/SINGLE_TRACK and PLAYLIST/REMOTE_PLAYLIST; 16-band parametric EQ, DBFB, Hi-Res mode, device profiles, Surround+, Crossfeed, Tube Warmth, HDR Dynamics, Loudness contour, Pultec boost/cut/center frequency; 0.5×–2× playback speed; four lyrics styles with word-level karaoke animation; Discovery reel with best-part detection, lyric previews and story-card PNG export; playlist sorting, custom playlist covers, favorite artists; multi-link imports; Radix UI + Motion UI primitives; obsidian:// deep links, audio file associations, Windows Jump List, launch-at-login, auto-update via electron-updater, Media Session API, crash logging and IPC validation; GitHub Actions CI and release workflows.
 
 ## Screens & navigation
 

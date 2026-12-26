@@ -19,20 +19,33 @@ The Windows app is an Electron 45 application with three layers:
 │ src/main/downloads/**         DownloadManager, TagWriter (ffmpeg)                          │
 │ src/main/imports/**           YouTubeImporter, SpotifyScraper/Importer, BackupManager      │
 │ src/main/library/LocalScanner.ts  music-metadata scan + artwork cache                      │
+│ src/main/account/YouTubeAccountManager.ts  YouTube cookie session (youtube-session.json)   │
+│ src/main/windows/youtubeLogin.ts  embedded Google/YouTube Music login window                │
+│ src/main/imports/YouTubeLibrarySync.ts  Liked Songs + user playlists sync                   │
+│ src/main/spotify/SpotifyCanvasService.ts  sp_dc connect, token harvest, canvas lookup       │
+│ src/main/shows/ArtistShowsRepository.ts  Songkick upcoming shows (JSON-LD)                  │
+│ src/main/discovery/BestPartService.ts + sources/youtube/YouTubeHeatmap.ts  best-part pick   │
+│ src/main/updater/autoUpdater.ts  electron-updater (GitHub Releases)                         │
 │ src/main/protocols/artworkProtocol.ts  obsidian://artwork?path=… for cached cover art      │
-│ src/main/windows/**           mainWindow (frameless, bounds, thumbar), tray, mediaKeys     │
+│ src/main/windows/**           mainWindow (frameless, bounds, thumbar), tray, mediaKeys,     │
+│                                 deepLinks (obsidian:// + file args + Jump List)               │
 └───────────────┬──────────────────────────────────────────────────────────────────────────────┘
                 │ contextBridge: window.obsidian.{invoke,on,getPathForFile,platform}
 ┌───────────────┴───────────────────────────── renderer (React 19 + TS) ─────────────────────┐
 │ src/renderer/src/stores/    appStore · playerStore · libraryStore · lyricsStore            │
 │                               downloadStore · debugHandle                                    │
-│ src/renderer/src/audio/     PlayerEngine (dual <audio>) · DspChain (Web Audio)            │
-│                               dspPresets · dspSetup                                          │
-│ src/renderer/src/components/ TitleBar · Sidebar · NowPlayingBar · FullPlayer · LyricsPanel │
-│                               QueuePanel · TrackRow · LibraryImportBar · ActiveDownloads …  │
-│ src/renderer/src/pages/     Home, Search, Library, Playlist, LikedSongs, History,          │
-│                               Profile, Sources, Equalizer, Artist, Album, RemotePlaylist   │
-│ src/shared/                 types, ipc channels, settings shape, queue, lyrics, youtube    │
+│ src/renderer/src/audio/     PlayerEngine (dual <audio>, equal-power crossfade) · DspChain   │
+│                               (Web Audio: 15-band EQ, PEQ, bass, surround, crossfeed, reverb, │
+│                               tube, exciter, HDR, loudness, 8D LFO) · dspPresets · dspSetup │
+│ src/renderer/src/components/ TitleBar · Sidebar · NowPlayingBar · FullPlayer · LyricsPanel  │
+│                               DiscoveryReel · QueuePanel · TrackRow · LibraryImportBar ·      │
+│                               ActiveDownloads · UpdateBanner · Toasts (Radix UI based)        │
+│ src/renderer/src/pages/     Home, Search, Discover, Library, Playlist, LikedSongs, History,  │
+│                               Profile, Sources, Equalizer, Artist, Album, RemotePlaylist     │
+│ src/renderer/src/lib/       actions · format · track · storyCard (1080×1920 canvas) · cn      │
+│ src/renderer/src/           mediaBridge (tray/MediaSession) · openRequests (deep links)      │
+│ src/shared/                 types, ipc channels, settings shape, queue, lyrics, youtube,     │
+│                               dsp, automix, bestPart, playlists, account, updater, openRequests│
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -77,3 +90,13 @@ The Windows app is an Electron 45 application with three layers:
 3. Renderer sets `engine.load(proxyUrl)` (preloads via `?`), `engine.play()`.
 4. `timeupdate` → `playerStore.positionMs` → UI, lyrics highlight, crossfade trigger, history after 20 s.
 5. On track end (or crossfade) → next index → step 2.
+
+## Additional subsystems (final wave)
+
+- **YouTube account** (`main/account/YouTubeAccountManager.ts`, `main/windows/youtubeLogin.ts`): embedded Google login window on `persist:youtube-login`; cookie capture (SAPISID); `account/account_menu` call with `SAPISIDHASH`; account saved to `<userData>/youtube-session.json`; `youtubei.js` sessions created with the cookie; library sync in `main/imports/YouTubeLibrarySync.ts`.
+- **Spotify Canvas** (`main/spotify/SpotifyCanvasService.ts`, `preload/spotifyCanvas.ts`): embedded Spotify connect window → `sp_dc` cookie; hidden window harvesting `/api/token`; `clienttoken.spotify.com`; pathfinder searchTracks / REST fallback; pathfinder canvas / canvaz-cache; video shown in `FullPlayer` via `playerStore.canvasUrl`.
+- **AutoMix** (`shared/automix.ts`, `PlayerEngine.fadeToStandby`, `playerStore.crossfadePlanFor`): TrackAnalyzer-style analysis, AutomixPlanner policy, equal-power curves, cue, tempo match; toggles in Profile.
+- **Discovery reel** (`shared/bestPart.ts`, `main/discovery/BestPartService.ts`, `pages/DiscoverPage.tsx`, `components/DiscoveryReel.tsx`, `lib/storyCard.ts`): heatmap/chorus/fallback best part, lyric previews, best-part playback, story card PNG.
+- **HLS/DASH** (`stream/StreamProxy.ts` `serveTranscode`, `playback/StreamResolver.ts`): ffmpeg decodes manifests; `data:` manifests materialized under `<userData>/tmp`.
+- **Shell hardening** (`main/windows/deepLinks.ts`, `main/updater/autoUpdater.ts`, `main/ipc/validate.ts`, `main/index.ts`): `obsidian://` protocol, file associations, Jump List, launch at login, auto-update, Media Session API, permission handler, crash logging, IPC payload validation.
+- **CI / release** (`.github/workflows/ci.yml`, `.github/workflows/release.yml`).

@@ -265,6 +265,18 @@ async function searchFiltered(yt: YTClient, query: string, type: Exclude<MusicSe
   return normalizeList(shelfItems(res))
 }
 
+/** Retries a filtered search once when it fails or comes back empty (YouTube occasionally rate-limits). */
+async function searchFilteredWithRetry(yt: YTClient, query: string, type: Exclude<MusicSearchType, 'all'>): Promise<Track[]> {
+  try {
+    const first = await searchFiltered(yt, query, type)
+    if (first.length > 0) return first
+  } catch (error) {
+    log.debug(TAG, `Search ${type} failed, retrying: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  await new Promise((resolve) => setTimeout(resolve, 350))
+  return await searchFiltered(yt, query, type)
+}
+
 export async function searchYouTubeMusic(query: string, type: MusicSearchType = 'all'): Promise<YTSearchResults> {
   const q = (query ?? '').trim()
   const empty: YTSearchResults = { query: q, topResult: null, songs: [], videos: [], albums: [], artists: [], playlists: [], all: [] }
@@ -273,7 +285,7 @@ export async function searchYouTubeMusic(query: string, type: MusicSearchType = 
   const yt = await getInnertube()
 
   if (type !== 'all') {
-    const items = await searchFiltered(yt, q, type)
+    const items = await searchFilteredWithRetry(yt, q, type)
     const out: YTSearchResults = { ...empty, all: items }
     if (type === 'song') {
       out.songs = items
@@ -286,11 +298,11 @@ export async function searchYouTubeMusic(query: string, type: MusicSearchType = 
   }
 
   const settled = await Promise.allSettled([
-    searchFiltered(yt, q, 'song'),
-    searchFiltered(yt, q, 'video'),
-    searchFiltered(yt, q, 'album'),
-    searchFiltered(yt, q, 'artist'),
-    searchFiltered(yt, q, 'playlist')
+    searchFilteredWithRetry(yt, q, 'song'),
+    searchFilteredWithRetry(yt, q, 'video'),
+    searchFilteredWithRetry(yt, q, 'album'),
+    searchFilteredWithRetry(yt, q, 'artist'),
+    searchFilteredWithRetry(yt, q, 'playlist')
   ])
   const pick = (r: PromiseSettledResult<Track[]>): Track[] => (r.status === 'fulfilled' ? r.value : [])
   const songs = pick(settled[0])

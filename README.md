@@ -71,7 +71,7 @@ npm run typecheck            # tsc for main/preload/renderer
 npm run lint                 # eslint
 npm run test                 # 23 unit/integration suites (293 tests), no network needed (local mock servers)
 npm run test:live            # live network tests (23 tests: YouTube Music, JioSaavn, Monochrome catalogue, lyrics, imports, Songkick shows)
-npm run test:e2e             # 19 Playwright Electron E2E tests (some live; includes the packaged-app test if dist/ is built)
+npm run test:e2e             # 24 Playwright Electron E2E tests (some live; includes the packaged-app test if dist/ is built)
 ```
 
 Note: live network tests depend on third-party services (YouTube, JioSaavn, Monochrome, LyricsPlus, LRCLIB, Spotify embed, GitHub). They are kept separate from `npm run test`.
@@ -89,7 +89,7 @@ Note: live network tests depend on third-party services (YouTube, JioSaavn, Mono
 ## Known limitations
 
 - Android-only parts are not ported: home-screen widgets, Android Auto, lock-screen/notification shade controls, Instagram story export, APK self-update, haptics, storage permissions, battery optimisation prompts, Wi-Fi-only downloads.
-- Not yet ported from Android: Spotify Canvas video artwork, AutoMix beat-matched transitions, DSP SBC/PEQ/device profiles, HLS/DASH streams; the Discovery reel is a simplified Discover page; artist concert shows are fetched from Songkick on the artist page.
+- Not ported from Android: Android-only surfaces (widgets, Android Auto, lock screen, share intents, APK updater, haptics, Wi-Fi-only downloads, custom DNS, Android speech), DSP SBC stage and PCM output mode. Spotify Canvas is implemented but requires a Spotify account (sp_dc) to fetch canvases.
 - YouTube sign-in opens Google's embedded sign-in page; if Google requires a security check it is completed in that window. Playback still uses yt-dlp for stream URLs (anonymous extraction) while catalogue, Home, Liked Songs and playlists use your signed-in session.
 - Dolby Atmos (E-AC-3 JOC) streams are played through an ffmpeg → WAV transcode in the local stream proxy (seeking is not supported for transcoded streams); downloads fall back to YouTube audio.
 - "Bit-Perfect" mode bypasses the DSP chain at unity gain; true WASAPI exclusive mode is not achievable from Electron.
